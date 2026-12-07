@@ -153,7 +153,8 @@ export function apiHandler<TBody = undefined>(
     };
     let status = 500;
     try {
-      const rawParams = routeArg ? await routeArg.params : {};
+      // 本番の静的ルートでは params が undefined に解決されることがある
+      const rawParams = (routeArg ? await routeArg.params : undefined) ?? {};
       for (const [k, v] of Object.entries(rawParams)) ctx.params[k] = Array.isArray(v) ? (v[0] ?? "") : v;
       ctx.clientIp = getClientIp(req);
       const mutating = MUTATING.has(req.method);
