@@ -156,10 +156,14 @@ export function parseEnv(source: NodeJS.ProcessEnv): AppEnv {
   }
 
   if (production) {
-    if (!env.APP_ORIGIN.startsWith("https://")) problems.push("APP_ORIGIN must use https in production");
+    // ループバック（ブラウザ上の安全なコンテキスト）のみ http を許可：ローカルでの本番ビルド検証・E2E 用
+    const origin = new URL(env.APP_ORIGIN);
+    const loopback = origin.hostname === "localhost" || origin.hostname === "127.0.0.1";
+    if (origin.protocol !== "https:" && !(origin.protocol === "http:" && loopback)) problems.push("APP_ORIGIN must use https in production");
     if (env.MAIL_PROVIDER === "resend" && !env.MAIL_API_KEY) problems.push("MAIL_API_KEY is required for resend");
     if (env.PRIVACY_MIN_GROUP_SIZE < 10) problems.push("PRIVACY_MIN_GROUP_SIZE must be >= 10 in production");
     if (env.PRIVACY_MIN_CELL_SIZE < 5) problems.push("PRIVACY_MIN_CELL_SIZE must be >= 5 in production");
+    if (adminAuth && new URL(adminAuth.origin).origin !== origin.origin) problems.push("ADMIN_AUTH_CONFIG.origin must equal APP_ORIGIN");
   }
 
   if (problems.length > 0) throw new EnvValidationError(problems);

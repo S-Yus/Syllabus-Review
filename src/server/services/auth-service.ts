@@ -96,13 +96,16 @@ export async function requestOtp(input: RequestOtpInput): Promise<RequestOtpResu
   return { challengeId, expiresInSeconds: TTL.otpSeconds, resendAfterSeconds: 60 };
 }
 
-/** 試行回数を先に加算して OTP ハッシュを取得する（並列総当たりでも上限を超えない） */
+/**
+ * 試行回数を先に加算して OTP ハッシュを取得する（並列総当たりでも比較回数は上限を超えない）。
+ * 上限超過時はチャレンジを削除せず拒否のみ行う：先行して予約済みの（上限内の）照合を無効化しないため。
+ * チャレンジは TTL（5 分）で自動失効する。
+ */
 const RESERVE_ATTEMPT_LUA = `
 local h = redis.call('HGET', KEYS[1], 'h')
 if not h then return {0} end
 local attempts = redis.call('HINCRBY', KEYS[1], 'attempts', 1)
 if attempts > tonumber(ARGV[1]) then
-  redis.call('DEL', KEYS[1])
   return {2}
 end
 local student = redis.call('HGET', KEYS[1], 'student')
@@ -158,7 +161,6 @@ export async function verifyOtp(input: VerifyOtpInput): Promise<{ token: string;
 
   if (!constantTimeEqual(storedHash, candidate)) {
     if (attempts >= max) {
-      await withRedis((r) => r.del(key));
       throw new AppError("OTP_LOCKED", 400, "試行回数の上限に達しました。もう一度コードを送信してください。");
     }
     logger.info("auth.otp_verify", { outcome: "mismatch" });

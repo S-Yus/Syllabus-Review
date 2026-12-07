@@ -1,0 +1,30 @@
+department_code,faculty_name,department_name,department_valid_from_year,course_code,name_ja,name_en,credits,course_type,academic_year,semester,section_code,campus,official_format,start_date,end_date,grade_release_date,grading_scheme,syllabus_url,instructors,schedules
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE101,【架空】情報数学A,Fictional Discrete Math A,2,LECTURE,2024,SPRING,-,OMIYA,IN_PERSON,2024-04-10,2024-07-31,2024-09-10,UNDERGRADUATE_SABCDF,,demo-t01:架空 一郎,MON:2
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE101,【架空】情報数学A,Fictional Discrete Math A,2,LECTURE,2025,SPRING,-,OMIYA,IN_PERSON,2025-04-10,2025-07-31,2025-09-10,UNDERGRADUATE_SABCDF,,demo-t01:架空 一郎,MON:2
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE101,【架空】情報数学A,Fictional Discrete Math A,2,LECTURE,2026,SPRING,-,OMIYA,IN_PERSON,2026-04-10,2026-07-31,2026-09-10,UNDERGRADUATE_SABCDF,,demo-t01:架空 一郎,MON:2
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE101,【架空】情報数学A,Fictional Discrete Math A,2,LECTURE,2027,SPRING,-,OMIYA,IN_PERSON,2027-04-10,2027-07-31,2027-09-10,UNDERGRADUATE_SABCDF,,demo-t01:架空 一郎,MON:2
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE102,【架空】プログラミング演習1,Fictional Programming Lab 1,2,PRACTICUM,2024,AUTUMN,-,TOYOSU,IN_PERSON,2024-09-21,2025-01-31,2025-03-10,UNDERGRADUATE_SABCDF,,demo-t02:架空 二葉|demo-t03:架空 三郎,TUE:3|TUE:4
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE102,【架空】プログラミング演習1,Fictional Programming Lab 1,2,PRACTICUM,2025,AUTUMN,-,TOYOSU,IN_PERSON,2025-09-21,2026-01-31,2026-03-10,UNDERGRADUATE_SABCDF,,demo-t02:架空 二葉|demo-t03:架空 三郎,TUE:3|TUE:4
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE102,【架空】プログラミング演習1,Fictional Programming Lab 1,2,PRACTICUM,2026,AUTUMN,-,TOYOSU,IN_PERSON,2026-09-21,2027-01-31,2027-03-10,UNDERGRADUATE_SABCDF,,demo-t02:架空 二葉|demo-t03:架空 三郎,TUE:3|TUE:4
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE102,【架空】プログラミング演習1,Fictional Programming Lab 1,2,PRACTICUM,2025,AUTUMN,B,TOYOSU,IN_PERSON,2025-09-21,2026-01-31,2026-03-10,UNDERGRADUATE_SABCDF,,demo-t03:架空 三郎,TUE:1|TUE:2
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE201,【架空】データ構造とアルゴリズム,Fictional Algorithms,2,LECTURE,2024,SPRING,-,TOYOSU,HYBRID,2024-04-10,2024-07-31,2024-09-10,UNDERGRADUATE_SABCDF,,demo-t01:架空 一郎,THU:1
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE201,【架空】データ構造とアルゴリズム,Fictional Algorithms,2,LECTURE,2025,SPRING,-,TOYOSU,HYBRID,2025-04-10,2025-07-31,2025-09-10,UNDERGRADUATE_SABCDF,,demo-t01:架空 一郎,THU:1
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE201,【架空】データ構造とアルゴリズム,Fictional Algorithms,2,LECTURE,2026,SPRING,-,TOYOSU,HYBRID,2026-04-10,2026-07-31,2026-09-10,UNDERGRADUATE_SABCDF,,demo-t08:架空 八雲,THU:1
+DEMO-IE,【架空】工学部,【架空】情報工学科,2020,XIE201,【架空】データ構造とアルゴリズム,Fictional Algorithms,2,LECTURE,2027,SPRING,-,TOYOSU,HYBRID,2027-04-10,2027-07-31,2027-09-10,UNDERGRADUATE_SABCDF,,demo-t01:架空 一郎,THU:1
+DEMO-ME,【架空】工学部,【架空】機械工学科,2020,XME110,【架空】材料力学基礎,Fictional Strength of Materials,2,LECTURE,2024,AUTUMN,-,OMIYA,IN_PERSON,2024-09-21,2025-01-31,2025-03-10,UNDERGRADUATE_SABCDF,,demo-t04:架空 四季,WED:2
+DEMO-ME,【架空】工学部,【架空】機械工学科,2020,XME110,【架空】材料力学基礎,Fictional Strength of Materials,2,LECTURE,2025,AUTUMN,-,OMIYA,IN_PERSON,2025-09-21,2026-01-31,2026-03-10,UNDERGRADUATE_SABCDF,,demo-t04:架空 四季,WED:2
+DEMO-ME,【架空】工学部,【架空】機械工学科,2020,XME110,【架空】材料力学基礎,Fictional Strength of Materials,2,LECTURE,2026,AUTUMN,-,OMIYA,IN_PERSON,2026-09-21,2027-01-31,2027-03-10,UNDERGRADUATE_SABCDF,,demo-t04:架空 四季,WED:2
+DEMO-ME,【架空】工学部,【架空】機械工学科,2020,XME210,【架空】機械工学実験,Fictional ME Lab,1,EXPERIMENT,2024,SPRING,-,TOYOSU,IN_PERSON,2024-04-10,2024-07-31,2024-09-10,UNDERGRADUATE_SABCDF,,demo-t05:架空 五月,FRI:3|FRI:4
+DEMO-ME,【架空】工学部,【架空】機械工学科,2020,XME210,【架空】機械工学実験,Fictional ME Lab,1,EXPERIMENT,2025,SPRING,-,TOYOSU,IN_PERSON,2025-04-10,2025-07-31,2025-09-10,UNDERGRADUATE_SABCDF,,demo-t05:架空 五月,FRI:3|FRI:4
+DEMO-ME,【架空】工学部,【架空】機械工学科,2020,XME210,【架空】機械工学実験,Fictional ME Lab,1,EXPERIMENT,2026,SPRING,-,TOYOSU,IN_PERSON,2026-04-10,2026-07-31,2026-09-10,UNDERGRADUATE_SABCDF,,demo-t05:架空 五月,FRI:3|FRI:4
+DEMO-ME,【架空】工学部,【架空】機械工学科,2020,XME210,【架空】機械工学実験,Fictional ME Lab,1,EXPERIMENT,2027,SPRING,-,TOYOSU,IN_PERSON,2027-04-10,2027-07-31,2027-09-10,UNDERGRADUATE_SABCDF,,demo-t05:架空 五月,FRI:3|FRI:4
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD120,【架空】線形代数学,Fictional Linear Algebra,2,LECTURE,2024,AUTUMN,-,OMIYA,ON_DEMAND,2024-09-21,2025-01-31,2025-03-10,UNDERGRADUATE_SABCDF,,demo-t06:架空 六花,MON:1
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD120,【架空】線形代数学,Fictional Linear Algebra,2,LECTURE,2025,AUTUMN,-,OMIYA,ON_DEMAND,2025-09-21,2026-01-31,2026-03-10,UNDERGRADUATE_SABCDF,,demo-t06:架空 六花,MON:1
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD120,【架空】線形代数学,Fictional Linear Algebra,2,LECTURE,2026,AUTUMN,-,OMIYA,ON_DEMAND,2026-09-21,2027-01-31,2027-03-10,UNDERGRADUATE_SABCDF,,demo-t06:架空 六花,MON:1
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD130,【架空】確率統計,Fictional Probability,2,LECTURE,2024,SPRING,-,OMIYA,ONLINE_LIVE,2024-04-10,2024-07-31,2024-09-10,UNDERGRADUATE_SABCDF,,demo-t07:架空 七海,WED:4
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD130,【架空】確率統計,Fictional Probability,2,LECTURE,2025,SPRING,-,OMIYA,ONLINE_LIVE,2025-04-10,2025-07-31,2025-09-10,UNDERGRADUATE_SABCDF,,demo-t07:架空 七海,WED:4
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD130,【架空】確率統計,Fictional Probability,2,LECTURE,2026,SPRING,-,OMIYA,ONLINE_LIVE,2026-04-10,2026-07-31,2026-09-10,UNDERGRADUATE_SABCDF,,demo-t07:架空 七海,WED:4
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD130,【架空】確率統計,Fictional Probability,2,LECTURE,2027,SPRING,-,OMIYA,ONLINE_LIVE,2027-04-10,2027-07-31,2027-09-10,UNDERGRADUATE_SABCDF,,demo-t07:架空 七海,WED:4
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD300,【架空】数理科学特論（集中）,Fictional Intensive Seminar,1,SEMINAR,2024,INTENSIVE,-,OMIYA,IN_PERSON,2024-08-18,2024-08-22,2024-09-30,UNDERGRADUATE_SABCDF,,demo-t06:架空 六花,UNSPECIFIED:
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD300,【架空】数理科学特論（集中）,Fictional Intensive Seminar,1,SEMINAR,2025,INTENSIVE,-,OMIYA,IN_PERSON,2025-08-18,2025-08-22,2025-09-30,UNDERGRADUATE_SABCDF,,demo-t06:架空 六花,UNSPECIFIED:
+DEMO-SD,【架空】システム理工学部,【架空】数理科学科,2020,XSD300,【架空】数理科学特論（集中）,Fictional Intensive Seminar,1,SEMINAR,2026,INTENSIVE,-,OMIYA,IN_PERSON,2026-08-18,2026-08-22,2026-09-30,UNDERGRADUATE_SABCDF,,demo-t06:架空 六花,UNSPECIFIED:

@@ -33,7 +33,8 @@ export async function searchCourses(p: CourseSearchParams) {
   const where: Prisma.CourseWhereInput = { isActive: true };
   if (p.departmentId) where.departmentId = p.departmentId;
   if (Object.keys(offeringFilter).length > 0) where.offerings = { some: offeringFilter };
-  const q = p.q?.trim();
+  // Prisma の contains は LIKE のワイルドカード（% _）をエスケープしないため、利用者の入力を文字どおりに扱う
+  const q = p.q?.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
   if (q) {
     where.OR = [
       { nameJa: { contains: q, mode: "insensitive" } },

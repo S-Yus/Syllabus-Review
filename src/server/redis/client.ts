@@ -35,7 +35,7 @@ export function getRedis(): Redis {
 /** Redis 操作をラップし、失敗時は RedisUnavailableError に正規化する（fail-closed） */
 export async function withRedis<T>(fn: (redis: Redis) => Promise<T>): Promise<T> {
   const redis = getRedis();
-  if (redis.status === "wait" || redis.status === "connecting" || redis.status === "reconnecting") {
+  if (redis.status === "wait" || redis.status === "connecting" || redis.status === "connect" || redis.status === "reconnecting") {
     try {
       await waitReady(redis, 2000);
     } catch (e) {

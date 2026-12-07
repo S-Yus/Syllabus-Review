@@ -9,6 +9,8 @@ import { NextResponse, type NextRequest } from "next/server";
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV !== "production";
+  // HSTS / upgrade-insecure-requests は https 公開時のみ（本番で http が許されるのはループバック検証時だけ）
+  const httpsOnly = !isDev && (process.env.APP_ORIGIN ?? "").startsWith("https://");
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -24,7 +26,7 @@ export function proxy(request: NextRequest) {
     "frame-src 'none'",
     "worker-src 'self'",
     "manifest-src 'self'",
-    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+    ...(httpsOnly ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 
   const requestHeaders = new Headers(request.headers);
@@ -40,7 +42,7 @@ export function proxy(request: NextRequest) {
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   response.headers.set("Cross-Origin-Resource-Policy", "same-origin");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
-  if (!isDev) response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+  if (httpsOnly) response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }

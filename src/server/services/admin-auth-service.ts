@@ -109,18 +109,19 @@ async function takeChallenge(id: unknown, type: "register" | "login") {
 
 // --- Enrollment (CLI-issued token only) -------------------------------------
 
+export async function issueEnrollmentToken(adminId: string): Promise<string> {
+  const token = randomToken(32);
+  await getDb().adminEnrollmentToken.create({
+    data: { adminId, tokenHash: hashEnrollmentToken(token), expiresAt: new Date(Date.now() + 3600_000) },
+  });
+  return token;
+}
+
 export async function createAdminWithEnrollmentToken(username: string, displayName: string) {
   const db = getDb();
-  const token = randomToken(32);
-  const admin = await db.adminUser.upsert({
-    where: { username },
-    update: {},
-    create: { username, displayName },
-  });
-  await db.adminEnrollmentToken.create({
-    data: { adminId: admin.id, tokenHash: hashEnrollmentToken(token), expiresAt: new Date(Date.now() + 3600_000) },
-  });
-  return { admin, token };
+  if (await db.adminUser.findUnique({ where: { username } })) throw new Error(`管理者 ${username} は既に存在します（--reissue を使用）`);
+  const admin = await db.adminUser.create({ data: { username, displayName } });
+  return { admin, token: await issueEnrollmentToken(admin.id) };
 }
 
 export async function beginRegistration(enrollmentToken: unknown) {

@@ -1,6 +1,11 @@
+import { existsSync } from "node:fs";
 import { defineConfig } from "prisma/config";
 
-// DATABASE_URL は環境変数から読み込む（.env を自動読込しない。scripts/with-env 等で明示的に与えること）
+// ローカル開発時のみ .env を読み込む。本番・CI ではプロセス環境変数の DATABASE_URL を使う。
+if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL && existsSync(".env")) {
+  process.loadEnvFile(".env");
+}
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {

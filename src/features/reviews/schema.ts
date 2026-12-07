@@ -42,7 +42,7 @@ export const FINAL_GRADES = new Set(["S", "A", "B", "C", "D", "F", "FAIL_UNSPECI
 const EXAM_POLICY_WHEN_ABSENT = new Set(["NO_EXAM", "UNKNOWN"]);
 
 export const assessmentWeightsSchema = z
-  .record(z.enum(AssessmentMethod), z.number().int().min(0).max(100))
+  .partialRecord(z.enum(AssessmentMethod), z.number().int().min(0).max(100))
   .refine((w) => Object.keys(w).length <= 11);
 
 export const commentSchema = z
