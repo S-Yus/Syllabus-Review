@@ -3,18 +3,20 @@ import {
   GPA_BAND_LABELS,
   TIME_BAND_LABELS,
 } from "@/features/reviews/labels";
-import { largestRemainderPercent } from "@/features/scoring/stats";
 import type { CategoricalAggregate, InternalAggregate, RatingAggregate } from "./aggregate";
 import { completenessLabel, completenessScore, COMPLETENESS_LABEL_TEXT, type CompletenessLabel } from "./completeness";
 import {
   complementarySuppression,
   countBand,
+  PUBLIC_PERCENT_STEP,
+  roundedPercent,
   publicGradeDistribution,
   type GradeDistributionResult,
   type PrivacyThresholds,
 } from "./privacy";
 
-export const PUBLIC_STATS_VERSION = "public-stats-1.0.0";
+// 1.1.0：割合を 10% 刻みで公開（Phase 2E）。1.2.0：削除・非公開・編集の後は GPA 帯別・成績分布を一時非表示（holdSensitive、Phase 2F）
+export const PUBLIC_STATS_VERSION = "public-stats-1.2.0";
 
 /** 回答が分かれていると判定する最大割合（最多回答の割合がこれ未満なら「回答が分かれています」） */
 export const CONSENSUS_SHARE = 0.6;
@@ -36,7 +38,8 @@ export interface PublicSegmentStats {
   segment: string; // "ALL" | GpaBand
   segmentLabel: string;
   available: boolean;
-  reason?: "INSUFFICIENT_DATA" | "PRIVACY";
+  /** UPDATING：削除・編集の直後のため、次の定期更新まで一時的に非表示（holdSensitive） */
+  reason?: "INSUFFICIENT_DATA" | "PRIVACY" | "UPDATING";
   reviewCountBand: string;
   difficulty?: PublicRating | null;
   workload?: PublicRating | null;
@@ -53,6 +56,8 @@ export interface PublicSegmentStats {
 
 export interface PublicStatisticsPayload {
   version: string;
+  /** 削除・非公開・編集の後、次の定期更新までの間は GPA 帯別の集計と成績分布を出さない */
+  sensitiveHold?: boolean;
   scope: "OFFERING" | "COURSE_CROSS_YEAR";
   calculatedDate: string;
   completeness: { score: number | null; label: CompletenessLabel; labelText: string };
@@ -63,18 +68,21 @@ export interface PublicStatisticsPayload {
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
-function publicRating(r: RatingAggregate, minGroup: number): PublicRating | null {
+function publicRating(r: RatingAggregate, minGroup: number, step: number): PublicRating | null {
   if (r.n < minGroup || r.weightedMean === null || r.median === null) return null;
-  return { mean: round1(r.weightedMean), median: r.median, distribution: largestRemainderPercent(r.weightedCounts) };
+  return { mean: round1(r.weightedMean), median: r.median, distribution: roundedPercent(r.weightedCounts, step) };
 }
 
-function publicFact(c: CategoricalAggregate, minGroup: number): PublicFact | null {
+function publicFact(c: CategoricalAggregate, minGroup: number, step: number): PublicFact | null {
   if (c.n < minGroup) return null;
   const entries = Object.entries(c.weighted).sort((a, b) => b[1] - a[1]);
   const totalW = c.multi
     ? Object.values(c.weighted).reduce((a, b) => a + b, 0) // 複数選択：選択数ベース
     : entries.reduce((s, [, w]) => s + w, 0);
-  const percents = largestRemainderPercent(entries.map(([, w]) => w));
+  const percents = roundedPercent(
+    entries.map(([, w]) => w),
+    step,
+  );
   const topShare = entries.length && totalW > 0 ? entries[0]![1] / totalW : 0;
   return {
     multi: c.multi,
@@ -88,10 +96,14 @@ function segmentStats(
   segment: string,
   agg: InternalAggregate | undefined,
   t: PrivacyThresholds,
-  opts: { gradesVisible: boolean; visible: boolean },
+  opts: { gradesVisible: boolean; visible: boolean; held?: boolean },
 ): PublicSegmentStats {
   const label = segment === "ALL" ? "全体" : (GPA_BAND_LABELS as Record<string, string>)[segment] ?? segment;
   const n = agg?.reviewCount ?? 0;
+  if (opts.held) {
+    // 件数区間も出さない（1 件の削除で区間が変わると、削除されたレビューの GPA 帯が分かるため）
+    return { segment, segmentLabel: label, available: false, reason: "UPDATING", reviewCountBand: "非表示", grades: { available: false, reason: "PRIVACY" } };
+  }
   if (!agg || !opts.visible) {
     return {
       segment,
@@ -102,17 +114,18 @@ function segmentStats(
       grades: { available: false, reason: n < t.minGroup ? "INSUFFICIENT_DATA" : "PRIVACY" },
     };
   }
+  const step = t.percentStep ?? PUBLIC_PERCENT_STEP;
   const study = agg.weeklyStudy;
-  const studyDist = publicFact(study.categorical, t.minGroup);
+  const studyDist = publicFact(study.categorical, t.minGroup, step);
   return {
     segment,
     segmentLabel: label,
     available: true,
     // 有効サンプルサイズは件数区間の内側の件数を漏らすため公開しない（監査 STAT-01）
     reviewCountBand: countBand(n, t.minGroup),
-    difficulty: publicRating(agg.difficulty, t.minGroup),
-    workload: publicRating(agg.workload, t.minGroup),
-    clarity: publicRating(agg.clarity, t.minGroup),
+    difficulty: publicRating(agg.difficulty, t.minGroup, step),
+    workload: publicRating(agg.workload, t.minGroup, step),
+    clarity: publicRating(agg.clarity, t.minGroup, step),
     weeklyStudy:
       study.n >= t.minGroup
         ? {
@@ -124,7 +137,7 @@ function segmentStats(
         : null,
     facts: Object.fromEntries(
       Object.entries(agg.facts)
-        .map(([k, v]) => [k, publicFact(v, t.minGroup)] as const)
+        .map(([k, v]) => [k, publicFact(v, t.minGroup, step)] as const)
         .filter(([, v]) => v !== null),
     ) as Record<string, PublicFact>,
     grades: opts.gradesVisible
@@ -148,9 +161,15 @@ export function buildPublicStatistics(input: {
    * （年度横断集計：監査 STAT-03）。
    */
   forceSuppress?: boolean;
+  /**
+   * 削除・非公開・編集の後、前回の公開値との差に変更されたレビュー 1 件の寄与だけが現れる間は、
+   * 個別レビューの一覧に出ない属性（GPA 帯・獲得成績）を含む部分を出さない（Phase 2E の削除前後の比較、監査 STAT-07）。
+   */
+  holdSensitive?: boolean;
 }): PublicStatisticsPayload {
   const t = input.thresholds;
   const total = input.overall.reviewCount;
+  const hold = !!input.holdSensitive;
   const overallVisible = total >= t.minGroup && !input.forceSuppress;
 
   const groups = DISPLAY_GPA_SEGMENTS.map((k) => ({ key: k, count: input.bySegment[k]?.reviewCount ?? 0 }));
@@ -180,18 +199,25 @@ export function buildPublicStatistics(input: {
       label,
       labelText: COMPLETENESS_LABEL_TEXT[label],
     },
-    overall: segmentStats("ALL", input.overall, t, { visible: overallVisible, gradesVisible: overallVisible }),
+    ...(hold ? { sensitiveHold: true } : {}),
+    overall: segmentStats("ALL", input.overall, t, { visible: overallVisible, gradesVisible: overallVisible && !hold }),
     segments: DISPLAY_GPA_SEGMENTS.map((k) =>
       segmentStats(k, input.bySegment[k], t, {
         visible: visibleSegments.has(k),
         gradesVisible: visibleGradeSegments.has(k),
+        held: hold,
       }),
     ),
     notes: [
+      ...(hold
+        ? ["レビューの削除・編集があったため、次回の定期更新まで GPA帯別の集計と成績分布を表示していません（個人の特定を防ぐため）。"]
+        : []),
       "件数はレビュー件数であり、異なる実在学生数とは限りません。",
       "GPA帯・獲得成績は自己申告であり、大学による確認済み情報ではありません。",
       "成績分布は成績確定済みレビューのみを対象とし、大学全体の公式な成績分布とは異なります。",
       "「6時間超」の代表値は420分と仮定しています。",
+      "割合は個人の特定を防ぐため10%刻みに丸めて表示しています（合計は100%）。",
+      "同一人物による同じ講義への複数投稿は完全には防げません。平均や分布は少数の投稿者の影響を受けることがあります。",
     ],
   };
 }

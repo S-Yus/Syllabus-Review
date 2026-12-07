@@ -17,7 +17,9 @@ import { SETTING_KEYS, setSetting } from "@/server/repositories/settings-reposit
  * - PUBLIC 層：抑制済み DTO。公開 API はこの層のみを読む
  * - 原則として週 1 回更新（投稿直後の統計変化から個人の回答を推測されるリスクを軽減）。
  *   公開中の統計は、新規投稿が PRIVACY_MIN_CELL_SIZE 件以上たまるまで据え置く（scheduledMembers）
- * - 削除・非公開時は直前スナップショットの構成から該当レビューを除いて即時再計算する
+ * - 削除・非公開時は直前スナップショットの構成から該当レビューを除いて即時再計算する。このとき前回の公開値との差には
+ *   そのレビュー 1 件の寄与だけが現れ、個別レビューの一覧に出ない GPA 帯・獲得成績が分かるため（監査 STAT-07）、
+ *   変更（追加・削除・編集）が PRIVACY_MIN_CELL_SIZE 件以上たまる定期更新まで、GPA 帯別の集計と成績分布を出さない（holdSensitive）
  */
 
 export const STATS_ALGORITHM_VERSION = "stats-1.0.0";
@@ -44,6 +46,7 @@ const reviewSelect = {
   midtermMaterialPolicy: true,
   finalMaterialPolicy: true,
   groupWorkFrequency: true,
+  editVersion: true,
   offering: { select: { endDate: true } },
 } satisfies Prisma.ReviewSelect;
 
@@ -93,8 +96,16 @@ function gpaDifficultyCorrelation(reviews: StatReview[], minGroup: number): numb
   return rho === null ? null : Math.round(rho * 100) / 100;
 }
 
+/** 前回の完全な公開以降に反映を保留している変更の状態（INTERNAL 層の payload に保存） */
+export interface HoldState {
+  /** 公開値に反映済みだが、GPA 帯別・成績分布には出していない変更（削除・非公開・編集）の件数 */
+  pendingChanges: number;
+  /** 構成員の編集版数（次回の定期更新で編集の有無を判定する） */
+  memberVersions: Record<string, number>;
+}
+
 export interface ComputedStats {
-  internal: { overall: InternalAggregate; bySegment: Record<string, InternalAggregate> };
+  internal: { overall: InternalAggregate; bySegment: Record<string, InternalAggregate> } & Partial<HoldState>;
   publicPayload: PublicStatisticsPayload & { gpaDifficultyCorrelation: number | null };
 }
 
@@ -103,7 +114,7 @@ export function computeStats(
   scope: "OFFERING" | "COURSE_CROSS_YEAR",
   metadataQuality: number,
   now: Date,
-  opts: { forceSuppress?: boolean } = {},
+  opts: { forceSuppress?: boolean; holdSensitive?: boolean } = {},
 ): ComputedStats {
   const t = thresholds();
   const overall = aggregate(reviews);
@@ -120,10 +131,15 @@ export function computeStats(
     thresholds: t,
     calculatedDate: jstDateString(now),
     forceSuppress: opts.forceSuppress,
+    holdSensitive: opts.holdSensitive,
   });
   return {
     internal: { overall, bySegment },
-    publicPayload: { ...pub, gpaDifficultyCorrelation: pub.overall.available ? gpaDifficultyCorrelation(reviews, t.minGroup) : null },
+    publicPayload: {
+      ...pub,
+      // GPA 帯と難易度の相関も GPA 帯の情報を含むため、保留中は出さない
+      gpaDifficultyCorrelation: pub.overall.available && !opts.holdSensitive ? gpaDifficultyCorrelation(reviews, t.minGroup) : null,
+    },
   };
 }
 
@@ -209,8 +225,22 @@ async function persist(
   });
 }
 
-/** 開講クラス単位の再計算。memberIds 指定時は直前スナップショットの構成員のみ（削除時の即時除外用） */
-export async function recomputeOffering(offeringId: string, now = new Date(), memberIds?: string[]): Promise<void> {
+interface RecomputeOptions {
+  /** 指定時は直前スナップショットの構成員のみ（削除時の即時除外・定期更新の据え置き用） */
+  memberIds?: string[];
+  /** GPA 帯別・成績分布を出さない間の、保留中の変更件数（0 なら通常公開） */
+  pendingChanges?: number;
+}
+
+function withHold(computed: ComputedStats, rows: { id: string; editVersion: number }[], pendingChanges: number): ComputedStats {
+  computed.internal.pendingChanges = pendingChanges;
+  computed.internal.memberVersions = Object.fromEntries(rows.map((r) => [r.id, r.editVersion]));
+  return computed;
+}
+
+/** 開講クラス単位の再計算 */
+export async function recomputeOffering(offeringId: string, now = new Date(), opts: RecomputeOptions = {}): Promise<void> {
+  const { memberIds, pendingChanges = 0 } = opts;
   const db = getDb();
   const offering = await db.courseOffering.findUnique({ where: { id: offeringId }, select: { courseId: true, academicYear: true, metadataStatus: true } });
   if (!offering) return;
@@ -218,12 +248,19 @@ export async function recomputeOffering(offeringId: string, now = new Date(), me
     where: { offeringId, status: "PUBLISHED", ...(memberIds ? { id: { in: memberIds } } : {}) },
     select: reviewSelect,
   });
-  const computed = computeStats(rows.map((r) => toStatReview(r, now)), "OFFERING", METADATA_QUALITY[offering.metadataStatus] ?? 0, now);
+  const computed = withHold(
+    computeStats(rows.map((r) => toStatReview(r, now)), "OFFERING", METADATA_QUALITY[offering.metadataStatus] ?? 0, now, {
+      holdSensitive: pendingChanges > 0,
+    }),
+    rows,
+    pendingChanges,
+  );
   await persist("OFFERING", offeringId, offeringId, offering.courseId, offering.academicYear, computed, now);
 }
 
 /** 科目の年度横断集計（鮮度重みを適用。除外指定された開講クラスは含めない） */
-export async function recomputeCourseCrossYear(courseId: string, now = new Date(), memberIds?: string[]): Promise<void> {
+export async function recomputeCourseCrossYear(courseId: string, now = new Date(), opts: RecomputeOptions = {}): Promise<void> {
+  const { memberIds, pendingChanges = 0 } = opts;
   const db = getDb();
   const offerings = await db.courseOffering.findMany({
     where: { courseId },
@@ -246,10 +283,15 @@ export async function recomputeCourseCrossYear(courseId: string, now = new Date(
     rows.map((r) => r.id),
   );
   const minGroup = thresholds().minGroup;
-  const computed = computeStats(rows.map((r) => toStatReview(r, now)), "COURSE_CROSS_YEAR", mq, now, {
-    // 年度横断から公開中の開講クラス統計を差し引くと、非公開の少数レビュー（1〜minGroup−1 件）が逆算できる（監査 STAT-03）
-    forceSuppress: hidden > 0 && hidden < minGroup,
-  });
+  const computed = withHold(
+    computeStats(rows.map((r) => toStatReview(r, now)), "COURSE_CROSS_YEAR", mq, now, {
+      // 年度横断から公開中の開講クラス統計を差し引くと、非公開の少数レビュー（1〜minGroup−1 件）が逆算できる（監査 STAT-03）
+      forceSuppress: hidden > 0 && hidden < minGroup,
+      holdSensitive: pendingChanges > 0,
+    }),
+    rows,
+    pendingChanges,
+  );
   await persist("COURSE_CROSS_YEAR", courseId, null, courseId, null, computed, now);
 }
 
@@ -277,13 +319,26 @@ async function hiddenFromOfferingStats(offeringIds: string[], crossMemberIds: st
   return crossMemberIds.filter((id) => !visibleMembers.has(id)).length;
 }
 
-async function previousMembers(scope: "OFFERING" | "COURSE_CROSS_YEAR", targetId: string): Promise<string[] | null> {
+async function previousSnapshot(
+  scope: "OFFERING" | "COURSE_CROSS_YEAR",
+  targetId: string,
+): Promise<{ members: string[]; pendingChanges: number; memberVersions: Record<string, number> | null } | null> {
   const row = await getDb().courseStatistic.findUnique({
     where: { statKey: `${scope}:${targetId}:ALL:INTERNAL` },
     select: { payload: true },
   });
-  const ids = (row?.payload as { overall?: { reviewIds?: string[] } } | null)?.overall?.reviewIds;
-  return Array.isArray(ids) ? ids : null;
+  const p = row?.payload as ({ overall?: { reviewIds?: string[] } } & Partial<HoldState>) | null;
+  const ids = p?.overall?.reviewIds;
+  if (!Array.isArray(ids)) return null;
+  return {
+    members: ids,
+    pendingChanges: typeof p?.pendingChanges === "number" ? p.pendingChanges : 0,
+    memberVersions: p?.memberVersions && typeof p.memberVersions === "object" ? p.memberVersions : null,
+  };
+}
+
+async function previousMembers(scope: "OFFERING" | "COURSE_CROSS_YEAR", targetId: string): Promise<string[] | null> {
+  return (await previousSnapshot(scope, targetId))?.members ?? null;
 }
 
 /**
@@ -291,36 +346,67 @@ async function previousMembers(scope: "OFFERING" | "COURSE_CROSS_YEAR", targetId
  * （新規投稿は次回の定期スナップショットまで反映しない）。
  */
 export async function removeReviewFromSnapshots(offeringId: string, courseId: string, reviewId: string, now = new Date()) {
-  const offMembers = await previousMembers("OFFERING", offeringId);
-  if (offMembers) await recomputeOffering(offeringId, now, offMembers.filter((id) => id !== reviewId));
-  const courseMembers = await previousMembers("COURSE_CROSS_YEAR", courseId);
-  if (courseMembers) await recomputeCourseCrossYear(courseId, now, courseMembers.filter((id) => id !== reviewId));
+  // 構成員でないレビュー（次回の定期更新を待っている新規投稿）は公開値に入っていないので再計算しない
+  const off = await previousSnapshot("OFFERING", offeringId);
+  if (off?.members.includes(reviewId)) {
+    await recomputeOffering(offeringId, now, {
+      memberIds: off.members.filter((id) => id !== reviewId),
+      pendingChanges: off.pendingChanges + 1,
+    });
+  }
+  const course = await previousSnapshot("COURSE_CROSS_YEAR", courseId);
+  if (course?.members.includes(reviewId)) {
+    await recomputeCourseCrossYear(courseId, now, {
+      memberIds: course.members.filter((id) => id !== reviewId),
+      pendingChanges: course.pendingChanges + 1,
+    });
+  }
 }
 
 /**
- * 定期更新で公開する構成員を決める。前回の公開値が見えていた場合、新規投稿が PRIVACY_MIN_CELL_SIZE 件
- * 未満なら前回の構成員（現在も公開中のもの）のまま据え置く。1 件だけ増えた前後の公開値の差から、
- * その 1 件の回答（成績区分・GPA 帯・難易度など）が分かるため（監査 STAT-02）。
- * 返り値 undefined は「現在の公開中レビュー全体で再計算する」。
+ * 定期更新で公開する構成員を決める。前回の公開値が見えていた場合、前回の完全な公開以降の変更
+ * （新規投稿・編集・保留中の削除）が PRIVACY_MIN_CELL_SIZE 件未満なら、前回の構成員（現在も公開中のもの）のまま据え置く。
+ * 1 件だけ増えた・変わった前後の公開値の差から、その 1 件の回答（成績区分・GPA 帯・難易度など）が分かるため（監査 STAT-02・STAT-07）。
+ * 据え置き中に編集・削除が反映される場合は、GPA 帯別の集計と成績分布を出さない（pendingChanges > 0）。
+ * 返り値の memberIds が undefined なら「現在の公開中レビュー全体で再計算する」。
  */
 async function scheduledMembers(
   scope: "OFFERING" | "COURSE_CROSS_YEAR",
   targetId: string,
-  currentIds: string[],
-): Promise<string[] | undefined> {
-  const prev = await previousMembers(scope, targetId);
-  if (!prev) return undefined;
+  current: { id: string; editVersion: number }[],
+): Promise<RecomputeOptions> {
+  const prev = await previousSnapshot(scope, targetId);
+  if (!prev) return {};
   const pubRow = await getDb().courseStatistic.findUnique({
     where: { statKey: `${scope}:${targetId}:ALL:PUBLIC` },
     select: { payload: true },
   });
   const wasVisible = !!(pubRow?.payload as { overall?: { available?: boolean } } | null)?.overall?.available;
-  if (!wasVisible) return undefined;
-  const prevSet = new Set(prev);
-  const added = currentIds.filter((id) => !prevSet.has(id)).length;
-  if (added === 0 || added >= thresholds().minCell) return undefined;
-  const current = new Set(currentIds);
-  return prev.filter((id) => current.has(id));
+  if (!wasVisible) return {};
+  const prevSet = new Set(prev.members);
+  const added = current.filter((r) => !prevSet.has(r.id)).length;
+  // 編集の判定には前回の版数が必要。版数を保存する前のスナップショットからの移行時は編集なしとみなす
+  const edited = prev.memberVersions
+    ? current.filter((r) => prevSet.has(r.id) && prev.memberVersions![r.id] !== undefined && prev.memberVersions![r.id] !== r.editVersion).length
+    : 0;
+  const changes = added + edited + prev.pendingChanges;
+  if (changes === 0 || changes >= thresholds().minCell) return {};
+  const currentIds = new Set(current.map((r) => r.id));
+  return { memberIds: prev.members.filter((id) => currentIds.has(id)), pendingChanges: edited + prev.pendingChanges };
+}
+
+/** 定期更新と同じ規則（変更が少なければ据え置き）で開講クラスを再計算する。管理者の手動再計算もこれを使う */
+export async function recomputeOfferingScheduled(offeringId: string, now = new Date()) {
+  const current = await getDb().review.findMany({ where: { offeringId, status: "PUBLISHED" }, select: { id: true, editVersion: true } });
+  await recomputeOffering(offeringId, now, await scheduledMembers("OFFERING", offeringId, current));
+}
+
+export async function recomputeCourseCrossYearScheduled(courseId: string, now = new Date()) {
+  const current = await getDb().review.findMany({
+    where: { status: "PUBLISHED", offering: { courseId, NOT: { metadata: { is: { excludeFromCrossYear: true } } } } },
+    select: { id: true, editVersion: true },
+  });
+  await recomputeCourseCrossYear(courseId, now, await scheduledMembers("COURSE_CROSS_YEAR", courseId, current));
 }
 
 /** 定期スナップショット（週 1 回）：レビューが存在する、または過去に集計した全開講クラス・科目 */
@@ -336,18 +422,11 @@ export async function runStatisticsSnapshot(now = new Date()): Promise<{ offerin
   ]);
   const courseIds = new Set<string>();
   for (const id of offeringIds) {
-    const current = await db.review.findMany({ where: { offeringId: id, status: "PUBLISHED" }, select: { id: true } });
-    await recomputeOffering(id, now, await scheduledMembers("OFFERING", id, current.map((r) => r.id)));
+    await recomputeOfferingScheduled(id, now);
     const o = await db.courseOffering.findUnique({ where: { id }, select: { courseId: true } });
     if (o) courseIds.add(o.courseId);
   }
-  for (const id of courseIds) {
-    const current = await db.review.findMany({
-      where: { status: "PUBLISHED", offering: { courseId: id, NOT: { metadata: { is: { excludeFromCrossYear: true } } } } },
-      select: { id: true },
-    });
-    await recomputeCourseCrossYear(id, now, await scheduledMembers("COURSE_CROSS_YEAR", id, current.map((r) => r.id)));
-  }
+  for (const id of courseIds) await recomputeCourseCrossYearScheduled(id, now);
   await setSetting(SETTING_KEYS.lastStatisticsRun, { date: jstDateString(now), offerings: offeringIds.size, courses: courseIds.size });
   logger.info("job.statistics_snapshot", { job: "statistics", processed: offeringIds.size, count: courseIds.size });
   return { offerings: offeringIds.size, courses: courseIds.size };

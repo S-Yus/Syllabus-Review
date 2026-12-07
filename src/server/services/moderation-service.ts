@@ -6,7 +6,12 @@ import { getDb } from "@/server/db/client";
 import { getSetting, setSetting, SETTING_KEYS } from "@/server/repositories/settings-repository";
 import { recordModerationAction } from "./admin-auth-service";
 import { hardDeleteReview } from "./review-service";
-import { recomputeCourseCrossYear, recomputeOffering, removeReviewFromSnapshots, runStatisticsSnapshot } from "./statistics-service";
+import {
+  recomputeCourseCrossYearScheduled,
+  recomputeOfferingScheduled,
+  removeReviewFromSnapshots,
+  runStatisticsSnapshot,
+} from "./statistics-service";
 
 /**
  * モデレーション。
@@ -269,8 +274,9 @@ export async function triggerRecompute(adminId: string, target: { offeringId?: s
   if (target.offeringId) {
     const o = await getDb().courseOffering.findUnique({ where: { id: target.offeringId }, select: { courseId: true } });
     if (!o) throw Errors.notFound("開講クラス");
-    await recomputeOffering(target.offeringId);
-    await recomputeCourseCrossYear(o.courseId);
+    // 定期更新と同じ規則で再計算する（手動の再計算で少数の変更の前後差が公開されないように。監査 STAT-02・STAT-07）
+    await recomputeOfferingScheduled(target.offeringId);
+    await recomputeCourseCrossYearScheduled(o.courseId);
     await recordModerationAction({ adminId, targetType: "offering", targetId: target.offeringId, action: "RECOMPUTE", reasonCode: "OTHER" });
     return { offerings: 1, courses: 1 };
   }

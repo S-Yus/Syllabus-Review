@@ -24,4 +24,5 @@ vitest.config.ts
 scripts/loadtest.ts
 # 監査・研究用のスクリプトと PoC（テストコードを参照するため本番イメージに含めない）
 scripts/audit
+scripts/research
 research

@@ -106,3 +106,5 @@ jobs:
           # Redis には REDIS_PASSWORD 以外の環境変数（秘密鍵等）を渡さない（監査 INFRA-01）
           test "$(docker compose --env-file /tmp/ci.env config --format json | jq -c '.services.redis.environment | keys')" = '["REDIS_PASSWORD"]'
           test "$(docker compose --env-file /tmp/ci.env config --format json | jq -c '.services.redis.env_file')" = 'null'
+          # WAL を再利用せず削除する設定（docs/TIMING_PRIVACY.md）
+          docker compose --env-file /tmp/ci.env config --format json | jq -e '.services.postgres.command | index("wal_recycle=off") != null'

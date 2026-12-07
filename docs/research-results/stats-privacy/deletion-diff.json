@@ -1,0 +1,86 @@
+{
+ "note": "合成データ。削除直後に再計算する現行方式での、削除前後の公開値の差。GPA 帯は 7 区分（表示は 6）。",
+ "rows": [
+  {
+   "percentStep": 1,
+   "nRange": "10-19",
+   "trials": 337,
+   "anyPublicChange": 1,
+   "gpaBandRevealed": 0.009,
+   "gpaBandRevealedWhenSegmentShown": null,
+   "overallGradesChanged": 0.288
+  },
+  {
+   "percentStep": 1,
+   "nRange": "20-49",
+   "trials": 941,
+   "anyPublicChange": 1,
+   "gpaBandRevealed": 0.372,
+   "gpaBandRevealedWhenSegmentShown": 0.98,
+   "overallGradesChanged": 0.281
+  },
+  {
+   "percentStep": 1,
+   "nRange": "50-100",
+   "trials": 1722,
+   "anyPublicChange": 1,
+   "gpaBandRevealed": 0.758,
+   "gpaBandRevealedWhenSegmentShown": 0.987,
+   "overallGradesChanged": 0.709
+  },
+  {
+   "percentStep": 5,
+   "nRange": "10-19",
+   "trials": 325,
+   "anyPublicChange": 1,
+   "gpaBandRevealed": 0.012,
+   "gpaBandRevealedWhenSegmentShown": null,
+   "overallGradesChanged": 0.194
+  },
+  {
+   "percentStep": 5,
+   "nRange": "20-49",
+   "trials": 993,
+   "anyPublicChange": 0.988,
+   "gpaBandRevealed": 0.351,
+   "gpaBandRevealedWhenSegmentShown": 0.989,
+   "overallGradesChanged": 0.129
+  },
+  {
+   "percentStep": 5,
+   "nRange": "50-100",
+   "trials": 1682,
+   "anyPublicChange": 0.962,
+   "gpaBandRevealed": 0.75,
+   "gpaBandRevealedWhenSegmentShown": 0.988,
+   "overallGradesChanged": 0.19
+  },
+  {
+   "percentStep": 10,
+   "nRange": "10-19",
+   "trials": 322,
+   "anyPublicChange": 0.997,
+   "gpaBandRevealed": 0.003,
+   "gpaBandRevealedWhenSegmentShown": null,
+   "overallGradesChanged": 0.211
+  },
+  {
+   "percentStep": 10,
+   "nRange": "20-49",
+   "trials": 990,
+   "anyPublicChange": 0.953,
+   "gpaBandRevealed": 0.356,
+   "gpaBandRevealedWhenSegmentShown": 0.988,
+   "overallGradesChanged": 0.088
+  },
+  {
+   "percentStep": 10,
+   "nRange": "50-100",
+   "trials": 1688,
+   "anyPublicChange": 0.93,
+   "gpaBandRevealed": 0.744,
+   "gpaBandRevealedWhenSegmentShown": 0.967,
+   "overallGradesChanged": 0.107
+  }
+ ]
+}

@@ -11,10 +11,10 @@ import { writeFileSync } from "node:fs";
 import { scoreReview, minutesOf, type ScoringContext } from "@/features/scoring";
 import { scoringConfig } from "@/features/scoring/config";
 import { normalizeComment, normalizeForDuplicate } from "@/features/reviews/text";
-import { ATTACK_LABELS, DEFAULT_PARAMS, GPA_BANDS, generate, type Label, type ScenarioParams, type SynthEvent } from "./synthetic";
+import { ATTACK_LABELS, DEFAULT_PARAMS, GPA_BANDS, generate, type Label, type ScenarioParams, type SynthEvent, type SynthOffering } from "./synthetic";
 
 type Status = "PUBLISHED" | "PENDING" | "REJECTED" | "BLOCKED";
-interface Outcome {
+export interface Outcome {
   ev: SynthEvent;
   status: Status;
   score: number;
@@ -26,7 +26,23 @@ const emptyCounts = (): [number, number, number, number, number] => [0, 0, 0, 0,
 
 export function simulate(p: ScenarioParams, opts: { burstCountsBlocked: boolean } = { burstCountsBlocked: true }): Outcome[] {
   const { offerings, events } = generate(p);
+  return simulateEvents(offerings, events, opts);
+}
+
+/** 生成済みのイベント列を本番の scoreReview で順に判定する（Phase 2 の攻撃シミュレーションからも使う） */
+export function simulateEvents(
+  offerings: SynthOffering[],
+  events: SynthEvent[],
+  opts: { burstCountsBlocked: boolean } = { burstCountsBlocked: true },
+): Outcome[] {
   const outcomes: Outcome[] = [];
+  // 正規化済みの自由記述（同じ値を毎回計算しない。結果は変わらない）
+  const normCache = new Map<Outcome, string>();
+  const norm = (r: Outcome) => {
+    let v = normCache.get(r);
+    if (v === undefined) normCache.set(r, (v = normalizeForDuplicate(r.ev.fields.comment!)));
+    return v;
+  };
   const byOffering = new Map<number, Outcome[]>();
   const snapshotMembers = new Map<number, Set<Outcome>>();
   const hourly = new Map<string, number>();
@@ -97,10 +113,10 @@ export function simulate(p: ScenarioParams, opts: { burstCountsBlocked: boolean 
         offeringSubmissionsLastHour: burst,
       },
       duplicates: {
-        sameOffering: list.filter((r) => r.ev.fields.comment).map((r) => normalizeForDuplicate(r.ev.fields.comment!)),
+        sameOffering: list.filter((r) => r.ev.fields.comment).map(norm),
         otherOfferingsRecent: outcomes
           .filter((r) => r.ev.offeringIdx !== o.idx && r.ev.fields.comment && ev.t - r.ev.t <= scoringConfig.duplicate.crossOfferingWindowDays * 86400)
-          .map((r) => normalizeForDuplicate(r.ev.fields.comment!)),
+          .map(norm),
       },
     };
     const res = scoreReview(fields, ctx);

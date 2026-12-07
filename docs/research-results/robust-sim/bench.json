@@ -1,0 +1,266 @@
+[
+ {
+  "estimator": "mean",
+  "n": 10,
+  "microsecondsPerCall": 0.5,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "wmean_current",
+  "n": 10,
+  "microsecondsPerCall": 0.3,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "median",
+  "n": 10,
+  "microsecondsPerCall": 0.9,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "wmedian",
+  "n": 10,
+  "microsecondsPerCall": 1.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim10",
+  "n": 10,
+  "microsecondsPerCall": 1.4,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim20",
+  "n": 10,
+  "microsecondsPerCall": 2,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "winsor10",
+  "n": 10,
+  "microsecondsPerCall": 3.4,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "winsor20",
+  "n": 10,
+  "microsecondsPerCall": 3,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "huber",
+  "n": 10,
+  "microsecondsPerCall": 3.6,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "bayes",
+  "n": 10,
+  "microsecondsPerCall": 0.4,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim_bayes",
+  "n": 10,
+  "microsecondsPerCall": 1.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "mean",
+  "n": 100,
+  "microsecondsPerCall": 2.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "wmean_current",
+  "n": 100,
+  "microsecondsPerCall": 4.5,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "median",
+  "n": 100,
+  "microsecondsPerCall": 8.8,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "wmedian",
+  "n": 100,
+  "microsecondsPerCall": 9.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim10",
+  "n": 100,
+  "microsecondsPerCall": 9.3,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim20",
+  "n": 100,
+  "microsecondsPerCall": 8.9,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "winsor10",
+  "n": 100,
+  "microsecondsPerCall": 32.7,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "winsor20",
+  "n": 100,
+  "microsecondsPerCall": 31.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "huber",
+  "n": 100,
+  "microsecondsPerCall": 30.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "bayes",
+  "n": 100,
+  "microsecondsPerCall": 1.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim_bayes",
+  "n": 100,
+  "microsecondsPerCall": 10,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "mean",
+  "n": 1000,
+  "microsecondsPerCall": 18.8,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "wmean_current",
+  "n": 1000,
+  "microsecondsPerCall": 24.3,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "median",
+  "n": 1000,
+  "microsecondsPerCall": 122.8,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "wmedian",
+  "n": 1000,
+  "microsecondsPerCall": 119.5,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim10",
+  "n": 1000,
+  "microsecondsPerCall": 143.7,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim20",
+  "n": 1000,
+  "microsecondsPerCall": 119.8,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "winsor10",
+  "n": 1000,
+  "microsecondsPerCall": 402,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "winsor20",
+  "n": 1000,
+  "microsecondsPerCall": 413.5,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "huber",
+  "n": 1000,
+  "microsecondsPerCall": 409.3,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "bayes",
+  "n": 1000,
+  "microsecondsPerCall": 13.3,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim_bayes",
+  "n": 1000,
+  "microsecondsPerCall": 131.5,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "mean",
+  "n": 10000,
+  "microsecondsPerCall": 188.6,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "wmean_current",
+  "n": 10000,
+  "microsecondsPerCall": 273.4,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "median",
+  "n": 10000,
+  "microsecondsPerCall": 1359.3,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "wmedian",
+  "n": 10000,
+  "microsecondsPerCall": 1351.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim10",
+  "n": 10000,
+  "microsecondsPerCall": 1664.2,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim20",
+  "n": 10000,
+  "microsecondsPerCall": 1472.2,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "winsor10",
+  "n": 10000,
+  "microsecondsPerCall": 5021.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "winsor20",
+  "n": 10000,
+  "microsecondsPerCall": 5082.1,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "huber",
+  "n": 10000,
+  "microsecondsPerCall": 4868.4,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "bayes",
+  "n": 10000,
+  "microsecondsPerCall": 137.4,
+  "heapDeltaKBPerCall": null
+ },
+ {
+  "estimator": "trim_bayes",
+  "n": 10000,
+  "microsecondsPerCall": 1765.1,
+  "heapDeltaKBPerCall": null
+ }
+]

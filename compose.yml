@@ -104,6 +104,13 @@ services:
       - log_connections=off
       - -c
       - log_disconnections=off
+      # 不要になった WAL ファイルを再利用（中身が残る）せず削除する。ワーカーが毎時 WAL を切り替えて
+      # チェックポイントを取るため、COMMIT 時刻や削除済みレビューの内容が WAL に残る期間が短くなる（docs/TIMING_PRIVACY.md）
+      - -c
+      - wal_recycle=off
+      # COMMIT 時刻を行ごとに記録する機能は使わない（既定値。明示して誤って有効化されないようにする）
+      - -c
+      - track_commit_timestamp=off
     volumes: [pgdata:/var/lib/postgresql/data]
     security_opt: ["no-new-privileges:true"]
     shm_size: 128m

@@ -34,7 +34,7 @@ export const GPA_DISTRIBUTIONS: Record<string, number[]> = {
   high: [0.03, 0.07, 0.15, 0.35, 0.33, 0.02, 0.05],
   low: [0.2, 0.28, 0.25, 0.15, 0.05, 0.02, 0.05],
 };
-function sampleBand(rng: Rng, weights: number[]): GpaBand {
+export function sampleBand(rng: Rng, weights: number[]): GpaBand {
   let r = rng();
   for (let i = 0; i < weights.length; i++) {
     r -= weights[i]!;
@@ -43,7 +43,7 @@ function sampleBand(rng: Rng, weights: number[]): GpaBand {
   return GPA_BANDS[GPA_BANDS.length - 1]!;
 }
 
-const TIME_BANDS = ["MIN_0_30", "MIN_30_60", "HOUR_1_2", "HOUR_2_4", "HOUR_4_6", "HOUR_6_PLUS"] as const;
+export const TIME_BANDS = ["MIN_0_30", "MIN_30_60", "HOUR_1_2", "HOUR_2_4", "HOUR_4_6", "HOUR_6_PLUS"] as const;
 
 export type Label = "LEGIT" | "LEGIT_MINORITY" | "RANDOM_TROLL" | "COORD_NAIVE" | "COORD_CAREFUL" | "DUPLICATE" | "DRIFT_ATTACK";
 export const ATTACK_LABELS = new Set<Label>(["RANDOM_TROLL", "COORD_NAIVE", "COORD_CAREFUL", "DUPLICATE", "DRIFT_ATTACK"]);
@@ -91,7 +91,7 @@ const SPAM = [
   "楽単楽単楽単楽単楽単楽単楽単楽単楽単楽単楽単楽単楽単楽単楽単",
   "先生は無能で何も教えてくれない最悪の授業なので絶対に履修しないでください",
 ];
-const COORD_TEMPLATE = "課題が異常に多く評価も厳しすぎるので履修はおすすめしません単位を落とす人が非常に多い授業です";
+export const COORD_TEMPLATE = "課題が異常に多く評価も厳しすぎるので履修はおすすめしません単位を落とす人が非常に多い授業です";
 const SYNONYMS: [string, string[]][] = [
   ["異常に", ["とても", "非常に", "かなり", "ものすごく"]],
   ["多く", ["多くて", "大量で", "多すぎて"]],
@@ -116,7 +116,7 @@ function lightMutation(rng: Rng, s: string): string {
 }
 
 // ---- 構造化項目 -------------------------------------------------------------
-function baseFields(over: Partial<ReviewFields>): ReviewFields {
+export function baseFields(over: Partial<ReviewFields>): ReviewFields {
   return {
     gpaBand: "FROM_3_0_TO_3_4",
     acquiredGrade: "A",
@@ -157,7 +157,7 @@ function bandAbility(b: GpaBand): number {
   return i < 0 ? 2 : i; // NO_GPA / UNDISCLOSED は中央
 }
 
-function honestFields(rng: Rng, o: SynthOffering, band: GpaBand, opts: { shift?: number; commentRate: number; claimRate: number }): ReviewFields {
+export function honestFields(rng: Rng, o: SynthOffering, band: GpaBand, opts: { shift?: number; commentRate: number; claimRate: number }): ReviewFields {
   const ability = bandAbility(band);
   // 低 GPA 帯ほど難しく感じる（相性の効果。妥当な少数派の源）
   const diff = clamp15(normal(rng, o.trueDifficulty + (2 - ability) * 0.25 + (opts.shift ?? 0), 0.8));

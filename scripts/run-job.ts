@@ -1,9 +1,10 @@
 /**
- * ジョブの手動実行: pnpm jobs:run statistics | retention
+ * ジョブの手動実行: pnpm jobs:run statistics | retention | storage-hygiene
  */
 import "./_env";
 import { closeDbForTests } from "@/server/db/client";
 import { runRetention } from "@/server/jobs/retention";
+import { rotateWal, scrubInsertionOrder } from "@/server/jobs/storage-hygiene";
 import { closeRedisForTests } from "@/server/redis/client";
 import { runStatisticsSnapshot } from "@/server/services/statistics-service";
 
@@ -11,8 +12,9 @@ async function main() {
   const job = process.argv[2];
   if (job === "statistics") console.log(JSON.stringify(await runStatisticsSnapshot()));
   else if (job === "retention") console.log(JSON.stringify(await runRetention()));
+  else if (job === "storage-hygiene") console.log(JSON.stringify({ scrub: await scrubInsertionOrder(), wal: await rotateWal() }));
   else {
-    console.error("使い方: pnpm jobs:run statistics | retention");
+    console.error("使い方: pnpm jobs:run statistics | retention | storage-hygiene");
     process.exitCode = 2;
   }
 }

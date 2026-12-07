@@ -1,0 +1,40 @@
+# PostgreSQL 17.12（postgres:17-alpine）での実測。scripts/research/pg-timing-lab.sh / pg-wal-residue.sh
+# 2026-12-07 実施。節 4 は busybox grep の偽陰性があったため、pg-wal-residue.sh（ホスト側 Python で検索）の結果に置き換えている
+# 節 1 は 1 回目、節 2・3 は 2 回目の実行の出力（そのため xid の値が異なる）
+== 1. 3 件を別々のトランザクションで投稿（現行：レビューと nullifier を同一トランザクションで挿入）
+        t        | xmin | ctid  |               body               
+-----------------+------+-------+----------------------------------
+ reviews         | 1774 | (0,1) | review-1
+ submission_keys | 1774 | (0,1) | c82561ec215a6e31807ceedf3b3bd25e
+ reviews         | 1775 | (0,2) | review-2
+ submission_keys | 1775 | (0,2) | a6bbc91ae73dd21c0533f735470a9cd0
+ reviews         | 1776 | (0,3) | review-3
+ submission_keys | 1776 | (0,3) | 4443aee183b279f76a95c13c7f5bca0d
+(6 rows)
+
+== 2. WAL のコミット記録（xid → コミット時刻）
+xid=1795 commit=2026-12-07 08:47:00.202677 UTC
+xid=1796 commit=2026-12-07 08:47:01.209168 UTC
+xid=1797 commit=2026-12-07 08:47:02.216648 UTC
+== 3. 緩和策 M1：一括書き換え（全行を 1 トランザクションで更新）＋ランダムな ID 順に物理的に並べ替え
+   body   | xmin 
+----------+------
+ review-1 | 1795
+ review-2 | 1796
+ review-3 | 1797
+(3 rows)
+
+        t        | xmin | ctid  |               body               
+-----------------+------+-------+----------------------------------
+ reviews         | 1798 | (0,1) | review-3
+ reviews         | 1798 | (0,2) | review-2
+ reviews         | 1798 | (0,3) | review-1
+ submission_keys | 1798 | (0,1) | 4443aee183b279f76a95c13c7f5bca0d
+ submission_keys | 1798 | (0,2) | a6bbc91ae73dd21c0533f735470a9cd0
+ submission_keys | 1798 | (0,3) | c82561ec215a6e31807ceedf3b3bd25e
+(6 rows)
+
+== 4. WAL ファイルへの残存（pg-wal-residue.sh：行の INSERT→DELETE→VACUUM→CHECKPOINT 後、本文の目印を pg_wal 内で検索）
+wal_recycle=on 対策=none：行の削除・VACUUM・チェックポイント後に記録を含む pg_wal ファイル = 1/2
+wal_recycle=on 対策=rotate：行の削除・VACUUM・チェックポイント後に記録を含む pg_wal ファイル = 1/2
+wal_recycle=off 対策=rotate：行の削除・VACUUM・チェックポイント後に記録を含む pg_wal ファイル = 0/1
