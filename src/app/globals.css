@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* 大学公式サイトと誤認させない落ち着いた配色。白・淡いグレー基調 + ブルー系アクセント */
+@theme {
+  --font-sans: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f7f9;
+  --color-border: #dfe3e8;
+  --color-ink: #1b1f24;
+  --color-ink-muted: #59626d;
+  --color-accent: #1f66c1;
+  --color-accent-strong: #174f97;
+  --color-accent-soft: #e8f0fb;
+  --color-viz: #257de0;
+  --color-viz-grid: #e6e9ed;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fff6e0;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-ok: #146c2e;
+  --color-ok-soft: #e7f5ec;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #16181c;
+    --color-surface-muted: #1e2126;
+    --color-border: #343941;
+    --color-ink: #eceef1;
+    --color-ink-muted: #a3abb5;
+    --color-accent: #6ea8f0;
+    --color-accent-strong: #9cc4f5;
+    --color-accent-soft: #1c2a3d;
+    --color-viz: #338ced;
+    --color-viz-grid: #2a2f36;
+    --color-warn: #f2c46b;
+    --color-warn-soft: #33290f;
+    --color-danger: #ff8a80;
+    --color-danger-soft: #3a1c1a;
+    --color-ok: #7fd49a;
+    --color-ok-soft: #15301f;
+  }
+}
+
+html {
+  color-scheme: light dark;
+}
+body {
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 規約ページ用の簡易タイポグラフィ */
+.legal h2 { @apply mt-8 mb-2 text-lg font-semibold; }
+.legal h3 { @apply mt-4 mb-1 font-semibold; }
+.legal p { @apply my-2 leading-7; }
+.legal ul { @apply my-2 list-disc space-y-1 pl-6 leading-7; }
+.legal ol { @apply my-2 list-decimal space-y-1 pl-6 leading-7; }
+.legal table { @apply my-3 w-full border-collapse text-sm; }
+.legal th, .legal td { @apply border border-border px-2 py-1 text-left align-top; }
+.legal a { @apply text-accent underline underline-offset-4; }

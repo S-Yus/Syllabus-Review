@@ -32,7 +32,7 @@ export interface EmailPolicy {
 export function validateUniversityEmail(input: unknown, policy: EmailPolicy): EmailValidationResult {
   if (typeof input !== "string") return { ok: false, reason: "INVALID_FORMAT" };
   // 制御文字・改行は trim 前に拒否する（ヘッダインジェクション対策）
-  // eslint-disable-next-line no-control-regex
+   
   if (/[\u0000-\u001f\u007f]/.test(input)) return { ok: false, reason: "INVALID_CHARACTERS" };
   const value = input.trim();
   if (value.length === 0) return { ok: false, reason: "EMPTY" };

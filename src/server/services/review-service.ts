@@ -412,6 +412,8 @@ export async function getOwnReviewStatus(reviewId: string, secret: string, sessi
       offeringId: r.offeringId,
       courseId: r.offering.courseId,
       courseName: r.offering.course.nameJa,
+      courseCode: r.offering.course.courseCode,
+      gradingScheme: r.offering.gradingScheme,
       academicYear: r.offering.academicYear,
       semester: r.offering.semester,
       sectionCode: r.offering.sectionCode,

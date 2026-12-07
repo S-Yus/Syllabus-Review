@@ -6,10 +6,10 @@
  * - 文字数は書記素クラスタ単位で数える（絵文字等の結合文字を 1 文字として扱う）
  */
 
-// eslint-disable-next-line no-misleading-character-class
+ 
 const INVISIBLE_RE = /[​-‏‪-‮⁠-⁤⁦-⁩﻿­᠎]/g;
 // 改行・タブ以外の制御文字
-// eslint-disable-next-line no-control-regex
+ 
 const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/;
 
 export interface NormalizedText {

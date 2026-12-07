@@ -309,3 +309,42 @@ export async function closeRightsRequest(adminId: string, id: string, reasonCode
   await recordModerationAction({ adminId, targetType: "rights_request", targetId: id, action: "CLOSE", reasonCode });
   return { ok: true };
 }
+
+/** 管理者用：開講クラスのメタデータ一覧（科目コード・科目名で検索） */
+export async function listOfferingsForAdmin(q: string, page: number) {
+  const db = getDb();
+  const take = 30;
+  const term = q.trim().slice(0, 100);
+  const where = term
+    ? { course: { OR: [{ courseCode: { contains: term, mode: "insensitive" as const } }, { nameJa: { contains: term, mode: "insensitive" as const } }] } }
+    : {};
+  const [total, rows] = await Promise.all([
+    db.courseOffering.count({ where }),
+    db.courseOffering.findMany({
+      where,
+      orderBy: [{ academicYear: "desc" }, { course: { courseCode: "asc" } }],
+      skip: (page - 1) * take,
+      take,
+      include: { course: { select: { courseCode: true, nameJa: true } }, metadata: true, _count: { select: { reviews: true } } },
+    }),
+  ]);
+  return {
+    total,
+    page,
+    items: rows.map((o) => ({
+      id: o.id,
+      course: `${o.course.courseCode} ${o.course.nameJa}`,
+      academicYear: o.academicYear,
+      semester: o.semester,
+      sectionCode: o.sectionCode,
+      metadataStatus: o.metadataStatus,
+      metadataVersion: o.metadataVersion,
+      officialFormat: o.officialFormat,
+      gradeReleaseDate: dateOnly(o.gradeReleaseDate),
+      syllabusUrl: o.syllabusUrl,
+      changeFlags: o.metadata?.changeFlags ?? [],
+      excludeFromCrossYear: o.metadata?.excludeFromCrossYear ?? false,
+      reviewCount: o._count.reviews,
+    })),
+  };
+}
