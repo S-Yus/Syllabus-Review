@@ -21,3 +21,4 @@ compose*.yml
 deploy
 playwright.config.ts
 vitest.config.ts
+scripts/loadtest.ts
