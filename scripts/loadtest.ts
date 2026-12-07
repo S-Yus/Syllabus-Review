@@ -167,7 +167,8 @@ async function main() {
   const procs: ChildProcess[] = [];
   const stop = () => procs.forEach((p) => p.kill("SIGTERM"));
   process.on("exit", stop);
-  procs.push(spawn("npx", ["tsx", "tests/e2e/support/mail-sink.ts"], { stdio: "ignore" }));
+  // npx を介さず直接起動する（終了時に子プロセスが残らないように）
+  procs.push(spawn(process.execPath, ["--import", "tsx", "tests/e2e/support/mail-sink.ts"], { stdio: "ignore" }));
   cpSync(".next/static", ".next/standalone/.next/static", { recursive: true });
   if (existsSync("public")) cpSync("public", ".next/standalone/public", { recursive: true });
   procs.push(

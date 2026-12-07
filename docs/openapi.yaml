@@ -1,0 +1,783 @@
+openapi: 3.1.0
+info:
+  title: 履修コンパス API（非公式・匿名講義レビュー）
+  version: 0.1.0
+  description: |
+    芝浦工業大学の学生有志による非公式サービスの内部 API。大学公認ではない。
+
+    共通事項:
+    - すべての応答は `Cache-Control: private, no-store`。エラーは `{"error":{"code","message","details?"}}`。
+    - 更新系（POST/PATCH/DELETE）は `Origin` が `APP_ORIGIN` と完全一致すること、`Content-Type: application/json`、
+      本文サイズ上限、セッション利用時は `X-CSRF-Token`（セッションの CSRF トークン）を必須とする。
+    - 学生認証は Cookie `__Host-sit_session`（Opaque トークン、HttpOnly・Secure・SameSite=Lax）。
+    - 管理者認証は Cookie `__Host-sit_admin`（パスキーでログイン）＋ `X-CSRF-Token`。
+    - 応答にはメールアドレス・IP・セッション ID・投稿者を跨いで結び付ける識別子を含めない。
+    - `auth: student` は「学生形式のアドレスで認証済み」かつ学生機能が有効な場合のみ利用可（それ以外は 403）。
+servers:
+  - url: http://localhost:3000
+    description: ローカル開発
+security: []
+
+tags:
+  - name: auth
+  - name: session
+  - name: courses
+  - name: reviews
+  - name: reports
+  - name: rights
+  - name: admin
+  - name: ops
+
+components:
+  securitySchemes:
+    studentSession:
+      type: apiKey
+      in: cookie
+      name: __Host-sit_session
+    adminSession:
+      type: apiKey
+      in: cookie
+      name: __Host-sit_admin
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  responses:
+    Error:
+      description: エラー
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    RateLimited:
+      description: レート制限（`Retry-After` ヘッダ付き）
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unavailable:
+      description: Redis 等が利用できない（フェイルクローズ）
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              examples: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, RATE_LIMITED, EMAIL_REJECTED, OTP_INVALID, OTP_EXPIRED, OTP_LOCKED, MAIL_SEND_FAILED, SERVICE_UNAVAILABLE, INTERNAL_ERROR]
+            message: { type: string }
+            details: {}
+
+    GpaBand:
+      type: string
+      enum: [BELOW_2_0, FROM_2_0_TO_2_4, FROM_2_5_TO_2_9, FROM_3_0_TO_3_4, FROM_3_5_TO_4_0, NO_GPA, UNDISCLOSED]
+    Rating:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 5
+    TimeBand:
+      type: string
+      enum: [MIN_0_30, MIN_30_60, HOUR_1_2, HOUR_2_4, HOUR_4_6, HOUR_6_PLUS, UNKNOWN]
+    MaterialPolicy:
+      type: string
+      enum: [NOT_ALLOWED, SPECIFIED_ONLY, HANDWRITTEN_NOTES, TEXTBOOK, UNRESTRICTED, NO_EXAM, UNKNOWN]
+    YesNoUnknown:
+      type: string
+      enum: [YES, NO, UNKNOWN]
+    ReasonCode:
+      type: string
+      enum: [POLICY_COMPLIANT, PERSONAL_INFORMATION, DEFAMATION, HARASSMENT, EXAM_CONTENT, COPYRIGHT, RIGHTS_REQUEST, SPAM_OR_MANIPULATION, INACCURATE, WRONG_COURSE, OTHER]
+
+    ReviewFields:
+      type: object
+      description: 構造化レビュー項目。明確な内部矛盾は 422 で拒否される。
+      required: [gpaBand, acquiredGrade, enrollmentStatus, gradingStatus, observedFormat, attendanceFrequency, attendanceMethods, attendanceRequired, weeklyStudyTime, assignmentFrequency, assignmentTime, reportCount, groupWorkFrequency, presentationCount, workloadRating, perceivedDifficulty, assessmentMethods, midtermExam, finalExam, examFormats, midtermMaterialPolicy, finalMaterialPolicy, assessmentWeights, assessmentWeightsExact, evaluationClarity, comment]
+      properties:
+        gpaBand: { $ref: "#/components/schemas/GpaBand" }
+        acquiredGrade: { type: string, enum: [S, A, B, C, D, F, FAIL_UNSPECIFIED, PENDING, CREDIT_RECOGNIZED, NOT_APPLICABLE] }
+        enrollmentStatus: { type: string, enum: [COMPLETED, WITHDREW, IN_PROGRESS] }
+        gradingStatus: { type: string, enum: [FINALIZED, NOT_YET, UNKNOWN] }
+        observedFormat: { type: string, enum: [IN_PERSON, ONLINE_LIVE, ON_DEMAND, HYBRID, OTHER, UNKNOWN] }
+        claimedDay: { type: string, enum: [MON, TUE, WED, THU, FRI, SAT, SUN, UNSPECIFIED, UNKNOWN], default: UNKNOWN }
+        claimedPeriod: { type: [integer, "null"], minimum: 1, maximum: 10 }
+        claimedCampus: { type: string, enum: [OMIYA, TOYOSU, OTHER, UNKNOWN], default: UNKNOWN }
+        attendanceFrequency: { type: string, enum: [EVERY_CLASS, MOST_CLASSES, IRREGULAR, NONE, UNKNOWN] }
+        attendanceMethods:
+          type: array
+          minItems: 1
+          maxItems: 9
+          uniqueItems: true
+          items: { type: string, enum: [LMS, ROLL_CALL, ATTENDANCE_SHEET, IN_CLASS_TASK, QUIZ, QR_CODE, NONE, OTHER, UNKNOWN] }
+        attendanceRequired: { type: string, enum: [REQUIRED, OPTIONAL, UNKNOWN] }
+        weeklyStudyTime: { $ref: "#/components/schemas/TimeBand" }
+        assignmentFrequency: { type: string, enum: [EVERY_CLASS, WEEKLY, BIWEEKLY, MONTHLY, FEW_PER_TERM, NONE, UNKNOWN] }
+        assignmentTime: { $ref: "#/components/schemas/TimeBand" }
+        reportCount: { type: [integer, "null"], minimum: 0, maximum: 50 }
+        groupWorkFrequency: { type: string, enum: [OFTEN, SOMETIMES, RARELY, NONE, UNKNOWN] }
+        presentationCount: { type: [integer, "null"], minimum: 0, maximum: 30 }
+        workloadRating: { $ref: "#/components/schemas/Rating" }
+        perceivedDifficulty: { $ref: "#/components/schemas/Rating" }
+        assessmentMethods:
+          type: array
+          minItems: 1
+          maxItems: 11
+          uniqueItems: true
+          items: { type: string, enum: [MIDTERM_EXAM, FINAL_EXAM, QUIZ, REPORT, ASSIGNMENT, PRESENTATION, GROUP_WORK, LAB, PARTICIPATION, OTHER, UNKNOWN] }
+        midtermExam: { $ref: "#/components/schemas/YesNoUnknown" }
+        finalExam: { $ref: "#/components/schemas/YesNoUnknown" }
+        examFormats:
+          type: array
+          maxItems: 7
+          uniqueItems: true
+          items: { type: string, enum: [WRITTEN, MULTIPLE_CHOICE, ORAL, COMPUTER_BASED, TAKE_HOME, OTHER, UNKNOWN] }
+        midtermMaterialPolicy: { $ref: "#/components/schemas/MaterialPolicy" }
+        finalMaterialPolicy: { $ref: "#/components/schemas/MaterialPolicy" }
+        assessmentWeights:
+          description: 評価方法ごとの配分（0〜100 の整数、合計 100）。一部の方法のみ指定可。
+          type: [object, "null"]
+          additionalProperties: { type: integer, minimum: 0, maximum: 100 }
+        assessmentWeightsExact: { type: boolean }
+        evaluationClarity: { $ref: "#/components/schemas/Rating" }
+        comment:
+          description: 自由記述（任意・最大 300 文字・承認制。個人情報・試験内容・URL 等は拒否または保留）
+          type: [string, "null"]
+          maxLength: 300
+
+    Confirmations:
+      type: object
+      required: [attended, fromExperience, noPersonalInfo, noExamContent, agreeGuidelines]
+      properties:
+        attended: { const: true }
+        fromExperience: { const: true }
+        noPersonalInfo: { const: true }
+        noExamContent: { const: true }
+        agreeGuidelines: { const: true }
+
+    ManagementSecret:
+      type: string
+      pattern: "^[A-Za-z0-9_-]{43}$"
+      description: 投稿時に一度だけ表示される 256bit の管理用シークレット（サーバーは HMAC のみ保持）
+
+    StatsSegment:
+      type: object
+      description: |
+        公開統計（週次スナップショット）。件数は区間表示（例「10件未満」「20〜49件」）。
+        `available=false` の場合は数値を一切含まない。成績分布はセル 5 件未満を作らない統合区分で表示する。
+      properties:
+        segment: { type: string, examples: [ALL, FROM_3_0_TO_3_4] }
+        segmentLabel: { type: string }
+        available: { type: boolean }
+        reviewCountBand: { type: string }
+
+paths:
+  /api/health:
+    get:
+      tags: [ops]
+      summary: ヘルスチェック（内部情報を返さない）
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [ok] }
+                  checks: { type: object, properties: { database: { type: boolean }, redis: { type: boolean } } }
+        "503": { description: DB または Redis に接続できない }
+
+  /api/auth/request-otp:
+    post:
+      tags: [auth]
+      summary: 大学メールに 8 桁の認証コードを送信
+      description: |
+        ドメインは `ALLOWED_EMAIL_DOMAIN` と完全一致。サブアドレス（+）・非 ASCII・制御文字を拒否。
+        本番で学生パターンが設定されている場合、パターン不一致のアドレスにはメールを送らない。
+        レート制限: アドレスごと 60 秒 1 回・15 分 3 回・24 時間 5 回、IP ごと 15 分 20 回、全体 1 時間 300 回。
+        アドレス・IP はローテーションする鍵の HMAC としてのみ Redis に保持する。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              additionalProperties: false
+              properties:
+                email: { type: string, maxLength: 320 }
+                previousChallengeId: { type: string, maxLength: 64, description: 再送時に旧コードを無効化 }
+      responses:
+        "200":
+          description: 送信済み
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challengeId: { type: string }
+                  expiresInSeconds: { type: integer, const: 300 }
+                  resendAfterSeconds: { type: integer }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "502": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/auth/verify-otp:
+    post:
+      tags: [auth]
+      summary: 認証コードを検証して匿名セッションを発行
+      description: 1 チャレンジあたり最大 5 回。成功は原子的に 1 回だけ（並列要求でも二重成功しない）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, otp]
+              additionalProperties: false
+              properties:
+                challengeId: { type: string, maxLength: 64 }
+                otp: { type: string, maxLength: 16, description: 8 桁の数字（先頭 0 を保持） }
+      responses:
+        "200":
+          description: "ログイン成功。`Set-Cookie: __Host-sit_session=...`"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  csrfToken: { type: string }
+                  studentFeatures: { type: boolean }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: ログアウト（セッションを Redis から削除）
+      responses:
+        "200": { description: OK }
+
+  /api/session:
+    get:
+      tags: [session]
+      summary: 現在のセッション状態（未ログインでも 200）
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  authenticated: { type: boolean }
+                  verificationMode: { type: string, enum: [pattern, domain_only] }
+                  studentFeaturesEnabled: { type: boolean, description: 未ログイン時のみ（サービス全体で学生機能が有効か） }
+                  studentFeatures: { type: boolean, description: ログイン時のみ（このセッションで学生機能を使えるか） }
+                  gpaBand: { oneOf: [{ $ref: "#/components/schemas/GpaBand" }, { type: "null" }] }
+                  csrfToken: { type: string }
+                  expiresAt: { type: string, format: date-time }
+
+  /api/session/preferences:
+    patch:
+      tags: [session]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: セッション内の GPA 帯を変更（過去のレビューは書き換えない）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [gpaBand]
+              additionalProperties: false
+              properties:
+                gpaBand: { oneOf: [{ $ref: "#/components/schemas/GpaBand" }, { type: "null" }] }
+      responses:
+        "200": { description: OK }
+
+  /api/courses:
+    get:
+      tags: [courses]
+      security: [{ studentSession: [] }]
+      summary: 科目検索
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: department, in: query, schema: { type: string, format: uuid } }
+        - { name: year, in: query, schema: { type: integer, minimum: 1949, maximum: 2200 } }
+        - { name: semester, in: query, schema: { type: string, enum: [SPRING, AUTUMN, SPRING_FIRST, SPRING_SECOND, AUTUMN_FIRST, AUTUMN_SECOND, FULL_YEAR, INTENSIVE, OTHER] } }
+        - { name: day, in: query, schema: { type: string, enum: [MON, TUE, WED, THU, FRI, SAT, SUN, UNSPECIFIED] } }
+        - { name: period, in: query, schema: { type: integer, minimum: 1, maximum: 10 } }
+        - { name: campus, in: query, schema: { type: string, enum: [OMIYA, TOYOSU, OTHER] } }
+        - { name: format, in: query, schema: { type: string, enum: [IN_PERSON, ONLINE_LIVE, ON_DEMAND, HYBRID, OTHER, UNKNOWN] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+                  totalPages: { type: integer }
+                  items: { type: array, items: { type: object } }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /api/courses/{id}:
+    get:
+      tags: [courses]
+      security: [{ studentSession: [] }]
+      summary: 科目詳細（開講クラス一覧・年度横断統計）
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: OK }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/offerings/{id}:
+    get:
+      tags: [courses]
+      security: [{ studentSession: [] }]
+      summary: 開講クラス詳細
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: OK }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/offerings/{id}/statistics:
+    get:
+      tags: [courses]
+      security: [{ studentSession: [] }]
+      summary: 公開統計（全体・GPA 帯別。プライバシー基準を満たす区分のみ）
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statistics:
+                    type: [object, "null"]
+                    properties:
+                      overall: { $ref: "#/components/schemas/StatsSegment" }
+                      segments: { type: array, items: { $ref: "#/components/schemas/StatsSegment" } }
+                      completeness: { type: object, properties: { label: { type: string, enum: [RICH, SOME, LIMITED, PRIVACY_SUPPRESSED, NOT_AVAILABLE] } } }
+
+  /api/offerings/{id}/reviews:
+    get:
+      tags: [reviews]
+      security: [{ studentSession: [] }]
+      summary: 公開レビュー一覧（件数が公開基準を満たす開講クラスのみ。承認済み記述のみ表示）
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        "200": { description: OK }
+
+  /api/offerings/{id}/report:
+    post:
+      tags: [reports]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: 開講クラス情報の誤りを通報
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/paths/~1api~1reviews~1{id}~1report/post/requestBody/content/application~1json/schema" }
+      responses:
+        "200": { description: 受付 }
+        "409": { description: 同一対象への重複通報 }
+
+  /api/reviews/form-session:
+    post:
+      tags: [reviews]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: 投稿フォームの開始（入力時間の計測・二重送信防止に使う揮発的 ID）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [offeringId]
+              additionalProperties: false
+              properties:
+                offeringId: { type: string, format: uuid }
+                renew: { type: boolean, default: false }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { formId: { type: string } } }
+
+  /api/reviews:
+    post:
+      tags: [reviews]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: レビュー投稿
+      description: |
+        開講クラスごとの nullifier（セッション内匿名シークレットと開講クラス ID の HMAC）で重複投稿を防ぐ。
+        nullifier はレビュー ID と結合しない別テーブルに 35 日間のみ保持する。
+        応答の `managementSecret` は再表示できない。投稿停止中は 503。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/ReviewFields" }
+                - type: object
+                  required: [offeringId, formId, clientNonce, confirmations]
+                  properties:
+                    offeringId: { type: string, format: uuid }
+                    formId: { type: string, pattern: "^[A-Za-z0-9_-]{22}$" }
+                    clientNonce: { type: string, pattern: "^[A-Za-z0-9_-]{43}$", description: 同一送信の再試行を冪等にする }
+                    confirmations: { $ref: "#/components/schemas/Confirmations" }
+      responses:
+        "200":
+          description: 受付（公開・保留のいずれか）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reviewId: { type: string, format: uuid }
+                  managementSecret: { $ref: "#/components/schemas/ManagementSecret" }
+                  status: { type: string, enum: [PUBLISHED, PENDING] }
+                  commentStatus: { type: [string, "null"], enum: [PENDING, APPROVED, null] }
+        "409": { description: この開講クラスには投稿済み }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/reviews/{id}:
+    patch:
+      tags: [reviews]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: 自分のレビューを編集（管理用シークレットを本文で送信）
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/ReviewFields" }
+                - type: object
+                  required: [managementSecret, editVersion]
+                  properties:
+                    managementSecret: { $ref: "#/components/schemas/ManagementSecret" }
+                    editVersion: { type: integer, minimum: 1, description: 楽観的排他制御 }
+      responses:
+        "200": { description: OK }
+        "403": { description: シークレット不一致（存在の有無を区別しない） }
+        "409": { description: 版の競合 }
+    delete:
+      tags: [reviews]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: 自分のレビューを削除（公開一覧と統計から直ちに除外。新規投稿と異なり週次を待たない）
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [managementSecret]
+              properties:
+                managementSecret: { $ref: "#/components/schemas/ManagementSecret" }
+      responses:
+        "200": { description: 削除済み }
+        "403": { description: シークレット不一致 }
+
+  /api/reviews/{id}/manage-status:
+    post:
+      tags: [reviews]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: 自分のレビューの状態確認（URL にシークレットを含めないため POST）
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [managementSecret]
+              properties:
+                managementSecret: { $ref: "#/components/schemas/ManagementSecret" }
+      responses:
+        "200": { description: OK }
+        "403": { description: シークレット不一致 }
+
+  /api/reviews/{id}/report:
+    post:
+      tags: [reports]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: レビューを通報
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: { type: string, enum: [OUTDATED, INACCURATE, WRONG_COURSE, DEFAMATION, PERSONAL_INFORMATION, COPYRIGHT, EXAM_MISCONDUCT, RIGHTS_INFRINGEMENT, OTHER] }
+                description: { type: [string, "null"], maxLength: 2000 }
+      responses:
+        "200": { description: 受付 }
+        "409": { description: 同一対象への重複通報 }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /api/rights-requests:
+    post:
+      tags: [rights]
+      summary: 権利者（教員等）からの削除依頼（大学メール不要）
+      description: 連絡先は依頼対応のためにのみ保存し、保持期限経過後に削除する。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contactName, contactEmail, relationship, description, consent]
+              additionalProperties: false
+              properties:
+                contactName: { type: string, minLength: 1, maxLength: 100 }
+                contactEmail: { type: string, format: email, maxLength: 254 }
+                relationship: { type: string, minLength: 1, maxLength: 100 }
+                targetUrl: { type: [string, "null"], maxLength: 500 }
+                description: { type: string, minLength: 10, maxLength: 2000 }
+                consent: { const: true }
+      responses:
+        "200": { description: 受付 }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /api/admin/auth/register/options:
+    post:
+      tags: [admin]
+      summary: パスキー登録開始（CLI で発行した 1 時間有効・1 回限りの登録トークンが必要。公開登録なし）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enrollmentToken]
+              properties:
+                enrollmentToken: { type: string, maxLength: 64 }
+      responses:
+        "200": { description: WebAuthn 登録オプション }
+        "403": { description: トークン無効・使用済み・期限切れ }
+
+  /api/admin/auth/register/verify:
+    post:
+      tags: [admin]
+      summary: パスキー登録完了
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, response]
+              properties:
+                challengeId: { type: string }
+                response: { type: object }
+      responses:
+        "200": { description: 登録・ログイン済み }
+
+  /api/admin/auth/login/options:
+    post:
+      tags: [admin]
+      summary: パスキーログイン開始
+      responses:
+        "200": { description: WebAuthn 認証オプション }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /api/admin/auth/login/verify:
+    post:
+      tags: [admin]
+      summary: "パスキーログイン完了（`Set-Cookie: __Host-sit_admin`、8 時間）"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, response]
+              properties:
+                challengeId: { type: string }
+                response: { type: object }
+      responses:
+        "200": { description: OK }
+        "401": { description: 認証失敗 }
+
+  /api/admin/auth/logout:
+    post:
+      tags: [admin]
+      security: [{ adminSession: [], csrf: [] }]
+      summary: 管理者ログアウト
+      responses:
+        "200": { description: OK }
+
+  /api/admin/session:
+    get:
+      tags: [admin]
+      security: [{ adminSession: [] }]
+      summary: 管理者セッション情報（CSRF トークンを含む）
+      responses:
+        "200": { description: OK }
+
+  /api/admin/moderation:
+    get:
+      tags: [admin]
+      security: [{ adminSession: [] }]
+      summary: 審査キュー（保留レビュー・未承認の記述・フラグ）。投稿者を特定・連結する情報は含まない
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [dashboard, reviews, comments, reports, actions, rights], default: dashboard } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: OK }
+
+  /api/admin/moderation/{id}:
+    post:
+      tags: [admin]
+      security: [{ adminSession: [], csrf: [] }]
+      summary: レビューへの審査操作（監査ログに記録）
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, reasonCode]
+              additionalProperties: false
+              properties:
+                action: { type: string, enum: [APPROVE_REVIEW, HIDE_REVIEW, REJECT_REVIEW, DELETE_REVIEW, APPROVE_COMMENT, REJECT_COMMENT, DISMISS_FLAGS] }
+                reasonCode: { $ref: "#/components/schemas/ReasonCode" }
+                note: { type: [string, "null"], maxLength: 500 }
+      responses:
+        "200": { description: OK }
+
+  /api/admin/reports/{id}:
+    post:
+      tags: [admin]
+      security: [{ adminSession: [], csrf: [] }]
+      summary: 通報の処理
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, reasonCode]
+              properties:
+                action: { type: string, enum: [DISMISS, ACTION_TAKEN] }
+                reasonCode: { $ref: "#/components/schemas/ReasonCode" }
+                note: { type: [string, "null"], maxLength: 500 }
+      responses:
+        "200": { description: OK }
+
+  /api/admin/rights/{id}:
+    post:
+      tags: [admin]
+      security: [{ adminSession: [], csrf: [] }]
+      summary: 削除依頼の状態更新
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reasonCode]
+              properties:
+                reasonCode: { $ref: "#/components/schemas/ReasonCode" }
+      responses:
+        "200": { description: OK }
+
+  /api/admin/offerings:
+    get:
+      tags: [admin]
+      security: [{ adminSession: [] }]
+      summary: 開講クラスのメタデータ一覧
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: OK }
+
+  /api/admin/offerings/{id}:
+    patch:
+      tags: [admin]
+      security: [{ adminSession: [], csrf: [] }]
+      summary: 開講クラスのメタデータ修正
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reasonCode]
+              properties:
+                metadataStatus: { type: string, enum: [VERIFIED, UNVERIFIED, STALE, CONFLICT] }
+                officialFormat: { type: [string, "null"] }
+                gradeReleaseDate: { type: [string, "null"], format: date }
+                syllabusUrl: { type: [string, "null"], format: uri }
+                changeFlags: { type: array, maxItems: 3, items: { type: string, enum: [INSTRUCTOR_CHANGED, ASSESSMENT_CHANGED, CONTENT_CHANGED] } }
+                excludeFromCrossYear: { type: boolean }
+                reasonCode: { $ref: "#/components/schemas/ReasonCode" }
+      responses:
+        "200": { description: OK }
+
+  /api/admin/system:
+    post:
+      tags: [admin]
+      security: [{ adminSession: [], csrf: [] }]
+      summary: 運用操作（投稿の一時停止・再開、統計再計算、保持期間処理）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { type: object, required: [action, reasonCode], properties: { action: { const: pause }, reasonCode: { $ref: "#/components/schemas/ReasonCode" } } }
+                - { type: object, required: [action, reasonCode], properties: { action: { const: resume }, reasonCode: { $ref: "#/components/schemas/ReasonCode" } } }
+                - { type: object, required: [action], properties: { action: { const: recompute_all } } }
+                - { type: object, required: [action, offeringId], properties: { action: { const: recompute_offering }, offeringId: { type: string, format: uuid } } }
+                - { type: object, required: [action], properties: { action: { const: run_retention } } }
+      responses:
+        "200": { description: OK }

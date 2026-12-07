@@ -16,6 +16,11 @@ describe("大学メールの検証", () => {
     ["st123456@shibaura‐it.ac.jp", false], // 似た文字（U+2010）
     ["st123456@ѕhibaura-it.ac.jp", false], // キリル文字 ѕ
     ["st123456@shibaura-it.ac.jp\r\nBcc: x@example.com", false],
+    ["st123456@xn--shibaura-it-9z3b.ac.jp", false], // Punycode
+    ["ｓｔ123456@shibaura-it.ac.jp", false], // 全角英字
+    ["st123456＠shibaura-it.ac.jp", false], // 全角 @
+    ["st123456@shibaura-it.ac.jp.", false], // 末尾ドット
+    ["st..123456@shibaura-it.ac.jp", false], // 連続ドット
     ["@shibaura-it.ac.jp", false],
     ["st123456", false],
     ["", false],
