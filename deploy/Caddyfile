@@ -1,0 +1,28 @@
+# 本番用リバースプロキシ設定
+# - アクセスログは出力しない（IP アドレス・UA を記録しないため、サイトブロックに log ディレクティブを置かない）
+# - ランタイムログは WARN 以上のみ（DEBUG の TLS ハンドシェイクエラー等には接続元 IP が含まれるため）
+# - API 応答は圧縮しない（CSRF トークンと入力値の反映を含む応答への BREACH 型攻撃を避ける）
+{
+	admin off
+	log default {
+		output stdout
+		format json
+		level WARN
+	}
+}
+
+{$SITE_DOMAIN} {
+	request_body {
+		max_size 64KB
+	}
+
+	@static path /_next/static/*
+	encode @static zstd gzip
+
+	reverse_proxy app:3000 {
+		# 外部から送られた X-Forwarded-For は信頼せず、直接の接続元で上書きする
+		header_up X-Forwarded-For {remote_host}
+		header_up -X-Real-IP
+		header_up -Forwarded
+	}
+}

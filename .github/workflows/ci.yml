@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # テスト専用の架空 DB（本番の値・秘密鍵は CI に置かない）
+  TEST_DATABASE_URL: postgresql://sit:sit_ci_password@localhost:5432/sit_reviews_test
+  TEST_REDIS_URL: redis://localhost:6379/15
+  E2E_REDIS_URL: redis://localhost:6379/14
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: sit
+          POSTGRES_PASSWORD: sit_ci_password
+          POSTGRES_DB: sit_reviews_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sit -d sit_reviews_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Prisma generate
+        run: pnpm prisma generate
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test:unit
+      - name: Integration & security tests
+        run: pnpm test:integration
+      - name: Build
+        run: pnpm build
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: E2E tests
+        run: pnpm test:e2e
+      - name: Dependency audit (production)
+        run: pnpm audit --prod --audit-level high
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build app image
+        run: docker build --target app -t sit-review-app:ci .
+      - name: Build tools image
+        run: docker build --target tools -t sit-review-tools:ci .
+      - name: Validate compose file
+        run: |
+          printf 'SITE_DOMAIN=ci.invalid\nPOSTGRES_USER=x\nPOSTGRES_PASSWORD=x\nPOSTGRES_DB=x\n' > /tmp/ci.env
+          touch .env.production
+          docker compose --env-file /tmp/ci.env config -q

@@ -1,0 +1,151 @@
+# 本番構成（単一ホスト）
+#   docker compose --env-file .env.production up -d --build
+#
+# - 外部に公開するのは Caddy の 80/443 のみ。DB・Redis は内部ネットワーク（外向き通信なし）に置く
+# - Redis は永続化なし。Postgres はエラー時に SQL 文（パラメータを含みうる）をログに出さない
+# - .env.production は Git にコミットしない（.gitignore 済み）。作り方は docs/DEPLOYMENT.md
+name: sit-reviews
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app-common: &app-common
+  env_file: .env.production
+  restart: unless-stopped
+  logging: *logging
+  read_only: true
+  tmpfs: ["/tmp:size=64m"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN を .env.production に設定してください}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    cap_add: ["NET_BIND_SERVICE"]
+    networks: [edge]
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256M }
+
+  app:
+    <<: *app-common
+    image: sit-review-app:${IMAGE_TAG:-latest}
+    build: { context: ., target: app }
+    environment:
+      NODE_ENV: production
+      TRUST_PROXY_HEADERS: "true"
+    networks: [edge, backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M, pids: 256 }
+
+  # 定期処理（週次の統計スナップショット・日次の保持期間処理）。Redis ロックで多重実行を防ぐ
+  worker:
+    <<: *app-common
+    image: sit-review-tools:${IMAGE_TAG:-latest}
+    build: { context: ., target: tools }
+    environment:
+      NODE_ENV: production
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512M, pids: 128 }
+
+  # 起動時に一度だけマイグレーションを適用する
+  migrate:
+    <<: *app-common
+    image: sit-review-tools:${IMAGE_TAG:-latest}
+    restart: "no"
+    environment:
+      NODE_ENV: production
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    command:
+      - postgres
+      - -c
+      - log_min_error_statement=panic
+      - -c
+      - log_connections=off
+      - -c
+      - log_disconnections=off
+    volumes: [pgdata:/var/lib/postgresql/data]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 128m
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1G }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    env_file: .env.production
+    # 永続化なし・メモリ上限到達時は退避せず書き込みエラー（アプリ側はフェイルクローズ）
+    command:
+      - sh
+      - -c
+      - exec redis-server --save "" --appendonly no --maxmemory 256mb --maxmemory-policy noeviction --requirepass "$$REDIS_PASSWORD"
+    read_only: true
+    tmpfs: ["/data:size=16m"]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 384M }
+
+networks:
+  edge: {}
+  backend:
+    internal: true
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

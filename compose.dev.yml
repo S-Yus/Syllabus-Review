@@ -1,0 +1,37 @@
+# ローカル開発用の依存サービス（ホストの 127.0.0.1 のみに公開）
+#   docker compose -f compose.dev.yml up -d
+# パスワードは開発専用の値。本番では compose.yml と .env.production を使う。
+name: sit-reviews-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: sit
+      POSTGRES_PASSWORD: sit_dev_password
+      POSTGRES_DB: sit_reviews
+    command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_connections=off"]
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata-dev:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sit -d sit_reviews"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    # 永続化しない（セッション・OTP・レート制限は揮発でよい）
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # 開発用メール受信箱（外部へは送信しない）。UI: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+
+volumes:
+  pgdata-dev:
