@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -5,10 +6,32 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
  * E2E 用の環境変数。秘密鍵は初回に乱数生成して test-results/（Git 管理外）に保存し、
  * Playwright の各プロセス（設定・グローバルセットアップ・アプリ）で共有する。
  */
-export const E2E_PORT = 3200;
+/**
+ * ポートは固定しない。最初にこのモジュールを読み込んだプロセス（Playwright の親・負荷試験）が
+ * OS に空きポートを割り当てさせ、process.env に書き込む。子プロセス（ワーカー・Web サーバー・SMTP シンク）は
+ * 環境変数を継承するため同じ値を使う。明示的に E2E_APP_PORT 等を指定した場合はそれを使う。
+ * 割り当てから待ち受けまでの間に他のプロセスが同じポートを取る競合は残るが、その場合 Playwright は
+ * 「ポート使用中」で失敗する（別のサーバーにテストを流すことはない：reuseExistingServer: false）。
+ */
+function allocatePorts(): void {
+  if (process.env.E2E_APP_PORT && process.env.E2E_SINK_SMTP_PORT && process.env.E2E_SINK_HTTP_PORT) return;
+  const probe = `
+    const net = require("node:net");
+    const servers = [0, 1, 2].map(() => net.createServer());
+    Promise.all(servers.map((s) => new Promise((r) => s.listen(0, "127.0.0.1", () => r(s.address().port)))))
+      .then((ports) => { process.stdout.write(ports.join(",")); servers.forEach((s) => s.close()); });
+  `;
+  const [app, smtp, http] = execFileSync(process.execPath, ["-e", probe]).toString().split(",");
+  process.env.E2E_APP_PORT ??= app;
+  process.env.E2E_SINK_SMTP_PORT ??= smtp;
+  process.env.E2E_SINK_HTTP_PORT ??= http;
+}
+allocatePorts();
+
+export const E2E_PORT = Number(process.env.E2E_APP_PORT);
 export const E2E_ORIGIN = `http://localhost:${E2E_PORT}`;
-export const SINK_SMTP_PORT = 2525;
-export const SINK_HTTP_PORT = 2526;
+export const SINK_SMTP_PORT = Number(process.env.E2E_SINK_SMTP_PORT);
+export const SINK_HTTP_PORT = Number(process.env.E2E_SINK_HTTP_PORT);
 
 const FILE = "test-results/.e2e-env.json";
 const NAMES = [

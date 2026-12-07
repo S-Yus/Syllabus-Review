@@ -1,0 +1,41 @@
+== health
+{"status":"ok","checks":{"database":true,"redis":true}}
+== headers /
+HTTP/2 200 
+cache-control: private, no-store
+content-security-policy: default-src 'self'; script-src 'self' 'nonce-OGY0MmNkOGYtZmRiNS00NzA4LWIwMTEtOGY3NzUzNmYzNDI0' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests
+referrer-policy: no-referrer
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-frame-options: DENY
+== http->https
+308 https://localhost/
+== session
+{"authenticated":false,"verificationMode":"domain_only","studentFeaturesEnabled":false}
+== request-otp (student pattern unset => disabled)
+{"error":{"code":"MAIL_SEND_FAILED","message":"認証メールを送信できませんでした。時間をおいて再度お試しください。"}}
+== postgres version
+PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+== redis persistence
+save
+
+appendonly
+no
+== redis env names
+HOME HOSTNAME PATH REDIS_PASSWORD REDIS_VERSION 
+== app user/readonly
+uid=1000(node) gid=1000(node) groups=1000(node)
+touch: cannot touch '/app/x': Read-only file system
+== logs (app) sample
+✓ Ready in 0ms
+✓ Running next.config took 0.9ms
+{"level":"info","event":"api.request","route":"/api/session","method":"GET","status":200,"durationMs":0}
+{"level":"warn","event":"auth.otp_send_failed","provider":"smtp","errorName":"Error"}
+{"level":"info","event":"api.request","route":"[redacted]","method":"POST","status":502,"durationMs":12}
+== request-otp after fix (pattern unset in production)
+{"error":{"code":"STUDENT_ONLY","message":"現在、学生向け機能は準備中のため認証を受け付けていません。"}}
+0
+courses 8 8
+course_offerings 29 29
+reviews 467 467
+review_submission_keys 0 0
+pg_dump (PostgreSQL) 17.12

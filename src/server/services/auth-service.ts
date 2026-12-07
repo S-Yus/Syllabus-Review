@@ -42,6 +42,11 @@ const EMAIL_REJECT_MESSAGE = "芝浦工業大学のメールアドレス（@shib
 export async function requestOtp(input: RequestOtpInput): Promise<RequestOtpResult> {
   const env = getEnv();
   const production = env.NODE_ENV === "production";
+  // 学生機能が無効（本番で学生形式が未確認）の間は、認証しても使える機能がないため認証メールを送らない。
+  // 職員等を含む大学アドレスへの不要な送信・送信コスト攻撃を防ぐ（フェイルクローズ）。
+  if (!env.studentFeaturesEnabled) {
+    throw new AppError("STUDENT_ONLY", 503, "現在、学生向け機能は準備中のため認証を受け付けていません。");
+  }
   const validation = validateUniversityEmail(input.email, {
     allowedDomain: env.ALLOWED_EMAIL_DOMAIN,
     studentPattern: env.studentPattern,
