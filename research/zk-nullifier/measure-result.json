@@ -1,0 +1,45 @@
+{
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "vcpu": 4
+  },
+  "depths": [
+    {
+      "depth": 8,
+      "maxMembers": 256,
+      "zkeyBytes": 2231251,
+      "wasmBytes": 1811974,
+      "firstProofMs": 579,
+      "proofMsMedian": 300,
+      "verifyOk": true,
+      "verifyMs": 20,
+      "proofJsonBytes": 1034
+    },
+    {
+      "depth": 16,
+      "maxMembers": 65536,
+      "zkeyBytes": 3408199,
+      "wasmBytes": 1843806,
+      "firstProofMs": 443,
+      "proofMsMedian": 416,
+      "verifyOk": true,
+      "verifyMs": 19,
+      "proofJsonBytes": 1032
+    },
+    {
+      "depth": 20,
+      "maxMembers": 1048576,
+      "zkeyBytes": 3890175,
+      "wasmBytes": 1847949,
+      "firstProofMs": 477,
+      "proofMsMedian": 448,
+      "verifyOk": true,
+      "verifyMs": 13,
+      "proofJsonBytes": 1035
+    }
+  ],
+  "sameScopeSameNullifier": true,
+  "differentScopeDifferentNullifier": true,
+  "reRegisteredIdentityGetsNewNullifier": true
+}
