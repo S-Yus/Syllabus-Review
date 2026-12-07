@@ -1,0 +1,714 @@
+// =============================================================================
+// SIT Anonymous Course Review Platform — PostgreSQL schema
+//
+// プライバシー設計上の不変条件（tests/security/schema-privacy.test.ts で検査）:
+//   * 学生のメールアドレス・学籍番号・OTP・IP・User-Agent・セッションID を保存するカラムは存在しない
+//   * 学生の users テーブルは存在しない。レビューは投稿者を指す外部キーを持たない
+//   * レビューの日時は JST の「日付」単位のみ（正確な投稿時刻を保存しない）
+//   * review_submission_keys は review_id を持たない（nullifier とレビューを結合できない）
+//   * review_receipts は管理用シークレットの HMAC のみを保持する
+// =============================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// -----------------------------------------------------------------------------
+// Enums
+// -----------------------------------------------------------------------------
+
+enum Semester {
+  SPRING
+  AUTUMN
+  SPRING_FIRST
+  SPRING_SECOND
+  AUTUMN_FIRST
+  AUTUMN_SECOND
+  FULL_YEAR
+  INTENSIVE
+  OTHER
+}
+
+enum Campus {
+  OMIYA
+  TOYOSU
+  OTHER
+}
+
+enum CourseType {
+  LECTURE
+  SEMINAR
+  EXPERIMENT
+  PRACTICUM
+  OTHER
+}
+
+enum ClassFormat {
+  IN_PERSON
+  ONLINE_LIVE
+  ON_DEMAND
+  HYBRID
+  OTHER
+  UNKNOWN
+}
+
+enum MetadataStatus {
+  VERIFIED
+  UNVERIFIED
+  STALE
+  CONFLICT
+}
+
+enum GradingScheme {
+  UNDERGRADUATE_SABCDF
+  GRADUATE
+  PASS_FAIL
+  OTHER
+}
+
+enum DayOfWeek {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
+  UNSPECIFIED
+}
+
+enum GpaBand {
+  BELOW_2_0
+  FROM_2_0_TO_2_4
+  FROM_2_5_TO_2_9
+  FROM_3_0_TO_3_4
+  FROM_3_5_TO_4_0
+  NO_GPA
+  UNDISCLOSED
+}
+
+enum AcquiredGrade {
+  S
+  A
+  B
+  C
+  D
+  F
+  FAIL_UNSPECIFIED
+  PENDING
+  CREDIT_RECOGNIZED
+  NOT_APPLICABLE
+}
+
+enum EnrollmentStatus {
+  COMPLETED
+  WITHDREW
+  IN_PROGRESS
+}
+
+enum GradingStatus {
+  FINALIZED
+  NOT_YET
+  UNKNOWN
+}
+
+enum AttendanceFrequency {
+  EVERY_CLASS
+  MOST_CLASSES
+  IRREGULAR
+  NONE
+  UNKNOWN
+}
+
+enum AttendanceMethod {
+  LMS
+  ROLL_CALL
+  ATTENDANCE_SHEET
+  IN_CLASS_TASK
+  QUIZ
+  QR_CODE
+  NONE
+  OTHER
+  UNKNOWN
+}
+
+enum AttendanceRequirement {
+  REQUIRED
+  OPTIONAL
+  UNKNOWN
+}
+
+enum AssignmentFrequency {
+  EVERY_CLASS
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  FEW_PER_TERM
+  NONE
+  UNKNOWN
+}
+
+enum TimeBand {
+  MIN_0_30
+  MIN_30_60
+  HOUR_1_2
+  HOUR_2_4
+  HOUR_4_6
+  HOUR_6_PLUS
+  UNKNOWN
+}
+
+enum ActivityFrequency {
+  OFTEN
+  SOMETIMES
+  RARELY
+  NONE
+  UNKNOWN
+}
+
+enum AssessmentMethod {
+  MIDTERM_EXAM
+  FINAL_EXAM
+  QUIZ
+  REPORT
+  ASSIGNMENT
+  PRESENTATION
+  GROUP_WORK
+  LAB
+  PARTICIPATION
+  OTHER
+  UNKNOWN
+}
+
+enum YesNoUnknown {
+  YES
+  NO
+  UNKNOWN
+}
+
+enum ExamFormat {
+  WRITTEN
+  MULTIPLE_CHOICE
+  ORAL
+  COMPUTER_BASED
+  TAKE_HOME
+  OTHER
+  UNKNOWN
+}
+
+enum MaterialPolicy {
+  NOT_ALLOWED
+  SPECIFIED_ONLY
+  HANDWRITTEN_NOTES
+  TEXTBOOK
+  UNRESTRICTED
+  NO_EXAM
+  UNKNOWN
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+  HIDDEN
+  DELETED
+}
+
+enum FlagType {
+  METADATA_MISMATCH
+  METADATA_UNKNOWN
+  DUPLICATE_TEXT
+  RAPID_SUBMISSION
+  SHORT_INPUT_DURATION
+  STATISTICAL_OUTLIER
+  COHORT_DISTRIBUTION_SHIFT
+  INTERNAL_CONTRADICTION
+  PERSONAL_INFORMATION
+  COPYRIGHT_RISK
+  EXAM_CONTENT_RISK
+  HARASSMENT
+  COORDINATED_ABUSE
+  USER_REPORT
+}
+
+enum Severity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ResolutionStatus {
+  OPEN
+  CONFIRMED
+  DISMISSED
+}
+
+enum ReportReason {
+  OUTDATED
+  INACCURATE
+  WRONG_COURSE
+  DEFAMATION
+  PERSONAL_INFORMATION
+  COPYRIGHT
+  EXAM_MISCONDUCT
+  RIGHTS_INFRINGEMENT
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  ACTION_TAKEN
+  DISMISSED
+}
+
+enum StatisticsScope {
+  OFFERING
+  COURSE_CROSS_YEAR
+}
+
+enum StatisticsLayer {
+  INTERNAL
+  PUBLIC
+}
+
+enum PrivacyStatus {
+  PUBLISHED
+  SUPPRESSED
+}
+
+enum ImportStatus {
+  APPLIED
+  ROLLED_BACK
+  FAILED
+}
+
+enum ChangeFlag {
+  INSTRUCTOR_CHANGED
+  ASSESSMENT_CHANGED
+  CONTENT_CHANGED
+}
+
+enum RightsRequestStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+// -----------------------------------------------------------------------------
+// Master data
+// -----------------------------------------------------------------------------
+
+model Department {
+  id             String       @id @default(uuid()) @db.Uuid
+  code           String
+  facultyName    String       @map("faculty_name")
+  departmentName String       @map("department_name")
+  validFromYear  Int          @map("valid_from_year")
+  validToYear    Int?         @map("valid_to_year")
+  isActive       Boolean      @default(true) @map("is_active")
+  courses        Course[]
+  instructors    Instructor[]
+
+  // 学科再編に対応するため、同一コードでも有効開始年度が異なれば別レコード
+  @@unique([code, validFromYear])
+  @@map("departments")
+}
+
+model Course {
+  id              String           @id @default(uuid()) @db.Uuid
+  courseCode      String           @map("course_code")
+  nameJa          String           @map("name_ja")
+  nameEn          String?          @map("name_en")
+  departmentId    String           @map("department_id") @db.Uuid
+  department      Department       @relation(fields: [departmentId], references: [id])
+  credits         Decimal          @db.Decimal(3, 1)
+  courseType      CourseType       @map("course_type")
+  sourceUrl       String?          @map("source_url")
+  sourceUpdatedAt DateTime?        @map("source_updated_at") @db.Date
+  isActive        Boolean          @default(true) @map("is_active")
+  offerings       CourseOffering[]
+  statistics      CourseStatistic[]
+
+  // 科目コードの再利用を考慮し、コード単独の UNIQUE は置かない（コード+学科で一意）。
+  @@unique([courseCode, departmentId])
+  @@index([courseCode])
+  @@index([nameJa])
+  @@map("courses")
+}
+
+model Instructor {
+  id           String               @id @default(uuid()) @db.Uuid
+  // 大学が公式に公開している氏名のみ
+  displayName  String               @map("display_name")
+  departmentId String?              @map("department_id") @db.Uuid
+  department   Department?          @relation(fields: [departmentId], references: [id])
+  sourceUrl    String?              @map("source_url")
+  isActive     Boolean              @default(true) @map("is_active")
+  // CSV インポートで同姓同名を誤統合しないための外部キー（管理者が付与する安定キー）
+  externalKey  String               @unique @map("external_key")
+  offerings    OfferingInstructor[]
+
+  @@index([displayName])
+  @@map("instructors")
+}
+
+model CourseOffering {
+  id               String               @id @default(uuid()) @db.Uuid
+  courseId         String               @map("course_id") @db.Uuid
+  course           Course               @relation(fields: [courseId], references: [id])
+  academicYear     Int                  @map("academic_year")
+  semester         Semester
+  sectionCode      String               @map("section_code")
+  campus           Campus
+  officialFormat   ClassFormat?         @map("official_format")
+  startDate        DateTime             @map("start_date") @db.Date
+  endDate          DateTime             @map("end_date") @db.Date
+  gradeReleaseDate DateTime?            @map("grade_release_date") @db.Date
+  gradingScheme    GradingScheme        @default(UNDERGRADUATE_SABCDF) @map("grading_scheme")
+  syllabusUrl      String?              @map("syllabus_url")
+  metadataStatus   MetadataStatus       @default(UNVERIFIED) @map("metadata_status")
+  metadataVersion  Int                  @default(1) @map("metadata_version")
+  verifiedAt       DateTime?            @map("verified_at")
+  instructors      OfferingInstructor[]
+  schedules        OfferingSchedule[]
+  reviews          Review[]
+  reports          Report[]
+  statistics       CourseStatistic[]
+  metadata         OfferingMetadata?
+  submissionKeys   ReviewSubmissionKey[]
+
+  @@unique([courseId, academicYear, semester, sectionCode])
+  @@index([academicYear, semester])
+  @@map("course_offerings")
+}
+
+model OfferingInstructor {
+  offeringId   String         @map("offering_id") @db.Uuid
+  offering     CourseOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  instructorId String         @map("instructor_id") @db.Uuid
+  instructor   Instructor     @relation(fields: [instructorId], references: [id])
+  role         String         @default("PRIMARY")
+
+  @@id([offeringId, instructorId])
+  @@index([instructorId])
+  @@map("offering_instructors")
+}
+
+model OfferingSchedule {
+  id         String         @id @default(uuid()) @db.Uuid
+  offeringId String         @map("offering_id") @db.Uuid
+  offering   CourseOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  dayOfWeek  DayOfWeek      @map("day_of_week")
+  // NULL = 時限未指定（集中講義等）
+  period     Int?
+  note       String?
+
+  @@index([offeringId])
+  @@index([dayOfWeek, period])
+  @@map("offering_schedules")
+}
+
+/// 開講クラス単位の補助メタデータ（公式配点・変更警告・年度横断集計からの除外設定）
+model OfferingMetadata {
+  offeringId               String         @id @map("offering_id") @db.Uuid
+  offering                 CourseOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  officialAssessmentWeights Json?         @map("official_assessment_weights")
+  changeFlags              ChangeFlag[]   @map("change_flags")
+  excludeFromCrossYear     Boolean        @default(false) @map("exclude_from_cross_year")
+  note                     String?
+
+  @@map("offering_metadata")
+}
+
+// -----------------------------------------------------------------------------
+// Reviews
+// -----------------------------------------------------------------------------
+
+model Review {
+  id                     String                @id @default(uuid()) @db.Uuid // ランダム UUID v4（時刻情報なし）
+  offeringId             String                @map("offering_id") @db.Uuid
+  offering               CourseOffering        @relation(fields: [offeringId], references: [id])
+  gpaBand                GpaBand               @map("gpa_band")
+  acquiredGrade          AcquiredGrade         @map("acquired_grade")
+  enrollmentStatus       EnrollmentStatus      @map("enrollment_status")
+  gradingStatus          GradingStatus         @map("grading_status")
+  observedFormat         ClassFormat           @map("observed_format")
+  schemaVersion          Int                   @map("schema_version")
+
+  attendanceFrequency    AttendanceFrequency   @map("attendance_frequency")
+  attendanceMethods      AttendanceMethod[]    @map("attendance_methods")
+  attendanceRequired     AttendanceRequirement @map("attendance_required")
+
+  weeklyStudyTime        TimeBand              @map("weekly_study_time")
+  assignmentFrequency    AssignmentFrequency   @map("assignment_frequency")
+  assignmentTime         TimeBand              @map("assignment_time")
+  reportCount            Int?                  @map("report_count")
+  groupWorkFrequency     ActivityFrequency     @map("group_work_frequency")
+  presentationCount      Int?                  @map("presentation_count")
+  workloadRating         Int?                  @map("workload_rating")
+  perceivedDifficulty    Int?                  @map("perceived_difficulty")
+
+  assessmentMethods      AssessmentMethod[]    @map("assessment_methods")
+  midtermExam            YesNoUnknown          @map("midterm_exam")
+  finalExam              YesNoUnknown          @map("final_exam")
+  examFormats            ExamFormat[]          @map("exam_formats")
+  midtermMaterialPolicy  MaterialPolicy        @map("midterm_material_policy")
+  finalMaterialPolicy    MaterialPolicy        @map("final_material_policy")
+  assessmentWeights      Json?                 @map("assessment_weights")
+  assessmentWeightsExact Boolean               @default(false) @map("assessment_weights_exact")
+  evaluationClarity      Int?                  @map("evaluation_clarity")
+
+  comment                String?               @db.VarChar(1200)
+  commentStatus          CommentStatus?        @map("comment_status")
+
+  status                 ReviewStatus
+  qualityScore           Int                   @map("quality_score")
+  scoringVersion         String                @map("scoring_version")
+  metadataVersion        Int                   @map("metadata_version")
+  createdDate            DateTime              @map("created_date") @db.Date
+  updatedDate            DateTime              @map("updated_date") @db.Date
+  editVersion            Int                   @default(1) @map("edit_version")
+
+  flags                  ReviewFlag[]
+  reports                Report[]
+  receipt                ReviewReceipt?
+
+  @@index([offeringId, status])
+  @@index([createdDate])
+  @@map("reviews")
+}
+
+model ReviewFlag {
+  id               String           @id @default(uuid()) @db.Uuid
+  reviewId         String           @map("review_id") @db.Uuid
+  review           Review           @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  flagType         FlagType         @map("flag_type")
+  severity         Severity
+  reasonCode       String           @map("reason_code")
+  penalty          Int              @default(0)
+  detectorVersion  String           @map("detector_version")
+  resolutionStatus ResolutionStatus @default(OPEN) @map("resolution_status")
+  resolvedDate     DateTime?        @map("resolved_date") @db.Date
+
+  @@index([reviewId])
+  @@index([flagType, resolutionStatus])
+  @@map("review_flags")
+}
+
+/// 重複投稿防止キー。review_id / セッションID を保持しない。
+model ReviewSubmissionKey {
+  offeringId    String         @map("offering_id") @db.Uuid
+  offering      CourseOffering @relation(fields: [offeringId], references: [id])
+  nullifierHash String         @map("nullifier_hash")
+  expiresDate   DateTime       @map("expires_date") @db.Date
+
+  @@id([offeringId, nullifierHash])
+  @@index([expiresDate])
+  @@map("review_submission_keys")
+}
+
+/// 投稿管理用シークレットの HMAC。平文は保存しない。
+model ReviewReceipt {
+  reviewId    String  @id @map("review_id") @db.Uuid
+  review      Review  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  receiptHash String  @unique @map("receipt_hash")
+  revoked     Boolean @default(false)
+
+  @@map("review_receipts")
+}
+
+/// 通報。通報者を識別する情報は保持しない。
+model Report {
+  id           String         @id @default(uuid()) @db.Uuid
+  reviewId     String?        @map("review_id") @db.Uuid
+  review       Review?        @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  offeringId   String         @map("offering_id") @db.Uuid
+  offering     CourseOffering @relation(fields: [offeringId], references: [id])
+  reason       ReportReason
+  description  String?        @db.VarChar(2000)
+  status       ReportStatus   @default(OPEN)
+  createdDate  DateTime       @map("created_date") @db.Date
+  resolvedDate DateTime?      @map("resolved_date") @db.Date
+
+  @@index([status])
+  @@index([offeringId])
+  @@map("reports")
+}
+
+/// 同一セッションからの同一対象への重複通報防止キー（通報 ID と結合しない）
+model ReportSubmissionKey {
+  targetKey     String   @map("target_key")
+  nullifierHash String   @map("nullifier_hash")
+  expiresDate   DateTime @map("expires_date") @db.Date
+
+  @@id([targetKey, nullifierHash])
+  @@index([expiresDate])
+  @@map("report_submission_keys")
+}
+
+// -----------------------------------------------------------------------------
+// Statistics (internal and public layers are separated)
+// -----------------------------------------------------------------------------
+
+model CourseStatistic {
+  id                     String          @id @default(uuid()) @db.Uuid
+  // 一意キー: `${scope}:${targetId}:${segment}:${layer}`
+  statKey                String          @unique @map("stat_key")
+  scope                  StatisticsScope
+  layer                  StatisticsLayer
+  offeringId             String?         @map("offering_id") @db.Uuid
+  offering               CourseOffering? @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  courseId               String          @map("course_id") @db.Uuid
+  course                 Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  academicYear           Int?            @map("academic_year")
+  // NULL = 全体集計
+  gpaBand                GpaBand?        @map("gpa_band")
+  reviewCount            Int             @map("review_count")
+  effectiveSampleSize    Float           @map("effective_sample_size")
+  weightedWorkload       Float?          @map("weighted_workload")
+  weightedDifficulty     Float?          @map("weighted_difficulty")
+  gradeDistribution      Json?           @map("grade_distribution")
+  assessmentDistribution Json?           @map("assessment_distribution")
+  // PUBLIC: 抑制済みの公開 DTO / INTERNAL: 抑制前の完全な集計と参照レビュー ID 集合
+  payload                Json
+  snapshotVersion        Int             @map("snapshot_version")
+  calculatedDate         DateTime        @map("calculated_date") @db.Date
+  privacyStatus          PrivacyStatus   @map("privacy_status")
+  algorithmVersion       String          @map("algorithm_version")
+
+  @@index([offeringId, layer])
+  @@index([courseId, layer])
+  @@map("course_statistics")
+}
+
+// -----------------------------------------------------------------------------
+// Master import history (versioning / rollback)
+// -----------------------------------------------------------------------------
+
+model MasterImportBatch {
+  id          String               @id @default(uuid()) @db.Uuid
+  sourceName  String               @map("source_name")
+  fileSha256  String               @map("file_sha256")
+  rowCount    Int                  @map("row_count")
+  status      ImportStatus
+  summary     Json
+  createdAt   DateTime             @default(now()) @map("created_at")
+  rolledBackAt DateTime?           @map("rolled_back_at")
+  changes     MasterImportChange[]
+
+  @@map("master_import_batches")
+}
+
+model MasterImportChange {
+  id         String            @id @default(uuid()) @db.Uuid
+  batchId    String            @map("batch_id") @db.Uuid
+  batch      MasterImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  seq        Int
+  entity     String
+  entityId   String            @map("entity_id")
+  action     String
+  before     Json?
+  after      Json?
+
+  @@index([batchId, seq])
+  @@map("master_import_changes")
+}
+
+// -----------------------------------------------------------------------------
+// Administration (completely separate from student anonymous auth)
+// -----------------------------------------------------------------------------
+
+model AdminUser {
+  id               String                 @id @default(uuid()) @db.Uuid
+  username         String                 @unique
+  displayName      String                 @map("display_name")
+  disabled         Boolean                @default(false)
+  createdAt        DateTime               @default(now()) @map("created_at")
+  credentials      AdminCredential[]
+  enrollmentTokens AdminEnrollmentToken[]
+  actions          ModerationAction[]
+
+  @@map("admin_users")
+}
+
+model AdminCredential {
+  id           String    @id // WebAuthn credential ID (base64url)
+  adminId      String    @map("admin_id") @db.Uuid
+  admin        AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  publicKey    Bytes     @map("public_key")
+  counter      BigInt
+  transports   String[]
+  deviceType   String    @map("device_type")
+  backedUp     Boolean   @map("backed_up")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  lastUsedAt   DateTime? @map("last_used_at")
+
+  @@index([adminId])
+  @@map("admin_credentials")
+}
+
+model AdminEnrollmentToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  adminId   String    @map("admin_id") @db.Uuid
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+
+  @@map("admin_enrollment_tokens")
+}
+
+model ModerationAction {
+  id         String    @id @default(uuid()) @db.Uuid
+  adminId    String    @map("admin_id") @db.Uuid
+  admin      AdminUser @relation(fields: [adminId], references: [id])
+  targetType String    @map("target_type")
+  targetId   String    @map("target_id")
+  action     String
+  reasonCode String    @map("reason_code")
+  note       String?   @db.VarChar(1000)
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+  @@map("moderation_actions")
+}
+
+model SystemSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+/// 大学メールを持たない権利者からの削除依頼。レビュー DB とは結合しない独立テーブル。
+/// 連絡先は返信目的のみに利用し、クローズ後 90 日（未クローズでも 180 日）で自動削除する。
+model RightsRequest {
+  id            String              @id @default(uuid()) @db.Uuid
+  contactName   String              @map("contact_name") @db.VarChar(200)
+  contactEmail  String              @map("contact_email") @db.VarChar(320)
+  relationship  String              @db.VarChar(200)
+  targetUrl     String?             @map("target_url") @db.VarChar(500)
+  description   String              @db.VarChar(4000)
+  status        RightsRequestStatus @default(OPEN)
+  createdDate   DateTime            @map("created_date") @db.Date
+  closedDate    DateTime?           @map("closed_date") @db.Date
+  purgeAfter    DateTime            @map("purge_after") @db.Date
+
+  @@index([purgeAfter])
+  @@map("rights_requests")
+}

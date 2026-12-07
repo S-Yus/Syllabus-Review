@@ -1,0 +1,30 @@
+{
+  "$comment": "レート制限の初期値。変更時は docs/SECURITY.md の変更履歴に追記すること。windowSeconds 内に limit 回まで。",
+  "version": "2026-12-07.1",
+  "otpRequest": {
+    "perEmail": [
+      { "name": "email_60s", "limit": 1, "windowSeconds": 60 },
+      { "name": "email_15m", "limit": 3, "windowSeconds": 900 },
+      { "name": "email_24h", "limit": 5, "windowSeconds": 86400 }
+    ],
+    "perIp": [{ "name": "ip_15m", "limit": 20, "windowSeconds": 900 }],
+    "global": [{ "name": "global_1h", "limit": 300, "windowSeconds": 3600 }]
+  },
+  "otpVerify": {
+    "perChallengeMaxAttempts": 5,
+    "perIp": [{ "name": "verify_ip_15m", "limit": 50, "windowSeconds": 900 }]
+  },
+  "reviewCreate": {
+    "perSession": [
+      { "name": "review_10m", "limit": 3, "windowSeconds": 600 },
+      { "name": "review_24h", "limit": 20, "windowSeconds": 86400 }
+    ]
+  },
+  "reviewEdit": { "perSession": [{ "name": "edit_1h", "limit": 10, "windowSeconds": 3600 }] },
+  "reviewManage": { "perSession": [{ "name": "manage_15m", "limit": 30, "windowSeconds": 900 }] },
+  "report": { "perSession": [{ "name": "report_24h", "limit": 10, "windowSeconds": 86400 }] },
+  "formSession": { "perSession": [{ "name": "form_10m", "limit": 30, "windowSeconds": 600 }] },
+  "rightsRequest": { "perIp": [{ "name": "rights_ip_24h", "limit": 5, "windowSeconds": 86400 }] },
+  "adminLogin": { "perIp": [{ "name": "admin_ip_15m", "limit": 30, "windowSeconds": 900 }] },
+  "search": { "perSession": [{ "name": "search_1m", "limit": 120, "windowSeconds": 60 }] }
+}

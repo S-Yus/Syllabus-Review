@@ -1,0 +1,64 @@
+{
+  "$comment": "妥当性判定の閾値・減点。経験的な初期値であり、妥当性が実証された値ではない。変更時は version を上げ docs/SCORING.md の変更履歴に追記すること。",
+  "version": "scoring-2026.12.0",
+  "maxPenalty": {
+    "metadata": 25,
+    "consistency": 30,
+    "behavior": 25,
+    "duplicate": 30,
+    "statistical": 10,
+    "content": 40
+  },
+  "penalties": {
+    "scheduleMismatch": 15,
+    "campusMismatch": 10,
+    "softContradiction": 10,
+    "inputUnder5s": 5,
+    "input5to15s": 2,
+    "rapidSubmission": 5,
+    "offeringBurst": 10,
+    "exactDuplicateText": 20,
+    "similarText": 10,
+    "corroboratedOutlier": 10,
+    "corroboratedCohortShift": 10,
+    "contentNeedsReview": 20
+  },
+  "behavior": {
+    "shortInputSeconds": 5,
+    "weakInputSeconds": 15,
+    "rapidSubmissionSeconds": 60,
+    "offeringBurstPerHour": 10
+  },
+  "duplicate": {
+    "minNormalizedLength": 40,
+    "jaccardThreshold": 0.85,
+    "crossOfferingWindowDays": 14,
+    "shingleSize": 3
+  },
+  "outlier": {
+    "minReferenceReviews": 20,
+    "minEffectiveSampleSize": 15,
+    "robustZThreshold": 3.5,
+    "rareCategoryShare": 0.05
+  },
+  "cohort": {
+    "minBaseline": 30,
+    "minRecent": 10,
+    "jsdThreshold": 0.2
+  },
+  "publication": {
+    "autoPublishMin": 85,
+    "publishMin": 65
+  },
+  "freshness": {
+    "halfLifeYears": 2
+  },
+  "completeness": {
+    "targetEffectiveSampleSize": 30,
+    "weights": { "sample": 0.4, "quality": 0.25, "freshness": 0.2, "metadata": 0.15 }
+  },
+  "comments": {
+    "requireApproval": true,
+    "maxLength": 300
+  }
+}
