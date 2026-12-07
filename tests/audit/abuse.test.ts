@@ -10,6 +10,7 @@ import * as reviewRoute from "@/app/api/reviews/[id]/route";
 import * as reviewsRoute from "@/app/api/reviews/route";
 import * as formSessionRoute from "@/app/api/reviews/form-session/route";
 import { getDb } from "@/server/db/client";
+import { getRedis } from "@/server/redis/client";
 import { validFields } from "../helpers/fixtures";
 import { CONFIRMATIONS, backdateFormSession, captureMail, createOffering, insertPublishedReviews, login, submitReview } from "../helpers/flows";
 import { TestClient } from "../helpers/http";
@@ -20,7 +21,11 @@ describe("ABUSE-01 再認証による重複投稿（KNOWN：設計上の制約�
     const email = "st900001@shibaura-it.ac.jp";
     const c1 = await login(new TestClient("198.51.100.31"), email);
     expect((await submitReview(c1, a.offering.id)).status).toBe(200);
-    // 60 秒ルールを避けるため別日のレート制限識別子を使う代わりに、別 IP・時間経過を待たずに 2 回目は 60 秒後を模擬
+    // 2 回目は翌日を模擬する。Date.now をずらしても Redis の TTL は進まないため、24 時間の経過で
+    // 自然に消えるレート制限カウンタ（rl:*）を消去して時間経過を再現する（ABUSE-05 の修正後は前日分も数えるため）
+    const redis = getRedis();
+    const rl = await redis.keys("rl:otp:*");
+    if (rl.length) await redis.del(...rl);
     const spy = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 86_400_000);
     try {
       const c2 = await login(new TestClient("198.51.100.32"), email);

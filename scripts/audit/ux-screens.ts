@@ -6,7 +6,7 @@
  *   npx tsx scripts/audit/ux-screens.ts <courseIdLarge> <courseIdSmall> [outDir]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { chromium, devices, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, devices, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { fetchOtp, mailCount } from "../../tests/e2e/support/helpers";
 
 const BASE = "http://localhost:3200";

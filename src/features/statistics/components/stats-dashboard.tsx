@@ -141,7 +141,7 @@ export function StatsDashboard({ payload, offeringLabel }: { payload: Payload | 
                 sub={current.weeklyStudy ? "中央の区分" : undefined}
               />
               <Metric label="評価基準の明確さ" value={clar!.value} sub={clar!.sub} />
-              <Metric label="レビュー件数" value={current.reviewCountBand} sub={`有効サンプル ${current.effectiveSampleSize ?? 0}`} />
+              <Metric label="レビュー件数" value={current.reviewCountBand} />
               {segment === "ALL" && (
                 <Metric label="情報の充実度" value={payload.completeness.labelText} sub={payload.completeness.score !== null ? `指標 ${payload.completeness.score}/100` : undefined} />
               )}

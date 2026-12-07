@@ -28,7 +28,9 @@ const boolFromEnv = z
   .transform((v) => v === "true" || v === "1");
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  // 既定値を置かない。未設定のまま本番サーバーでツールを動かすと、開発用の緩い検証（短い鍵・小さいプライバシー閾値）で
+  // 起動してしまうため、明示されない限り起動を拒否する（監査 ENV-01）
+  NODE_ENV: z.enum(["development", "test", "production"], { error: "NODE_ENV must be set to development, test or production" }),
   APP_ORIGIN: z.url(),
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),

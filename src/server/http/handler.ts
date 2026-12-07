@@ -44,6 +44,11 @@ export interface HandlerOptions<TBody> {
   maxBodyBytes?: number;
   /** セッション利用の更新系で CSRF 検証を省略しない（既定 true） */
   csrf?: boolean;
+  /**
+   * 成功・利用者起因のエラー（4xx）のアクセスログを出さない。投稿・編集・削除など、
+   * ログの時刻が投稿時刻の記録になる経路で使う（監査 ANON-02）。5xx は運用のため記録する。
+   */
+  quietLog?: boolean;
 }
 
 type RouteParamsArg = { params: Promise<Record<string, string | string[]>> };
@@ -174,7 +179,7 @@ export function apiHandler<TBody = undefined>(
           ctx.setCookies.push(sessionCookieHeader(loaded.rotatedToken, getEnv().NODE_ENV === "production"));
         }
         if (opts.auth === "student" && !canUseStudentFeatures(loaded.data)) {
-          throw new AppError("STUDENT_ONLY", 403, "この機能は在学生用メールアドレスで認証した場合のみ利用できます。");
+          throw new AppError("STUDENT_ONLY", 403, "この機能は学生形式の大学メールアドレスで認証した場合のみ利用できます。");
         }
         if (mutating && opts.csrf !== false) {
           const header = req.headers.get("x-csrf-token") ?? "";
@@ -223,7 +228,9 @@ export function apiHandler<TBody = undefined>(
       for (const c of ctx.setCookies) res.headers.append("Set-Cookie", c);
       return res;
     } finally {
-      logger.info("api.request", { route: opts.route, method: req.method, status, durationMs: Date.now() - started });
+      if (!opts.quietLog || status >= 500) {
+        logger.info("api.request", { route: opts.route, method: req.method, status, durationMs: Date.now() - started });
+      }
     }
   };
 }

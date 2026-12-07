@@ -24,7 +24,7 @@
 | `sess:<HMAC(token)>` | 学生形式か、匿名シークレット、CSRF トークン、GPA 帯、期限 | 無操作 7 日（絶対 30 日） |
 | `adm:sess:<HMAC(token)>` | 管理者 ID、CSRF トークン | 8 時間 |
 | `adm:wa:<id>` | WebAuthn チャレンジ | 5 分 |
-| `rl:<scope>:<name>:<subject>` | レート制限カウンタ。subject はローテーション鍵によるアドレス・IP の HMAC | 各ウィンドウ（最長 24 時間） |
+| `rl:<scope>:<name>:<subject>` | レート制限カウンタ。subject はローテーション鍵によるアドレス・IP の HMAC | 各ウィンドウ（最長 24 時間。OTP の送信回数は前日の識別子でも数えるため、識別子の再計算は日替わり鍵の保持期間の最長 48 時間まで可能） |
 | `rk:<purpose>:<epoch>` | 上記 HMAC 用のローテーション鍵（1 日ごとに更新） | 2 日 |
 | `form:<formId>` / `formres:<formId>` | 投稿フォームの開始時刻・結果（二重送信対策） | 2 時間 / 15 分 |
 | `lastsub:<sid>` / `burst:<offering>:<hour>` | 連投・集中投稿の検知用カウンタ | 10 分 / 2 時間 |

@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 /home/user/Syllabus-Review
+
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-01 再認証による重複投稿（KNOWN：設計上の制約） > KNOWN: 同じメールアドレスで再ログインすると同じ開講クラスに再投稿できる 276ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-05 OTP 要求のメール単位の制限は UTC の日付境界でリセットされない > 日付境界の直前・直後の連続要求は 60 秒ルールで拒否される 47ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-02 編集で行動異常フラグを消して審査を回避できない > 短時間入力・連投のフラグは内容を変えない編集で消えず、品質スコアも上がらない 112ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-03 拒否された投稿で集中投稿カウンタを汚染し、正当な投稿を減点させられない > 自由記述の禁止内容で拒否された送信は burst カウンタに加算されない 204ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-04 通報の悪用（KNOWN：プライバシー優先の設計） > KNOWN: 1 件の個人情報通報で承認済み自由記述が審査まで非表示になる 83ms
+ ✓ |integration| tests/audit/abuse.test.ts > RACE-01 同時投稿 > 同一セッションから同一開講クラスへの並列投稿は 1 件だけ成功する 106ms
+ ✓ |integration| tests/audit/abuse.test.ts > RACE-01 同時投稿 > 同じフォームの二重送信は同じ結果を返し、レビューは 1 件のみ 80ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-01 公開統計から正確な件数を復元できない > 件数区間（10〜19件）の内側の正確な件数が effectiveSampleSize として漏れない 345ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-02 週次スナップショットの差分から 1 件の回答を特定できない > 前回スナップショット後の新規投稿が少数（最小セル未満）の場合は公開統計を更新しない 204ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-03 年度横断集計と開講クラス集計の差分で非表示の開講クラスを逆算できない > 非表示（10 件未満）の開講クラスを含む年度横断集計と、表示中の開講クラス集計の両方は公開されない 175ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-01 Redis のセッションから講義横断の投稿を結び付けられない > 運営者が Redis＋秘密鍵＋DB を持っていても、同一セッションの 2 講義への投稿を結び付けられない 273ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-01 Redis のセッションから講義横断の投稿を結び付けられない > セッションのトークン更新（24 時間）後も重複投稿防止は維持される（匿名シークレットはトークンとともに引き継がれる） 90ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-02 投稿の正確な時刻をアプリのログに残さない > レビュー投稿の成功時に info ログを出力しない（Docker のログ時刻で投稿時刻が分かるため） 72ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-03 個別レビューは週次スナップショットまで公開一覧に出さない > 新規投稿は次回スナップショットまで一覧に現れない（投稿時刻の観測・差分を防ぐ） 152ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-04 PostgreSQL の物理層（記録のみ） > レビュー行と nullifier 行の xmin を比較した結果を記録する（修正後は nullifier が匿名シークレットなしでは無意味になることで緩和） 76ms
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  07:21:19
+   Duration  4.43s (tests 70%, setup 14%, import 12%, transform 3%)
+

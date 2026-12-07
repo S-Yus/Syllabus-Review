@@ -1,0 +1,15 @@
+# batch=1（修正後の DTO。参考：修正後は公開中の統計が 1 件単位で更新されない）
+{"trials":2000,"batch":1,"add":{"band":559,"grade":828,"bandAttempted":559,"gradeAttempted":828},"del":{"band":528,"grade":789,"bandAttempted":528,"gradeAttempted":791},"priorBand":553.5,"priorGrade":468,"exactCountLeak":0}
+batch=1 trials=2000
+追加: GPA帯 正答 27.9%（推定を試みた 27.9%）／ 成績 正答 41.4%（試行 41.4%）
+削除: GPA帯 正答 26.4% ／ 成績 正答 39.5%
+事前分布のみ: GPA帯 27.7% ／ 成績 23.4%
+n_eff が正確な件数と一致（件数区間の無効化）: 0.0%
+
+# batch=5（修正後の定期更新の最小単位）
+{"trials":2000,"batch":5,"add":{"band":390,"grade":359,"bandAttempted":1091,"gradeAttempted":824},"del":{"band":524,"grade":784,"bandAttempted":524,"gradeAttempted":786},"priorBand":558.5,"priorGrade":431,"exactCountLeak":0}
+batch=5 trials=2000
+追加: GPA帯 正答 19.5%（推定を試みた 54.5%）／ 成績 正答 17.9%（試行 41.2%）
+削除: GPA帯 正答 26.2% ／ 成績 正答 39.2%
+事前分布のみ: GPA帯 27.9% ／ 成績 21.6%
+n_eff が正確な件数と一致（件数区間の無効化）: 0.0%

@@ -35,6 +35,12 @@ describe("環境変数の検証（本番では fail-closed）", () => {
     expect(env.studentFeaturesEnabled).toBe(false);
   });
 
+  it("NODE_ENV の未設定を拒否（開発用の緩い検証に落ちない。監査 ENV-01）", () => {
+    const { NODE_ENV: _omit, ...env } = prodEnv();
+    void _omit;
+    expect(() => parseEnv(env as NodeJS.ProcessEnv)).toThrow(/NODE_ENV/);
+  });
+
   it("鍵の未設定を拒否", () => {
     expect(() => parseEnv(prodEnv({ OTP_HMAC_SECRET: "" }))).toThrow(/OTP_HMAC_SECRET is not set/);
   });

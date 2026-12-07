@@ -25,7 +25,27 @@ export function getCsrfToken() {
   return csrfToken;
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal; csrf?: string | null } = {}): Promise<T> {
+type ApiInit = { method?: string; body?: unknown; signal?: AbortSignal; csrf?: string | null };
+
+/**
+ * セッションのトークンは 24 時間ごとに更新され、そのとき CSRF トークンも変わる。画面を開いたままだと
+ * 最初の送信が CSRF_FAILED になるため、学生セッションの共通トークンを使う呼び出しに限り、
+ * トークンを取り直して 1 回だけ再送する（監査 UX-02）。CSRF 検証は本文の処理より前に行われるので再送しても二重処理にならない。
+ */
+export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
+  try {
+    return await apiOnce<T>(path, init);
+  } catch (e) {
+    const usesSharedToken = init.csrf === undefined && (init.method ?? "GET") !== "GET";
+    if (!(e instanceof ApiError) || e.code !== "CSRF_FAILED" || !usesSharedToken) throw e;
+    const s = await apiOnce<{ csrfToken?: string }>("/api/session", { signal: init.signal });
+    if (!s.csrfToken) throw e;
+    setCsrfToken(s.csrfToken);
+    return apiOnce<T>(path, init);
+  }
+}
+
+async function apiOnce<T>(path: string, init: ApiInit): Promise<T> {
   const method = init.method ?? "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
   if (method !== "GET") {

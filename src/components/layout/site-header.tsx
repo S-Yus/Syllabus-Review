@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/components/session-provider";
 import { api } from "@/lib/client/api";
+import { clearAllDrafts } from "@/lib/client/drafts";
 
 export function SiteHeader() {
   const s = useSession();
@@ -18,6 +19,8 @@ export function SiteHeader() {
     } catch {
       /* セッションが既に失効している場合も画面上はログアウト扱い */
     }
+    // 下書きには GPA 帯・成績が含まれる。共用端末に残さない
+    clearAllDrafts();
     await s.refresh();
     setBusy(false);
     router.push("/");

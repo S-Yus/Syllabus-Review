@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /home/user/Syllabus-Review
+
+
+ Test Files  25 passed (25)
+      Tests  212 passed (212)
+   Start at  07:20:58
+   Duration  17.29s (tests 72%, setup 13%, import 12%, transform 3%)
+

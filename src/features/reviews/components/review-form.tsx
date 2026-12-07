@@ -37,6 +37,7 @@ import { COMMENT_MAX_LENGTH, hardContradictions, type ReviewFields } from "@/fea
 import { countGraphemes, normalizeComment } from "@/features/reviews/text";
 import type { ApiError} from "@/lib/client/api";
 import { api } from "@/lib/client/api";
+import { DRAFT_TTL_MS, draftKey } from "@/lib/client/drafts";
 
 export interface OfferingContext {
   offeringId: string;
@@ -126,8 +127,6 @@ const STEPS = [
   "内容の確認",
 ];
 
-const DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
-const draftKey = (offeringId: string) => `sit-review-draft:${offeringId}`;
 export const MANAGEMENT_STORE_KEY = "sit-review-management";
 
 function randomNonce(): string {

@@ -47,11 +47,17 @@ export default async function CoursePage({
     throw e;
   }
   const { course, offerings, crossYearStatistics } = data;
-  const selectedId = typeof sp.offering === "string" ? sp.offering : offerings[0]?.id;
-  const offering = offerings.find((o) => o.id === selectedId) ?? offerings[0];
   const yearStats = await Promise.all(offerings.map(async (o) => ({ o, s: await getPublicOfferingStatistics(o.id) })));
-  const offeringStats = yearStats.find((y) => y.o.id === offering?.id)?.s ?? null;
   const today = new Date().toISOString().slice(0, 10);
+  // 既定の開講クラス：統計を公開中の最新年度 → 開講済みの最新年度 → 最新年度（監査 UX-01：
+  // 未開講でレビューのない年度が既定になり、データのある年度が隠れていた）
+  const defaultOffering =
+    yearStats.find((y) => y.s?.overall.available)?.o ??
+    offerings.find((o) => o.startDate <= today) ??
+    offerings[0];
+  const selectedId = typeof sp.offering === "string" ? sp.offering : defaultOffering?.id;
+  const offering = offerings.find((o) => o.id === selectedId) ?? defaultOffering;
+  const offeringStats = yearStats.find((y) => y.o.id === offering?.id)?.s ?? null;
 
   return (
     <div className="space-y-6">
@@ -141,8 +147,10 @@ export default async function CoursePage({
       <Card aria-labelledby="years-title">
         <CardTitle id="years-title">年度別の比較</CardTitle>
         <CardDescription>各年度の値はその年度の集計です。年度横断の値は講義終了からの経過年数に応じて古い年度の重みを下げています（半減期2年）。</CardDescription>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[32rem] text-left text-sm">
+        {/* 狭い画面では表を横スクロールする。スクロールできることが見えないと右の列が欠けて見えるため明示する（監査 UX-03） */}
+        <p className="mt-3 text-xs text-ink-muted sm:hidden">表は横にスクロールできます。</p>
+        <div className="mt-2 overflow-x-auto sm:mt-4" tabIndex={0} role="region" aria-labelledby="years-title">
+          <table className="w-full min-w-[32rem] text-left text-sm [&_td]:pr-3 [&_td]:whitespace-nowrap [&_th]:pr-3">
             <thead>
               <tr className="border-b border-border">
                 <th scope="col" className="py-2 font-medium">開講クラス</th>

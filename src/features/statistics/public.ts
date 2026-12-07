@@ -38,7 +38,6 @@ export interface PublicSegmentStats {
   available: boolean;
   reason?: "INSUFFICIENT_DATA" | "PRIVACY";
   reviewCountBand: string;
-  effectiveSampleSize?: number;
   difficulty?: PublicRating | null;
   workload?: PublicRating | null;
   clarity?: PublicRating | null;
@@ -109,8 +108,8 @@ function segmentStats(
     segment,
     segmentLabel: label,
     available: true,
+    // 有効サンプルサイズは件数区間の内側の件数を漏らすため公開しない（監査 STAT-01）
     reviewCountBand: countBand(n, t.minGroup),
-    effectiveSampleSize: Math.floor(agg.effectiveSampleSize),
     difficulty: publicRating(agg.difficulty, t.minGroup),
     workload: publicRating(agg.workload, t.minGroup),
     clarity: publicRating(agg.clarity, t.minGroup),
@@ -144,10 +143,15 @@ export function buildPublicStatistics(input: {
   metadataQuality: number;
   thresholds: PrivacyThresholds;
   calculatedDate: string;
+  /**
+   * 件数は十分でも、他の公開統計との差分から非公開の少数レビューが逆算できる場合に全体を非公開にする
+   * （年度横断集計：監査 STAT-03）。
+   */
+  forceSuppress?: boolean;
 }): PublicStatisticsPayload {
   const t = input.thresholds;
   const total = input.overall.reviewCount;
-  const overallVisible = total >= t.minGroup;
+  const overallVisible = total >= t.minGroup && !input.forceSuppress;
 
   const groups = DISPLAY_GPA_SEGMENTS.map((k) => ({ key: k, count: input.bySegment[k]?.reviewCount ?? 0 }));
   const visibleSegments = overallVisible ? complementarySuppression(total, groups, t.minGroup) : new Set<string>();
@@ -171,7 +175,8 @@ export function buildPublicStatistics(input: {
     scope: input.scope,
     calculatedDate: input.calculatedDate,
     completeness: {
-      score: overallVisible && score !== null ? Math.round(score) : null,
+      // 数値の指標は有効サンプルサイズから算出され件数を漏らすため公開しない（ラベルのみ。監査 STAT-01）
+      score: null,
       label,
       labelText: COMPLETENESS_LABEL_TEXT[label],
     },

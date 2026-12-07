@@ -180,6 +180,8 @@ describe("公開レビュー一覧", () => {
   it("GPA 帯・成績・日付・品質スコアを個別レビューに含めない", async () => {
     const { offering } = await createOffering();
     await insertPublishedReviews(offering.id, 12, (i) => ({ comment: i === 0 ? "承認済みの自由記述です。" : undefined }));
+    // 一覧はスナップショットの構成員のみを表示する（監査 ANON-03）
+    await runStatisticsSnapshot();
     const c = await login();
     const r = await c.call<{ available: boolean; items: Record<string, unknown>[] }>(listRoute.GET, { params: { id: offering.id } });
     expect(r.json.available).toBe(true);

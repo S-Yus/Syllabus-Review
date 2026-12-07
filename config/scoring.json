@@ -1,6 +1,6 @@
 {
   "$comment": "妥当性判定の閾値・減点。経験的な初期値であり、妥当性が実証された値ではない。変更時は version を上げ docs/SCORING.md の変更履歴に追記すること。",
-  "version": "scoring-2026.12.0",
+  "version": "scoring-2026.12.1",
   "maxPenalty": {
     "metadata": 25,
     "consistency": 30,
@@ -21,7 +21,7 @@
     "similarText": 10,
     "corroboratedOutlier": 10,
     "corroboratedCohortShift": 10,
-    "contentNeedsReview": 20
+    "contentNeedsReview": 0
   },
   "behavior": {
     "shortInputSeconds": 5,

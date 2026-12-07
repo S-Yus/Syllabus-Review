@@ -74,7 +74,9 @@ function infer(before: PublicStatisticsPayload, after: PublicStatisticsPayload, 
     const p = before.segments.find((x) => x.segment === s.segment)!;
     if (!s.available || !p.available) continue;
     // 該当帯の値が変化していれば、その帯に加わった（抜けた）と推定（n_eff の変化を手掛かりにする）
-    const dn = ((s.effectiveSampleSize ?? 0) - (p.effectiveSampleSize ?? 0)) * sign;
+    // 修正後は effectiveSampleSize が公開されないため、その場合は値の変化のみを手掛かりにする
+    const neff = (x: object) => (x as { effectiveSampleSize?: number }).effectiveSampleSize ?? 0;
+    const dn = (neff(s) - neff(p)) * sign;
     const changed = JSON.stringify({ ...s, effectiveSampleSize: 0 }) !== JSON.stringify({ ...p, effectiveSampleSize: 0 });
     const score = dn > 0 ? 2 + dn : changed ? 1 : 0;
     if (score > best) {
@@ -111,7 +113,7 @@ function main() {
     const before = publish(base);
     if (!before.overall.available) continue;
     // 件数区間の内側の正確な件数が n_eff から分かるか（全員の重みが等しい場合）
-    if (base.every((r) => r.qualityScore === 100) && before.overall.effectiveSampleSize === n0) res.exactCountLeak++;
+    if (base.every((r) => r.qualityScore === 100) && (before.overall as { effectiveSampleSize?: number }).effectiveSampleSize === n0) res.exactCountLeak++;
     // 追加：攻撃対象（target）を含む batch 件が同時に反映される。攻撃者は一覧の差分で target の個別回答を見られる
     const added = Array.from({ length: batch }, () => makeReview(rng, mu));
     const target = added[0]!;

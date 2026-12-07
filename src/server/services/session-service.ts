@@ -1,3 +1,4 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { GpaBand } from "@/generated/prisma/enums";
 import { getEnv } from "@/lib/config/env";
@@ -11,17 +12,18 @@ import { RedisKeys, TTL } from "@/server/redis/keys";
  * - セッションにはメールアドレス・学籍番号・メールの HMAC を保存しない。
  * - anonSecret はセッション内でのみ有効な匿名シークレット。科目別 nullifier の導出に使う。
  * - sid は Redis 上のレート制限・フォーム所有確認のための揮発的 ID（永続 DB には保存しない）。
+ * - anonSecret は Redis に平文で置かない。Cookie のトークン（サーバーはその HMAC しか持たない）から導出した鍵で
+ *   AES-256-GCM 暗号化して保存する。Redis・DB・環境変数の秘密鍵をすべて持つ運営者でも、利用者のトークンなしには
+ *   anonSecret を復元できず、nullifier を再計算して講義横断の投稿を結び付けられない（監査 ANON-01）。
  */
 
 export const SESSION_COOKIE = "__Host-sit_session";
 const ROTATE_AFTER_MS = 24 * 60 * 60 * 1000;
 const ROTATION_GRACE_SECONDS = 60;
 
-const sessionSchema = z.object({
-  v: z.literal(1),
+const sessionFields = {
   verified: z.boolean(),
   studentVerified: z.boolean(),
-  anonSecret: z.string(),
   sid: z.string(),
   csrf: z.string(),
   gpaBand: z.enum(GpaBand).nullable(),
@@ -29,8 +31,48 @@ const sessionSchema = z.object({
   expiresAt: z.number(),
   lastActiveAt: z.number(),
   rotatedAt: z.number(),
-});
+};
+const sessionSchema = z.object({ v: z.literal(2), anonSecret: z.string(), ...sessionFields });
+/** Redis に保存する形（anonSecret はトークン由来の鍵で暗号化） */
+const storedSessionSchema = z.object({ v: z.literal(2), anonSecretEnc: z.string(), ...sessionFields });
 export type SessionData = z.infer<typeof sessionSchema>;
+type StoredSession = z.infer<typeof storedSessionSchema>;
+
+const WRAP_LABEL = "sit-session-anon-secret-wrap-v2";
+
+function wrapKey(token: string): Buffer {
+  // トークンは 256bit の一様乱数なので、ラベル付き SHA-256 で十分な鍵導出になる。サーバー側の秘密鍵は混ぜない
+  //（混ぜても運営者は持っているため意味がない）。
+  return createHash("sha256").update(WRAP_LABEL).update("\0").update(token).digest();
+}
+
+function sealAnonSecret(anonSecret: string, token: string): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", wrapKey(token), iv);
+  cipher.setAAD(Buffer.from(WRAP_LABEL));
+  const ct = Buffer.concat([cipher.update(anonSecret, "utf8"), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), ct]).toString("base64url");
+}
+
+function openAnonSecret(sealed: string, token: string): string {
+  const buf = Buffer.from(sealed, "base64url");
+  if (buf.length < 29) throw new Error("sealed anon secret too short");
+  const decipher = createDecipheriv("aes-256-gcm", wrapKey(token), buf.subarray(0, 12));
+  decipher.setAAD(Buffer.from(WRAP_LABEL));
+  decipher.setAuthTag(buf.subarray(12, 28));
+  return Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString("utf8");
+}
+
+function serialize(data: SessionData, token: string): string {
+  const { anonSecret, ...rest } = data;
+  const stored: StoredSession = { ...rest, anonSecretEnc: sealAnonSecret(anonSecret, token) };
+  return JSON.stringify(stored);
+}
+
+function deserialize(raw: string, token: string): SessionData {
+  const { anonSecretEnc, ...rest } = storedSessionSchema.parse(JSON.parse(raw));
+  return sessionSchema.parse({ ...rest, anonSecret: openAnonSecret(anonSecretEnc, token) });
+}
 
 export interface LoadedSession {
   data: SessionData;
@@ -54,7 +96,7 @@ export async function createSession(opts: { studentVerified: boolean; now?: numb
   const now = opts.now ?? Date.now();
   const token = randomToken(32);
   const data: SessionData = {
-    v: 1,
+    v: 2,
     verified: true,
     studentVerified: opts.studentVerified,
     anonSecret: randomToken(32),
@@ -66,7 +108,7 @@ export async function createSession(opts: { studentVerified: boolean; now?: numb
     lastActiveAt: now,
     rotatedAt: now,
   };
-  await withRedis((r) => r.set(tokenKey(token), JSON.stringify(data), "EX", ttlFor(data, now)));
+  await withRedis((r) => r.set(tokenKey(token), serialize(data, token), "EX", ttlFor(data, now)));
   return { token, data };
 }
 
@@ -77,7 +119,8 @@ export async function loadSession(token: string | undefined | null, now = Date.n
   if (!raw) return null;
   let data: SessionData;
   try {
-    data = sessionSchema.parse(JSON.parse(raw));
+    // 旧形式（v1：anonSecret 平文）や改ざん・復号失敗はセッションを破棄して再認証を求める
+    data = deserialize(raw, token);
   } catch {
     await withRedis((r) => r.del(key));
     return null;
@@ -96,13 +139,13 @@ export async function loadSession(token: string | undefined | null, now = Date.n
     await withRedis((r) =>
       r
         .multi()
-        .set(tokenKey(newToken), JSON.stringify(data), "EX", ttlFor(data, now))
+        .set(tokenKey(newToken), serialize(data, newToken), "EX", ttlFor(data, now))
         .expire(key, ROTATION_GRACE_SECONDS)
         .exec(),
     );
     return { data, rotatedToken: newToken };
   }
-  await withRedis((r) => r.set(key, JSON.stringify(data), "EX", ttlFor(data, now)));
+  await withRedis((r) => r.set(key, serialize(data, token), "EX", ttlFor(data, now)));
   return { data };
 }
 
@@ -115,7 +158,7 @@ export async function updateSessionData(
   if (!loaded) return null;
   const effectiveToken = loaded.rotatedToken ?? token;
   mutate(loaded.data);
-  await withRedis((r) => r.set(tokenKey(effectiveToken), JSON.stringify(loaded.data), "EX", ttlFor(loaded.data, now)));
+  await withRedis((r) => r.set(tokenKey(effectiveToken), serialize(loaded.data, effectiveToken), "EX", ttlFor(loaded.data, now)));
   return loaded.data;
 }
 

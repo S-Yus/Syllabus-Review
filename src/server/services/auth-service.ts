@@ -8,7 +8,7 @@ import { logger } from "@/server/logger";
 import { withRedis } from "@/server/redis/client";
 import { RedisKeys, TTL } from "@/server/redis/keys";
 import { consumeRateLimits } from "@/server/redis/rate-limit";
-import { shortTermIdentifier } from "@/server/redis/rotating-keys";
+import { DAY_SECONDS, shortTermIdentifier } from "@/server/redis/rotating-keys";
 import { createSession, type SessionData } from "./session-service";
 
 /**
@@ -52,12 +52,17 @@ export async function requestOtp(input: RequestOtpInput): Promise<RequestOtpResu
     throw new AppError("EMAIL_REJECTED", 422, EMAIL_REJECT_MESSAGE, { reason: validation.reason });
   }
 
-  const [emailId, ipId] = await Promise.all([
-    shortTermIdentifier("email", env.EMAIL_RATE_LIMIT_SECRET, validation.normalized),
-    shortTermIdentifier("ip", env.IP_RATE_LIMIT_SECRET, input.clientIp),
+  const nowMs = Date.now();
+  // 識別子は UTC の日付で切り替わる。前日の識別子でも同時に数え、日付の境目をまたいで上限が
+  // リセットされないようにする（監査 ABUSE-05。前日の窓は最初の要求から最長 24 時間で自然に消える）
+  const [emailId, emailIdPrevDay, ipId] = await Promise.all([
+    shortTermIdentifier("email", env.EMAIL_RATE_LIMIT_SECRET, validation.normalized, nowMs),
+    shortTermIdentifier("email", env.EMAIL_RATE_LIMIT_SECRET, validation.normalized, nowMs - DAY_SECONDS * 1000),
+    shortTermIdentifier("ip", env.IP_RATE_LIMIT_SECRET, input.clientIp, nowMs),
   ]);
   const limit = await consumeRateLimits([
     { scope: "otp", subject: emailId, rules: rateLimits.otpRequest.perEmail },
+    { scope: "otp", subject: emailIdPrevDay, rules: rateLimits.otpRequest.perEmail },
     { scope: "otp", subject: ipId, rules: rateLimits.otpRequest.perIp },
     { scope: "otp", subject: "global", rules: rateLimits.otpRequest.global },
   ]);

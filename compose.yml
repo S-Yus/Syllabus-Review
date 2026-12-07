@@ -121,7 +121,9 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     logging: *logging
-    env_file: .env.production
+    # Redis に必要なのはパスワードのみ。.env.production 全体（HMAC 鍵・DB 接続情報・メール API キー）は渡さない（監査 INFRA-01）
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD を .env.production に設定してください}
     # 永続化なし・メモリ上限到達時は退避せず書き込みエラー（アプリ側はフェイルクローズ）
     command:
       - sh

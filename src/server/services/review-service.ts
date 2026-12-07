@@ -13,7 +13,6 @@ import { constantTimeEqual, hmacHex, randomToken } from "@/lib/crypto";
 import { addDays, dateOnly, jstDate, jstDateString } from "@/lib/dates";
 import { AppError, Errors } from "@/lib/errors";
 import { getDb } from "@/server/db/client";
-import { logger } from "@/server/logger";
 import { withRedis } from "@/server/redis/client";
 import { RedisKeys, TTL } from "@/server/redis/keys";
 import { consumeRateLimits } from "@/server/redis/rate-limit";
@@ -285,14 +284,12 @@ export async function createReview(session: SessionData, input: CreateReviewInpu
 
   // 行動シグナル（Redis 上の揮発データのみ。永続保存しない）
   const hourEpoch = Math.floor(now.getTime() / 3600_000);
+  // 投稿集中の件数は「成功した投稿」のみ数える。拒否された送信まで数えると、攻撃者が拒否される送信を
+  // 繰り返すだけで同じ時間帯の正当な投稿に集中フラグを付けられる（監査 ABUSE-03）。ここでは参照のみ、加算は登録成功後
+  const burstKey = RedisKeys.offeringBurst(offering.id, hourEpoch);
   const [lastSubRaw, burst] = await withRedis(async (r) => {
-    const res = await r
-      .multi()
-      .get(RedisKeys.lastSubmission(session.sid))
-      .incr(RedisKeys.offeringBurst(offering.id, hourEpoch))
-      .expire(RedisKeys.offeringBurst(offering.id, hourEpoch), TTL.burstSeconds)
-      .exec();
-    return [res?.[0]?.[1] as string | null, Number(res?.[1]?.[1] ?? 0)] as const;
+    const res = await r.multi().get(RedisKeys.lastSubmission(session.sid)).get(burstKey).exec();
+    return [res?.[0]?.[1] as string | null, Number(res?.[1]?.[1] ?? 0) + 1] as const;
   });
   const behavior = {
     inputDurationSeconds: form.renewed ? null : Math.max(0, (now.getTime() - form.startedAt) / 1000),
@@ -359,9 +356,10 @@ export async function createReview(session: SessionData, input: CreateReviewInpu
       .set(RedisKeys.formResult(input.formId), encryptResult(input.clientNonce, JSON.stringify(result)), "EX", TTL.formResultSeconds)
       .del(RedisKeys.formSession(input.formId))
       .set(RedisKeys.lastSubmission(session.sid), String(now.getTime()), "EX", TTL.lastSubmissionSeconds)
+      .incr(burstKey)
+      .expire(burstKey, TTL.burstSeconds)
       .exec(),
   );
-  logger.info("review.created", { outcome: decision.status });
   return result;
 }
 
@@ -461,6 +459,24 @@ function ownFields(r: Prisma.ReviewGetPayload<object>): Omit<ReviewFields, "clai
 
 // --- Update ---------------------------------------------------------------------
 
+/**
+ * 編集時の行動シグナル。投稿時に付いた行動フラグ（未解決のもの）を引き継ぐ。編集のたびに行動シグナルを
+ * 「不明」に戻すと、短時間入力・連続投稿・投稿集中の減点を編集だけで外せるため（監査 ABUSE-02）。
+ * 正確な入力時間は保存していないので、理由コードからしきい値内の代表値を復元する。
+ */
+function behaviorFromStoredFlags(flags: { flagType: string; reasonCode: string }[]): ScoringContext["behavior"] {
+  const b = scoringConfig.behavior;
+  const has = (code: string) => flags.some((f) => f.reasonCode === code);
+  let inputDurationSeconds: number | null = null;
+  if (has("INPUT_UNDER_5S")) inputDurationSeconds = 0;
+  else if (has("INPUT_5_TO_15S")) inputDurationSeconds = b.shortInputSeconds;
+  return {
+    inputDurationSeconds,
+    secondsSinceLastSubmission: has("SESSION_RAPID_SUBMISSION") ? 0 : null,
+    offeringSubmissionsLastHour: has("OFFERING_SUBMISSION_BURST") ? b.offeringBurstPerHour : 0,
+  };
+}
+
 export async function updateReview(session: SessionData, reviewId: string, input: UpdateReviewInput, now = new Date()) {
   const limit = await consumeRateLimits([{ scope: "edit", subject: session.sid, rules: rateLimits.reviewEdit.perSession }]);
   if (!limit.allowed) throw Errors.rateLimited(limit.retryAfterSeconds);
@@ -473,7 +489,7 @@ export async function updateReview(session: SessionData, reviewId: string, input
 
   const ctx = await buildScoringContext(
     offering,
-    { inputDurationSeconds: null, secondsSinceLastSubmission: null, offeringSubmissionsLastHour: 0 },
+    behaviorFromStoredFlags(existing.flags),
     { difficulty: input.perceivedDifficulty, gpaBand: input.gpaBand },
     now,
     existing.id,
@@ -527,7 +543,6 @@ export async function updateReview(session: SessionData, reviewId: string, input
   if (existing.status === "PUBLISHED" && status !== "PUBLISHED") {
     await removeReviewFromSnapshots(existing.offeringId, offering.courseId, existing.id, now);
   }
-  logger.info("review.updated", { outcome: status });
   return { status, commentStatus, editVersion: input.editVersion + 1, pendingReasons: describeReasons(d.reasons) };
 }
 
@@ -538,7 +553,6 @@ export async function deleteReview(session: SessionData, reviewId: string, secre
   if (!limit.allowed) throw Errors.rateLimited(limit.retryAfterSeconds);
   const existing = await loadOwnedReview(reviewId, secret);
   await hardDeleteReview(existing.id, existing.offeringId, existing.offering.courseId, now);
-  logger.info("review.deleted", { outcome: "owner" });
   return { deleted: true };
 }
 
@@ -559,13 +573,18 @@ export async function listPublicReviews(offeringId: string, page: number, pageSi
   const pageSizeClamped = Math.min(Math.max(pageSize, 1), 50);
   const offering = await db.courseOffering.findUnique({ where: { id: offeringId }, select: { academicYear: true } });
   if (!offering) throw Errors.notFound("開講クラス");
-  const total = await db.review.count({ where: { offeringId, status: "PUBLISHED" } });
+  // 一覧は直前の統計スナップショットの構成員（現在も公開中のもの）のみ。新規投稿は次回の定期更新まで出さない。
+  // 投稿直後に一覧へ出ると、一覧を監視する利用者・運営者に投稿時刻が分かるため（監査 ANON-03）。
+  const members = await referenceReviewIds(offeringId);
+  const total = members.length
+    ? await db.review.count({ where: { offeringId, status: "PUBLISHED", id: { in: members } } })
+    : 0;
   // 十分な投稿数がある開講クラスのみ個別レビューを公開する
   if (total < env.PRIVACY_MIN_GROUP_SIZE) {
     return { available: false as const, reason: "INSUFFICIENT_DATA" as const, items: [], page: 1, totalPages: 0 };
   }
   const all = await db.review.findMany({
-    where: { offeringId, status: "PUBLISHED" },
+    where: { offeringId, status: "PUBLISHED", id: { in: members } },
     // ランダム UUID 順（投稿時刻順に並べない）
     orderBy: { id: "asc" },
     select: {

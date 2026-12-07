@@ -116,7 +116,7 @@ export function SettingsPanel() {
         <CardTitle>データ保持と匿名性</CardTitle>
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink-muted">
           <li>認証コード：5分／匿名セッション：最長30日（7日間操作がなければ失効）</li>
-          <li>レート制限用の短期識別情報：最長24時間／重複投稿防止キー：35日</li>
+          <li>レート制限用の短期識別情報：最長48時間（日替わりの鍵の保持期間）／重複投稿防止キー：35日</li>
           <li>レビューは削除するまで保持します。削除すると公開画面・集計・運用データベースから除外されます。</li>
         </ul>
         <p className="text-sm">

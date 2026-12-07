@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { api, setCsrfToken } from "@/lib/client/api";
+import { purgeExpiredDrafts } from "@/lib/client/drafts";
 
 export interface ClientSession {
   loading: boolean;
@@ -53,6 +54,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
   React.useEffect(() => {
+    purgeExpiredDrafts();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 外部状態（ネットワーク・localStorage・セッション）との同期
     void refresh();
   }, [refresh]);
