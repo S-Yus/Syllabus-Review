@@ -1,0 +1,8 @@
+{
+  "note": "部分ブラインド RSA（draft-irtf-cfrg-partially-blind-rsa）の鍵生成の試行。@cloudflare/blindrsa-ts 0.4.6 の RSAPBSSA.SHA384.generateKey(2048bit)",
+  "attempts": [
+    { "safePrimeSource": "ライブラリ内蔵（純 JavaScript）", "timeoutSeconds": 600, "completed": false },
+    { "safePrimeSource": "node:crypto generatePrimeSync(safe: true)（OpenSSL）", "timeoutSeconds": 900, "completed": false }
+  ],
+  "interpretation": "安全素数 2 個の生成が制限時間内に終わらなかった。学期ごとに 1 回のオフライン生成なら許容しうるが、本 PoC では計測できなかった（成功扱いにしない）。"
+}

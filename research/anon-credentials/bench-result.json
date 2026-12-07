@@ -1,0 +1,45 @@
+{
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "vcpu": 4
+  },
+  "results": [
+    {
+      "offerings": 50,
+      "keygenMs": 2348,
+      "clientBlindMs": 1215,
+      "serverSignMs": 11932,
+      "serverSignMsPerToken": 238.64,
+      "clientFinalizeMs": 260,
+      "requestBytes": 12800,
+      "responseBytes": 12800,
+      "storedTokenBytes": 17640,
+      "publicKeyDirectoryBytes": 14700
+    },
+    {
+      "offerings": 200,
+      "keygenMs": 7340,
+      "clientBlindMs": 4670,
+      "serverSignMs": 48474,
+      "serverSignMsPerToken": 242.37,
+      "clientFinalizeMs": 1094,
+      "requestBytes": 51200,
+      "responseBytes": 51200,
+      "storedTokenBytes": 70690,
+      "publicKeyDirectoryBytes": 58800
+    },
+    {
+      "offerings": 1000,
+      "keygenMs": 38728,
+      "clientBlindMs": 23049,
+      "serverSignMs": 243301,
+      "serverSignMsPerToken": 243.3,
+      "clientFinalizeMs": 5517,
+      "requestBytes": 256000,
+      "responseBytes": 256000,
+      "storedTokenBytes": 353890,
+      "publicKeyDirectoryBytes": 294000
+    }
+  ]
+}

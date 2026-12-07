@@ -23,7 +23,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["scripts/**", "prisma/seed.ts", "tests/**", "src/server/logger.ts"],
+    files: ["scripts/**", "research/**", "prisma/seed.ts", "tests/**", "src/server/logger.ts"],
     rules: { "no-console": "off" },
   },
 ]);
