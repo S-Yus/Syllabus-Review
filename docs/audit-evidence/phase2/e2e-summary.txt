@@ -10,3 +10,18 @@
   ✓  8 [mobile] › tests/e2e/mobile.spec.ts:3:5 › スマートフォン幅で横スクロールが発生しない (596ms)
   8 passed (15.0s)
 E2E_EXIT=0
+
+# ---- Phase 2G 再実行（2026-12-07T14:15:54Z、commit c32b6bf、pnpm build → pnpm test:e2e、PostgreSQL 17.12）
+[WebServer] ✓ Ready in 0ms
+[WebServer] ✓ Running next.config took 2ms
+  ✓  1 [desktop] › tests/e2e/admin.spec.ts:5:7 › 管理者（パスキー） › 未認証では管理画面に入れない (499ms)
+  ✓  2 [desktop] › tests/e2e/admin.spec.ts:10:7 › 管理者（パスキー） › 登録トークンでパスキーを登録し、ログインして審査できる (1.4s)
+  ✓  3 [desktop] › tests/e2e/student.spec.ts:5:7 › 学生の主要フロー › トップページ：非公式の明示・免責・未認証での閲覧制限 (402ms)
+  ✓  4 [desktop] › tests/e2e/student.spec.ts:15:7 › 学生の主要フロー › 大学ドメイン以外のアドレスは送信前に拒否される (391ms)
+  ✓  5 [desktop] › tests/e2e/student.spec.ts:22:7 › 学生の主要フロー › 認証 → 検索 → 講義詳細 → レビュー投稿 → 投稿の管理 (4.8s)
+  ✓  6 [desktop] › tests/e2e/student.spec.ts:128:7 › 学生の主要フロー › OTP の再送は 60 秒間できない (454ms)
+  ✓  7 [desktop] › tests/e2e/student.spec.ts:138:7 › 学生の主要フロー › 本番設定では学生形式でない大学アドレスに認証コードを送らない (786ms)
+  ✓  8 [mobile] › tests/e2e/mobile.spec.ts:3:5 › スマートフォン幅で横スクロールが発生しない (629ms)
+  8 passed (17.0s)
+E2E_EXIT=0
+# 終了後の残存プロセス（start-app / mail-sink / standalone server）：なし
