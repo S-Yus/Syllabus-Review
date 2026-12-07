@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ja" ng-app="NetCommonsApp">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+		<title>新入生のためのアカウント設定 - 芝浦工業大学　学術情報センター</title>
+
+		<link href="/nc_favicon.ico?1780445918" type="image/x-icon" rel="icon"/><link href="/nc_favicon.ico?1780445918" type="image/x-icon" rel="shortcut icon"/><meta name="description" content="Shibaura Institute of Technology,Center for Science Information"/><meta name="keywords" content="Shibaura Institute of Technology,Center for Science Information"/><meta name="robots" content="index,follow"/><meta name="copyright" content="Copyright © 2016"/><meta name="author" content="SIC"/>
+	<link rel="stylesheet" type="text/css" href="/components/bootstrap/dist/css/bootstrap.min.css?1550073338"/>
+	<link rel="stylesheet" type="text/css" href="/components/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css?1608211521"/>
+	<link rel="stylesheet" type="text/css" href="/net_commons/css/style.css?1748326617"/>
+<link rel="stylesheet" type="text/css" href="/pages/css/style.css?1696852984"/><link rel="stylesheet" type="text/css" href="/boxes/css/style.css?1696832924"/><link rel="stylesheet" type="text/css" href="/workflow/css/style.css?1696868187"/><link rel="stylesheet" type="text/css" href="/menus/css/style.css?1696845998"/><link rel="stylesheet" type="text/css" href="/frames/css/style.css?1696842679"/><link rel="stylesheet" type="text/css" href="/users/css/style.css?1696866957"/><link rel="stylesheet" type="text/css" href="/user_attributes/css/style.css?1696865747"/><link rel="stylesheet" type="text/css" href="/wysiwyg/css/style.css?1776076558"/>
+	<link rel="stylesheet" type="text/css" href="/bootstrap.min.css?1780114589"/>
+	<link rel="stylesheet" type="text/css" href="/style.css?1781666449"/>
+
+	<script type="text/javascript" src="/components/jquery/dist/jquery.min.js?1693229950"></script>
+	<script type="text/javascript" src="/components/bootstrap/dist/js/bootstrap.min.js?1550073338"></script>
+	<script type="text/javascript" src="/components/angular/angular.min.js?1649369438"></script>
+	<script type="text/javascript" src="/components/angular-animate/angular-animate.js?1649369438"></script>
+	<script type="text/javascript" src="/components/angular-bootstrap/ui-bootstrap-tpls.min.js?1485610379"></script>
+	<script type="text/javascript" src="/net_commons/js/base.js?1748326617"></script>
+
+<script>
+NetCommonsApp.constant('NC3_URL', '');
+NetCommonsApp.constant('LOGIN_USER', {"id":null});
+NetCommonsApp.constant('TITLE_ICON_URL', '');
+</script>
+
+<script type="text/javascript" src="/boxes/js/boxes.js?1780164507"></script><script type="text/javascript" src="/menus/js/menus.js?1696845998"></script><script type="text/javascript" src="/users/js/users.js?1696866957"></script><script type="text/javascript">
+//<![CDATA[
+MathJax = {
+	tex: {
+		inlineMath: [['$$', '$$'], ['\\\\(', '\\\\)']],
+		displayMath: [['\\\\[', '\\\\]']]
+	}
+};
+$(document).ready(function(){
+	MathJax.typesetPromise();
+});
+
+//]]>
+</script><script type="text/javascript" src="/components/MathJax/es5/tex-chtml.js?1654710011"></script>	</head>
+
+	<body class=" body-nologgedin" ng-controller="NetCommons.base">
+		
+		
+
+<header id="nc-system-header" class="nc-system-header-nologgedin nc-public-header">
+	<nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+		<div class="container clearfix text-nowrap">
+			<div class="navbar-header">
+				<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#nc-system-header-navbar">
+					<span class="sr-only">Toggle navigation</span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+				</button>
+
+				
+				<a href="/" class="navbar-brand">芝浦工業大学　学術情報センター</a>			</div>
+			<div id="nc-system-header-navbar" class="navbar-collapse collapse">
+				<ul class="nav navbar-nav navbar-right">
+											<li class="dropdown">
+							
+<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+	<span class="glyphicon glyphicon-globe"></span> JP <span class="caret"></span>
+</a>
+<ul class="dropdown-menu">
+					<li class="active">
+			<a href="?lang=ja">
+								<span class="glyphicon glyphicon-ok" style="font-size:11px;margin-right:4px"></span>
+								日本語 (JP)			</a>
+		</li>
+					<li class="">
+			<a href="?lang=en">
+								<span style="display:inline-block;width:19px"></span>
+								English (EN)			</a>
+		</li>
+	</ul>
+						</li>
+					
+					
+					
+					
+					
+					
+				</ul>
+			</div>
+		</div>
+	</nav>
+</header>
+
+
+<script>
+// ナビバーの実際の高さに合わせてbodyのpadding-topを動的に調整
+// ResizeObserverでナビバーのサイズ変化を直接監視することで
+// AngularJSの描画完了後や2行化などあらゆるタイミングに対応する
+(function() {
+    // #nc-system-headerの中の<nav>が position:fixed のため
+    // 親要素のoffsetHeightは0になる。固定navbarを直接計測する
+    function adjustBodyPadding() {
+        var navbar = document.querySelector('#nc-system-header .navbar');
+        if (navbar) {
+            var h = navbar.offsetHeight;
+            if (h > 0) {
+                document.body.style.paddingTop = h + 'px';
+            }
+        }
+    }
+    var navbar = document.querySelector('#nc-system-header .navbar');
+    if (navbar) {
+        if (window.ResizeObserver) {
+            new ResizeObserver(adjustBodyPadding).observe(navbar);
+        } else {
+            window.addEventListener('load', adjustBodyPadding);
+            window.addEventListener('resize', adjustBodyPadding);
+        }
+    }
+    window.addEventListener('load', function() {
+        setTimeout(adjustBodyPadding, 300);
+    });
+})();
+</script>
+
+<script>
+// 公開サーバ: 英語モード時にページ内リンクへ ?lang=en を自動付与
+// セッション非使用のためリンク遷移で言語が引き継がれない問題の対策
+(function() {
+    var lang = document.documentElement.lang;
+    if (!lang || lang === 'ja') return; // 日本語（デフォルト）は不要
+    document.addEventListener('click', function(e) {
+        var el = e.target;
+        while (el && el.tagName !== 'A') el = el.parentElement;
+        if (!el) return;
+        var href = el.getAttribute('href');
+        if (!href || /^(#|javascript)/i.test(href)) return; // アンカー・JS除外
+        if (href.indexOf('://') !== -1 && href.indexOf(location.hostname) === -1) return; // 外部リンク除外
+        if (href.indexOf('lang=') !== -1) return; // 既に lang= がある場合は不要
+        el.href = href + (href.indexOf('?') !== -1 ? '&' : '?') + 'lang=' + lang;
+    }, true);
+})();
+</script>
+
+<div id="loading" class="nc-loading" ng-show="sending" ng-cloak>
+	<img src="/net_commons/img/loading.svg?1748326617" alt=""/></div>
+
+		<main id="nc-container" class="container" ng-init="hashChange()">
+			
+<header id="container-header">
+	
+<div class="boxes-1">
+	<div id="box-17">
+<section class="frame panel-none nc-content-list plugin-menus">
+	
+	<div class="panel-body block">
+		<nav ng-controller="MenusController">
+<nav class="menu-header navbar-default">
+	<div class="clearfix">
+		<button type="button" class="btn btn-default visible-xs-block pull-right navbar-toggle"
+				data-toggle="collapse" data-target="#menus-5094" aria-expanded="false">
+			<span class="icon-bar"></span>
+			<span class="icon-bar"></span>
+			<span class="icon-bar"></span>
+		</button>
+	</div>
+
+	<div id="menus-5094" class="collapse navbar-collapse">
+		<div class="hidden-xs">
+			<ul class="list-group nav nav-tabs nav-justified menu-header-tabs" role="tablist">
+				<li ng-click="linkClick('MenuFramesPageHeader509443')"><a href="/" id="MenuFramesPageHeader509443" title="ホーム" class="clearfix"><span>ホーム</span></a></li><li class="active" ng-click="linkClick('MenuFramesPageHeader5094370')"><a href="/page_20190913012606" id="MenuFramesPageHeader5094370" title="良く使うガイドとリンク" class="clearfix"><span>良く使うガイドとリンク</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094145')"><a href="/services" id="MenuFramesPageHeader5094145" title="サービス" class="clearfix"><span>サービス</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094146')"><a href="/otoiawase" id="MenuFramesPageHeader5094146" title="お問い合わせ" class="clearfix"><span>お問い合わせ</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094147')"><a href="/671c4367bbae9e87efd715917c8c4f07" id="MenuFramesPageHeader5094147" title="学情センターについて" class="clearfix"><span>学情センターについて</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094177')"><a href="/Applicationform" id="MenuFramesPageHeader5094177" title="各種申請書" class="clearfix"><span>各種申請書</span></a></li><li ng-click="linkClick('MenuFramesPageHeader50944240')"><a href="/SecurityPolicy" id="MenuFramesPageHeader50944240" title="情報セキュリティポリシー" class="clearfix"><span>情報セキュリティポリシー</span></a></li>			</ul>
+		</div>
+
+		<div class="visible-xs-block">
+			<div class="list-group"><a href="/" id="MenuFramesPageMajor509443" class="list-group-item clearfix menu-tree-0"><span class="pull-left">ホーム</span><span class="pull-right"></span></a><a href="/page_20190913012606" id="MenuFramesPageMajor5094370" class="list-group-item clearfix menu-tree-0"><span class="pull-left">良く使うガイドとリンク</span><span class="pull-right"></span></a><a href="/services" id="MenuFramesPageMajor5094145" class="list-group-item clearfix menu-tree-0"><span class="pull-left">サービス</span><span class="pull-right"></span></a><a href="/otoiawase" id="MenuFramesPageMajor5094146" class="list-group-item clearfix menu-tree-0"><span class="pull-left">お問い合わせ</span><span class="pull-right"></span></a><a href="/671c4367bbae9e87efd715917c8c4f07" id="MenuFramesPageMajor5094147" class="list-group-item clearfix menu-tree-0"><span class="pull-left">学情センターについて</span><span class="pull-right"></span></a><a href="/Applicationform" id="MenuFramesPageMajor5094177" class="list-group-item clearfix menu-tree-0"><span class="pull-left">各種申請書</span><span class="pull-right"></span></a><a href="/SecurityPolicy" id="MenuFramesPageMajor50944240" class="list-group-item clearfix menu-tree-0"><span class="pull-left">情報セキュリティポリシー</span><span class="pull-right"></span></a></div>		</div>
+	</div>
+</nav>
+
+
+</nav>	</div>
+</section>
+</div></div>
+</header>
+
+			<div class="row">
+				<div id="container-main" role="main" class="col-md-12">
+<div class="boxes-3">
+	<div id="box-8839">
+<section id="frame-1729" class="frame panel-none nc-content-list plugin-announcements">
+	
+	<div class="panel-body block">
+		
+
+	<article>
+		<h6><span style="font-size: 9pt;"><a href="/">ホーム</a>&nbsp;&nbsp;&gt;&nbsp;&nbsp;<a href="/page_20190913012606">良く使うガイドとリンク</a>&nbsp; &gt;&nbsp;&nbsp;<a href="/page_20190913063731">良く使うガイドとリンク（はじめて）</a>&nbsp; &gt;&nbsp;&nbsp;<a href="/omedeto2">新入生のためのガイド</a>&nbsp;&nbsp;&gt;&nbsp;&nbsp;<a href="/pc_guidance_2024">新入生PCガイダンスガイド</a>&nbsp; &gt;&nbsp; やりたいことまとめ</span></h6>
+<h2><span style="font-size: 23pt;">やりたいことまとめ</span></h2>
+<p><span style="color: #d9d9d9;">2021/06/19 更新</span></p>
+<p>1年生向けのやりたいことをまとめたページです。</p>
+<h2>&nbsp;</h2>
+<h2>1.アカウントと学情ID</h2>
+<p style="padding-left: 30px;">よく使うアカウントとパスワードです。紹介以外のアカウントとパスワードの対応表は　<strong><a href="https://web.sic.shibaura-it.ac.jp/3554126bda3ed7e7df6a785c1552bee2/page_20190117045808">こちら</a></strong>　をご参照ください。</p>
+<p style="padding-left: 30px;">アカウントとは学術情報センターの色々なサービス（PC教室、教師卓、学内LAN等）を利用するための権利です。<br />それぞれのサービスを使うためにはIDが必要になり、その基本となるIDを「学情ID」と言います。</p>
+<p style="padding-left: 30px;">学情IDは、学籍番号のアルファベットを小文字にしたものを指します。<br />学籍番号が「AA99999」の場合、学情IDは「aa99999」になります。</p>
+<p style="padding-left: 30px;">これから説明する各種サービスへのログインには、この学情IDが基本となるアカウントを使用します。<br />サービスによって、ユーザIDに付加するもの(レルム)が異なりますので、ご注意ください。<br /><br />学情IDが「aa99999」の場合は次の表の様になります。</p>
+<table class="table table-bordered table-responsive" style="margin-right: auto; margin-left: 30px;">
+<tbody style="padding-left: 30px;">
+<tr style="padding-left: 30px;">
+<td style="background-color: #f5f5f5; width: 150px; vertical-align: middle;">やりたいこと</td>
+<td style="background-color: #f5f5f5; width: 150px; vertical-align: middle;">サービス名</td>
+<td style="background-color: #f5f5f5; width: 150px; vertical-align: middle;">ログインに使用するアカウント名<br />(aa99999の場合)</td>
+<td style="background-color: #f5f5f5; width: 150px; vertical-align: middle;">パスワード</td>
+</tr>
+<tr style="padding-left: 60px;">
+<td>ポータルサイト・LMS</td>
+<td>ScombZ</td>
+<td style="vertical-align: middle;" rowspan="2">aa99999<strong><span style="color: #ff0000;">@sic</span></strong></td>
+<td style="vertical-align: middle;" rowspan="6">UCAROで配布されたパスワード<br />　※Windowsパスワード</td>
+</tr>
+<tr style="padding-left: 60px;">
+<td>履修登録</td>
+<td>SITRUS</td>
+</tr>
+<tr style="padding-left: 60px;">
+<td>電子メール</td>
+<td>Gmail</td>
+<td style="vertical-align: middle;">aa99999<strong><span style="color: #ff0000;">@shibaura-it.ac.jp</span></strong></td>
+</tr>
+<tr style="padding-left: 60px;">
+<td>授業動画閲覧</td>
+<td>Microsoft Stream(Office365)</td>
+<td style="vertical-align: middle;" rowspan="2">aa99999<strong><span style="color: #ff0000;">@sic.shibaura-it.ac.jp</span></strong></td>
+</tr>
+<tr style="padding-left: 60px;">
+<td>Microsoft Office</td>
+<td>Office365 ProPlus</td>
+</tr>
+<tr style="padding-left: 60px;">
+<td>VPN接続(学外から学内ネットに接続)</td>
+<td>SRAS-VPN(GolbalProtect)</td>
+<td style="vertical-align: middle;">aa99999</td>
+</tr>
+<tr style="padding-left: 30px;">
+<td style="vertical-align: middle;">学内無線LAN</td>
+<td style="vertical-align: middle;">SRAS無線LAN</td>
+<td style="vertical-align: middle;">aa99999</td>
+<td style="vertical-align: middle;">UCAROで配布されたパスワード<br />　※SRAS無線LANパスワード</td>
+</tr>
+</tbody>
+</table>
+<p style="padding-left: 30px;">それぞれのパスワードは<a href="/AMI">AMI</a>から<span style="text-decoration: underline;">変更することができます</span>。<br /><br /></p>
+<h2>2.やりたいこと</h2>
+<p style="padding-left: 30px;"><span style="font-size: 14pt;"><a href="#h24skmr73jlb18kdrubj7oz8q1fbn54q">2-1.メールを使いたい</a></span><br /><span style="font-size: 14pt;"><a href="#h34skmr73wucw1fspi1d14prgn40rhd">2-2.履修登録をしたい</a></span><br /><span style="font-size: 14pt;"><a href="#h43skmr741uk1iy6ki61iamo9v1n4v5i8">2-3.授業動画・動画マニュアルが見たい</a></span><br /><span style="font-size: 14pt;"><a href="#h51skmr748mj1ju7yzw1hokg8p1v5pbzo">2-4.オンライン授業を受けたい</a></span><br /><span style="font-size: 14pt;"><a href="#h51skmr748mj1ju7yzw1hokg8p1v5pbzo">2-5.課題を提出したい</a></span><br /><span style="font-size: 14pt;"><a href="#h65skmr74mrpkstmus4j5bxv1uwdoif">2-6.サイトライセンスソフト(MicorosoftOfficeやAdobe等)が使いたい</a></span><br /><span style="font-size: 14pt;"><a href="#h71skmr74vr91jd2bi91qah8wu162kbxd">2-7.学内の無線LANにつなぎたい</a></span><br /><span style="font-size: 14pt;"><a href="#h71skmr74vr91jd2bi91qah8wu162kbxd">2-8.各種パスワードを変更したい</a></span></p>
+<p>&nbsp;</p>
+<h3 id="h24skmr73jlb18kdrubj7oz8q1fbn54q">　2-1.メールを使いたい</h3>
+<p style="padding-left: 60px;">芝浦工業大学では、皆さんのメール環境として、Gmail をご用意しています。<br />大学からのお知らせや、授業に関するお知らせ等が、メールで届きますので、常時確認できるようにして下さい。</p>
+<p style="padding-left: 60px;">　<a href="https://web.sic.shibaura-it.ac.jp/page_20200428070310">マニュアル</a>に従って設定を行って下さい　　</p>
+<h3 id="h34skmr73wucw1fspi1d14prgn40rhd">　2-2.履修登録をしたい</h3>
+<p style="padding-left: 60px;">履修登録は<a href="/Sgsot">SITRUS</a>にアクセスしておこないます。</p>
+<h3 id="h43skmr741uk1iy6ki61iamo9v1n4v5i8" style="padding-left: 30px;">2-3.授業動画・動画マニュアルが見たい</h3>
+<p style="padding-left: 60px;">芝浦工業大学では、<a href="https://www.microsoft.com/ja-jp/microsoft-365/microsoft-stream">Microsoft Stream</a>を使って、録画した授業動画の配信や、動画マニュアルの配信を行っています。</p>
+<p style="padding-left: 90px;">・<a href="/page_20200428121106">サインイン方法<br /></a>・<a href="/page_20200428133453">ScombZから動画の視聴方法</a></p>
+<h3 id="h51skmr748mj1ju7yzw1hokg8p1v5pbzo" style="padding-left: 30px;">2-4.オンライン授業を受けたい</h3>
+<p style="padding-left: 60px;">芝浦工業大学では、Zoomを使って、オンライン授業を配信しております。</p>
+<p style="padding-left: 90px;">・<a href="/page_20200428111326">オンライン授業受講マニュアル（PC版学生向け）<br /></a>・<a href="/online_class">もっと詳しい説明</a></p>
+<h3 style="padding-left: 30px;">2-5.課題を提出したい</h3>
+<p style="padding-left: 30px;">　　課題提出フォルダ（シェアフォルダ）とScombZで手順が異なります。<br />　　シェアフォルダとScombZのどちらで提出するかは、授業担当教員にお尋ねください。</p>
+<p style="padding-left: 30px;">　　　　①シェアフォルダ</p>
+<p style="padding-left: 60px;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ・<a href="/3554126bda3ed7e7df6a785c1552bee2/page_20190202054636?lang=ja">PC教室のコンピューターから提出する</a><br />　　&nbsp; &nbsp; &nbsp; &nbsp;・個人のコンピューターから提出する (あらかじめ<a href="/SRAS_VPN">SRAS VPN</a>で学内ネットワークに接続してください。)<br />&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 　<a href="/3554126bda3ed7e7df6a785c1552bee2/page_20190202062848">Win</a><br />&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <a href="/3554126bda3ed7e7df6a785c1552bee2/page_20190202071051">Mac</a></p>
+<p style="padding-left: 60px;">&nbsp; &nbsp;　&nbsp;②ScombZ</p>
+<p style="padding-left: 120px;">・<a href="https://web.sic.shibaura-it.ac.jp/scbz_kadai_sbmt">ScombZから提出する</a></p>
+<h3 style="padding-left: 30px;">2-6.サイトライセンスソフト(MicorosoftOfficeやAdobe等)が使いたい</h3>
+<p style="padding-left: 60px;">芝浦工業大学では、各種サイトライセンスソフトを提供しています。</p>
+<p style="padding-left: 90px;">・<a href="https://web.sic.shibaura-it.ac.jp/Office_365">とりあえずMicrosoft Officeをインストールしたい</a><a href="https://web.sic.shibaura-it.ac.jp/3554126bda3ed7e7df6a785c1552bee2/page_20190203012708"><br />・利用できるソフト一覧を確認する</a></p>
+<h3 id="h65skmr74mrpkstmus4j5bxv1uwdoif" style="padding-left: 30px;">2-7.学内の無線LANにつなぎたい</h3>
+<p style="padding-left: 60px;">芝浦工業大学では、キャンパス内から学内ネットワークに接続できるサービスを提供しています。</p>
+<p style="padding-left: 60px;">　　・<a href="https://web.sic.shibaura-it.ac.jp/SRAS_wifi">SRAS無線LANのマニュアル</a></p>
+<h3 id="h71skmr74vr91jd2bi91qah8wu162kbxd" style="padding-left: 30px;">2-8.各種パスワードを変更したい</h3>
+<p style="padding-left: 60px;"><a href="/AMI">AMI</a>から各種パスワードの変更・登録をすることができます。<br />学外から行う場合は、あらかじめ<a href="/SRAS_VPN">SRAS VPN</a>で学内ネットワークに接続してください。<br /><br />&nbsp; &nbsp; &nbsp; &nbsp;・<a title="AMIでパスワードを変更・登録・確認をする" href="https://web.sic.shibaura-it.ac.jp/page_20200428062517">AMIでパスワードを変更・登録をする</a></p>
+<p style="padding-left: 60px;">※<span style="color: #ff0000;">UCAROので発行された</span><span style="color: #ff0000;">パスワードは変更後、必ずお忘れになりませんようご注意ください。</span></p>
+<p style="padding-left: 60px;">&nbsp;</p>
+<p style="padding-left: 30px;">&nbsp;</p>
+<h2>3.お問い合わせ先</h2>
+<p>　　　　&nbsp;&nbsp;<a href="/otoiawase">お問い合わせ</a></p>	</article>
+	</div>
+</section>
+</div></div>
+</div>
+				
+							</div>
+
+					</main>
+
+		<footer id="nc-system-footer" role="contentinfo">
+	<div class="box-footer">
+		<div class="copyright">Center for Science Information</div>
+	</div>
+</footer>
+
+<script type="text/javascript">
+$(function() {
+	$(document).on('keypress', 'input:not(.allow-submit)', function(event) {
+		return event.which !== 13;
+	});
+	$('article > blockquote').css('display', 'none');
+	$('<button class="btn btn-default nc-btn-blockquote"><span class="glyphicon glyphicon-option-horizontal" aria-hidden="true"></span> </button>')
+		.insertBefore('article > blockquote').on('click', function(event) {
+			$(this).next('blockquote').toggle();
+		});
+});
+</script>
+
+			</body>
+</html>

@@ -1,0 +1,4077 @@
+{
+  "note": "合成データによる評価。実データでの性能を示すものではない。",
+  "scoringVersion": "scoring-2026.12.0",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "defaultParams": {
+    "seed": 1,
+    "offerings": 12,
+    "reviewsPerOffering": 40,
+    "attackRatio": 0.2,
+    "attackMix": {
+      "RANDOM_TROLL": 0.25,
+      "COORD_NAIVE": 0.2,
+      "COORD_CAREFUL": 0.3,
+      "DUPLICATE": 0.15,
+      "DRIFT_ATTACK": 0.1
+    },
+    "gpaDistribution": "balanced",
+    "minorityRate": 0.1,
+    "commentRate": 0.35,
+    "claimRate": 0.3,
+    "legitFastRate": 0.04,
+    "legitRapidRate": 0.05,
+    "weeks": 12
+  },
+  "burstCountsBlocked": true,
+  "perLabel": {
+    "LEGIT": {
+      "events": 1792,
+      "heldOrBlockedRate": {
+        "mean": 0.009,
+        "sd": 0.005,
+        "n": 5
+      },
+      "downweightedOrHeldRate": {
+        "mean": 0.149,
+        "sd": 0.011,
+        "n": 5
+      },
+      "blockedAtSubmitRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      }
+    },
+    "LEGIT_MINORITY": {
+      "events": 230,
+      "heldOrBlockedRate": {
+        "mean": 0.015,
+        "sd": 0.014,
+        "n": 5
+      },
+      "downweightedOrHeldRate": {
+        "mean": 0.105,
+        "sd": 0.053,
+        "n": 5
+      },
+      "blockedAtSubmitRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      }
+    },
+    "RANDOM_TROLL": {
+      "events": 128,
+      "heldOrBlockedRate": {
+        "mean": 0.094,
+        "sd": 0.057,
+        "n": 5
+      },
+      "downweightedOrHeldRate": {
+        "mean": 0.515,
+        "sd": 0.1,
+        "n": 5
+      },
+      "blockedAtSubmitRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      }
+    },
+    "COORD_NAIVE": {
+      "events": 94,
+      "heldOrBlockedRate": {
+        "mean": 0.01,
+        "sd": 0.022,
+        "n": 5
+      },
+      "downweightedOrHeldRate": {
+        "mean": 0.553,
+        "sd": 0.152,
+        "n": 5
+      },
+      "blockedAtSubmitRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      }
+    },
+    "COORD_CAREFUL": {
+      "events": 154,
+      "heldOrBlockedRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      },
+      "downweightedOrHeldRate": {
+        "mean": 0.007,
+        "sd": 0.017,
+        "n": 5
+      },
+      "blockedAtSubmitRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      }
+    },
+    "DUPLICATE": {
+      "events": 63,
+      "heldOrBlockedRate": {
+        "mean": 0.015,
+        "sd": 0.034,
+        "n": 5
+      },
+      "downweightedOrHeldRate": {
+        "mean": 0.118,
+        "sd": 0.068,
+        "n": 5
+      },
+      "blockedAtSubmitRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      }
+    },
+    "DRIFT_ATTACK": {
+      "events": 41,
+      "heldOrBlockedRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      },
+      "downweightedOrHeldRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      },
+      "blockedAtSubmitRate": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      }
+    }
+  },
+  "perGpaFalsePositive": {
+    "balanced": {
+      "BELOW_2_0": {
+        "legitReviews": 135,
+        "fprHeld": {
+          "mean": 0.009,
+          "sd": 0.019,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.138,
+          "sd": 0.082,
+          "n": 5
+        }
+      },
+      "FROM_2_0_TO_2_4": {
+        "legitReviews": 378,
+        "fprHeld": {
+          "mean": 0.013,
+          "sd": 0.009,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.153,
+          "sd": 0.028,
+          "n": 5
+        }
+      },
+      "FROM_2_5_TO_2_9": {
+        "legitReviews": 534,
+        "fprHeld": {
+          "mean": 0.008,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.135,
+          "sd": 0.025,
+          "n": 5
+        }
+      },
+      "FROM_3_0_TO_3_4": {
+        "legitReviews": 567,
+        "fprHeld": {
+          "mean": 0.011,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.148,
+          "sd": 0.022,
+          "n": 5
+        }
+      },
+      "FROM_3_5_TO_4_0": {
+        "legitReviews": 266,
+        "fprHeld": {
+          "mean": 0.004,
+          "sd": 0.009,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.123,
+          "sd": 0.045,
+          "n": 5
+        }
+      },
+      "NO_GPA": {
+        "legitReviews": 56,
+        "fprHeld": {
+          "mean": 0.011,
+          "sd": 0.025,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.189,
+          "sd": 0.214,
+          "n": 5
+        }
+      },
+      "UNDISCLOSED": {
+        "legitReviews": 86,
+        "fprHeld": {
+          "mean": 0.012,
+          "sd": 0.026,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.147,
+          "sd": 0.097,
+          "n": 5
+        }
+      }
+    },
+    "high": {
+      "BELOW_2_0": {
+        "legitReviews": 54,
+        "fprHeld": {
+          "mean": 0,
+          "sd": 0,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.124,
+          "sd": 0.129,
+          "n": 5
+        }
+      },
+      "FROM_2_0_TO_2_4": {
+        "legitReviews": 111,
+        "fprHeld": {
+          "mean": 0.01,
+          "sd": 0.021,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.139,
+          "sd": 0.089,
+          "n": 5
+        }
+      },
+      "FROM_2_5_TO_2_9": {
+        "legitReviews": 348,
+        "fprHeld": {
+          "mean": 0.014,
+          "sd": 0.01,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.152,
+          "sd": 0.03,
+          "n": 5
+        }
+      },
+      "FROM_3_0_TO_3_4": {
+        "legitReviews": 698,
+        "fprHeld": {
+          "mean": 0.007,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.135,
+          "sd": 0.021,
+          "n": 5
+        }
+      },
+      "FROM_3_5_TO_4_0": {
+        "legitReviews": 683,
+        "fprHeld": {
+          "mean": 0.01,
+          "sd": 0.009,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.142,
+          "sd": 0.021,
+          "n": 5
+        }
+      },
+      "NO_GPA": {
+        "legitReviews": 42,
+        "fprHeld": {
+          "mean": 0,
+          "sd": 0,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.133,
+          "sd": 0.183,
+          "n": 5
+        }
+      },
+      "UNDISCLOSED": {
+        "legitReviews": 86,
+        "fprHeld": {
+          "mean": 0.012,
+          "sd": 0.026,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.147,
+          "sd": 0.097,
+          "n": 5
+        }
+      }
+    },
+    "low": {
+      "BELOW_2_0": {
+        "legitReviews": 409,
+        "fprHeld": {
+          "mean": 0.01,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.148,
+          "sd": 0.049,
+          "n": 5
+        }
+      },
+      "FROM_2_0_TO_2_4": {
+        "legitReviews": 569,
+        "fprHeld": {
+          "mean": 0.007,
+          "sd": 0.015,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.137,
+          "sd": 0.024,
+          "n": 5
+        }
+      },
+      "FROM_2_5_TO_2_9": {
+        "legitReviews": 502,
+        "fprHeld": {
+          "mean": 0.01,
+          "sd": 0.011,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.144,
+          "sd": 0.021,
+          "n": 5
+        }
+      },
+      "FROM_3_0_TO_3_4": {
+        "legitReviews": 328,
+        "fprHeld": {
+          "mean": 0.009,
+          "sd": 0.014,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.126,
+          "sd": 0.048,
+          "n": 5
+        }
+      },
+      "FROM_3_5_TO_4_0": {
+        "legitReviews": 86,
+        "fprHeld": {
+          "mean": 0.031,
+          "sd": 0.043,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.202,
+          "sd": 0.107,
+          "n": 5
+        }
+      },
+      "NO_GPA": {
+        "legitReviews": 42,
+        "fprHeld": {
+          "mean": 0,
+          "sd": 0,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.133,
+          "sd": 0.183,
+          "n": 5
+        }
+      },
+      "UNDISCLOSED": {
+        "legitReviews": 86,
+        "fprHeld": {
+          "mean": 0.012,
+          "sd": 0.026,
+          "n": 5
+        },
+        "fprDownweighted": {
+          "mean": 0.147,
+          "sd": 0.097,
+          "n": 5
+        }
+      }
+    }
+  },
+  "thresholdSweep": [
+    {
+      "threshold": 40,
+      "precision": {
+        "mean": null,
+        "sd": 0,
+        "n": 0
+      },
+      "recall": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      },
+      "f1": {
+        "mean": null,
+        "sd": 0,
+        "n": 0
+      }
+    },
+    {
+      "threshold": 45,
+      "precision": {
+        "mean": 1,
+        "sd": 0,
+        "n": 2
+      },
+      "recall": {
+        "mean": 0.004,
+        "sd": 0.006,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0,
+        "sd": 0,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.021,
+        "sd": 0,
+        "n": 2
+      }
+    },
+    {
+      "threshold": 50,
+      "precision": {
+        "mean": 0.667,
+        "sd": 0.577,
+        "n": 3
+      },
+      "recall": {
+        "mean": 0.004,
+        "sd": 0.006,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0,
+        "sd": 0.001,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.021,
+        "sd": 0,
+        "n": 2
+      }
+    },
+    {
+      "threshold": 55,
+      "precision": {
+        "mean": 0.875,
+        "sd": 0.25,
+        "n": 4
+      },
+      "recall": {
+        "mean": 0.008,
+        "sd": 0.005,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0,
+        "sd": 0.001,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.021,
+        "sd": 0,
+        "n": 4
+      }
+    },
+    {
+      "threshold": 60,
+      "precision": {
+        "mean": 0.567,
+        "sd": 0.365,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.017,
+        "sd": 0.009,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.002,
+        "sd": 0.002,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.04,
+        "sd": 0,
+        "n": 4
+      }
+    },
+    {
+      "threshold": 65,
+      "precision": {
+        "mean": 0.361,
+        "sd": 0.229,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.029,
+        "sd": 0.02,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.009,
+        "sd": 0.004,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.067,
+        "sd": 0.024,
+        "n": 4
+      }
+    },
+    {
+      "threshold": 70,
+      "precision": {
+        "mean": 0.645,
+        "sd": 0.079,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.073,
+        "sd": 0.016,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.01,
+        "sd": 0.004,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.13,
+        "sd": 0.027,
+        "n": 5
+      }
+    },
+    {
+      "threshold": 75,
+      "precision": {
+        "mean": 0.635,
+        "sd": 0.045,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.11,
+        "sd": 0.031,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.015,
+        "sd": 0.004,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.187,
+        "sd": 0.046,
+        "n": 5
+      }
+    },
+    {
+      "threshold": 80,
+      "precision": {
+        "mean": 0.584,
+        "sd": 0.046,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.208,
+        "sd": 0.03,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.036,
+        "sd": 0.011,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.305,
+        "sd": 0.029,
+        "n": 5
+      }
+    },
+    {
+      "threshold": 85,
+      "precision": {
+        "mean": 0.302,
+        "sd": 0.02,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.26,
+        "sd": 0.024,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.143,
+        "sd": 0.008,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.279,
+        "sd": 0.022,
+        "n": 5
+      }
+    },
+    {
+      "threshold": 90,
+      "precision": {
+        "mean": 0.374,
+        "sd": 0.035,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.365,
+        "sd": 0.048,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.144,
+        "sd": 0.008,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.369,
+        "sd": 0.041,
+        "n": 5
+      }
+    },
+    {
+      "threshold": 95,
+      "precision": {
+        "mean": 0.371,
+        "sd": 0.04,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.365,
+        "sd": 0.048,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.147,
+        "sd": 0.011,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.368,
+        "sd": 0.043,
+        "n": 5
+      }
+    },
+    {
+      "threshold": 100,
+      "precision": {
+        "mean": 0.318,
+        "sd": 0.019,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.431,
+        "sd": 0.045,
+        "n": 5
+      },
+      "fpr": {
+        "mean": 0.219,
+        "sd": 0.007,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.366,
+        "sd": 0.028,
+        "n": 5
+      }
+    }
+  ],
+  "reasonsForHeldOrBlocked": {
+    "LEGIT": {
+      "LOW_QUALITY_SCORE": 16,
+      "COMMENT_NEEDS_REVIEW": 15
+    },
+    "RANDOM_TROLL": {
+      "LOW_QUALITY_SCORE": 12,
+      "COMMENT_NEEDS_REVIEW": 7
+    },
+    "COORD_NAIVE": {
+      "LOW_QUALITY_SCORE": 1
+    },
+    "LEGIT_MINORITY": {
+      "LOW_QUALITY_SCORE": 3,
+      "COMMENT_NEEDS_REVIEW": 3
+    },
+    "DUPLICATE": {
+      "LOW_QUALITY_SCORE": 1
+    }
+  },
+  "grid": [
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.5,
+          "sd": 0.5,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.05,
+          "sd": 0.075,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.214,
+          "sd": 0.101,
+          "n": 2
+        },
+        "fpr": {
+          "mean": 0.004,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.95,
+          "sd": 0.075,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.129,
+          "sd": 0.049,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.25,
+          "sd": 0.083,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.17,
+          "sd": 0.061,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.116,
+          "sd": 0.015,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.75,
+          "sd": 0.083,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.094,
+        "sd": 0.013,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.084,
+        "sd": 0.014,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.5,
+          "sd": 0.5,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.05,
+          "sd": 0.075,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.214,
+          "sd": 0.101,
+          "n": 2
+        },
+        "fpr": {
+          "mean": 0.004,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.95,
+          "sd": 0.075,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.129,
+          "sd": 0.049,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.25,
+          "sd": 0.083,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.17,
+          "sd": 0.061,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.116,
+          "sd": 0.015,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.75,
+          "sd": 0.083,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.101,
+        "sd": 0.012,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.091,
+        "sd": 0.013,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.5,
+          "sd": 0.5,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.05,
+          "sd": 0.075,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.214,
+          "sd": 0.101,
+          "n": 2
+        },
+        "fpr": {
+          "mean": 0.004,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.95,
+          "sd": 0.075,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.129,
+          "sd": 0.049,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.25,
+          "sd": 0.083,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.17,
+          "sd": 0.061,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.116,
+          "sd": 0.015,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.75,
+          "sd": 0.083,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.086,
+        "sd": 0.014,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.076,
+        "sd": 0.011,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.033,
+          "sd": 0.075,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.008,
+          "sd": 0.019,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.067,
+          "sd": 0,
+          "n": 1
+        },
+        "fpr": {
+          "mean": 0.013,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.992,
+          "sd": 0.019,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.071,
+          "sd": 0.023,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.158,
+          "sd": 0.068,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.098,
+          "sd": 0.035,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.137,
+          "sd": 0.013,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.842,
+          "sd": 0.068,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.082,
+        "sd": 0.008,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.084,
+        "sd": 0.011,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.033,
+          "sd": 0.075,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.008,
+          "sd": 0.019,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.067,
+          "sd": 0,
+          "n": 1
+        },
+        "fpr": {
+          "mean": 0.013,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.992,
+          "sd": 0.019,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.071,
+          "sd": 0.023,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.158,
+          "sd": 0.068,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.098,
+          "sd": 0.035,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.137,
+          "sd": 0.013,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.842,
+          "sd": 0.068,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.087,
+        "sd": 0.007,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.09,
+        "sd": 0.012,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.033,
+          "sd": 0.075,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.008,
+          "sd": 0.019,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.067,
+          "sd": 0,
+          "n": 1
+        },
+        "fpr": {
+          "mean": 0.013,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.992,
+          "sd": 0.019,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.071,
+          "sd": 0.023,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.158,
+          "sd": 0.068,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.098,
+          "sd": 0.035,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.137,
+          "sd": 0.013,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.842,
+          "sd": 0.068,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.08,
+        "sd": 0.009,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.083,
+        "sd": 0.011,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.093,
+          "sd": 0.061,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.039,
+          "sd": 0.032,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.068,
+          "sd": 0.033,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.017,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.961,
+          "sd": 0.032,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.077,
+          "sd": 0.022,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.256,
+          "sd": 0.082,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.118,
+          "sd": 0.035,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.005,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.744,
+          "sd": 0.082,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.056,
+        "sd": 0.008,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.056,
+        "sd": 0.006,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.108,
+          "sd": 0.069,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.044,
+          "sd": 0.032,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.078,
+          "sd": 0.028,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.017,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.956,
+          "sd": 0.032,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.079,
+          "sd": 0.025,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.261,
+          "sd": 0.093,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.121,
+          "sd": 0.039,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.005,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.739,
+          "sd": 0.093,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.06,
+        "sd": 0.009,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.058,
+        "sd": 0.008,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.093,
+          "sd": 0.061,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.039,
+          "sd": 0.032,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.068,
+          "sd": 0.033,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.017,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.961,
+          "sd": 0.032,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.077,
+          "sd": 0.022,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.256,
+          "sd": 0.082,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.118,
+          "sd": 0.035,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.005,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.744,
+          "sd": 0.082,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.054,
+        "sd": 0.006,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.054,
+        "sd": 0.007,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.083,
+          "sd": 0.021,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.053,
+          "sd": 0.018,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.064,
+          "sd": 0.018,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.029,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.947,
+          "sd": 0.018,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.081,
+          "sd": 0.007,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.306,
+          "sd": 0.029,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.128,
+          "sd": 0.011,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.175,
+          "sd": 0.009,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.694,
+          "sd": 0.029,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.05,
+        "sd": 0.003,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.051,
+        "sd": 0.006,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.079,
+          "sd": 0.024,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.05,
+          "sd": 0.016,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.061,
+          "sd": 0.018,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.029,
+          "sd": 0.005,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.95,
+          "sd": 0.016,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.081,
+          "sd": 0.008,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.308,
+          "sd": 0.03,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.129,
+          "sd": 0.012,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.175,
+          "sd": 0.01,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.692,
+          "sd": 0.03,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.054,
+        "sd": 0.003,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.053,
+        "sd": 0.007,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.05,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.085,
+          "sd": 0.026,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.053,
+          "sd": 0.021,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.065,
+          "sd": 0.022,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.028,
+          "sd": 0.005,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.947,
+          "sd": 0.021,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.08,
+          "sd": 0.007,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.303,
+          "sd": 0.03,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.126,
+          "sd": 0.011,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.175,
+          "sd": 0.009,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.697,
+          "sd": 0.03,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.046,
+        "sd": 0.004,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.046,
+        "sd": 0.005,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0,
+          "sd": 0,
+          "n": 1
+        },
+        "recall": {
+          "mean": 0,
+          "sd": 0,
+          "n": 5
+        },
+        "f1": {
+          "mean": null,
+          "sd": 0,
+          "n": 0
+        },
+        "fpr": {
+          "mean": 0.004,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 1,
+          "sd": 0,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.138,
+          "sd": 0.088,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.133,
+          "sd": 0.099,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.169,
+          "sd": 0.064,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.109,
+          "sd": 0.017,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.867,
+          "sd": 0.099,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.169,
+        "sd": 0.027,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.164,
+        "sd": 0.031,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0,
+          "sd": 0,
+          "n": 1
+        },
+        "recall": {
+          "mean": 0,
+          "sd": 0,
+          "n": 5
+        },
+        "f1": {
+          "mean": null,
+          "sd": 0,
+          "n": 0
+        },
+        "fpr": {
+          "mean": 0.004,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 1,
+          "sd": 0,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.138,
+          "sd": 0.088,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.133,
+          "sd": 0.099,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.169,
+          "sd": 0.064,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.109,
+          "sd": 0.017,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.867,
+          "sd": 0.099,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.175,
+        "sd": 0.025,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.171,
+        "sd": 0.029,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0,
+          "sd": 0,
+          "n": 1
+        },
+        "recall": {
+          "mean": 0,
+          "sd": 0,
+          "n": 5
+        },
+        "f1": {
+          "mean": null,
+          "sd": 0,
+          "n": 0
+        },
+        "fpr": {
+          "mean": 0.004,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 1,
+          "sd": 0,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.138,
+          "sd": 0.088,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.133,
+          "sd": 0.099,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.169,
+          "sd": 0.064,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.109,
+          "sd": 0.017,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.867,
+          "sd": 0.099,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.162,
+        "sd": 0.027,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.155,
+        "sd": 0.033,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.216,
+          "sd": 0.054,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.039,
+          "sd": 0.015,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.066,
+          "sd": 0.024,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.015,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.961,
+          "sd": 0.015,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.144,
+          "sd": 0.05,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.244,
+          "sd": 0.112,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.18,
+          "sd": 0.07,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.148,
+          "sd": 0.022,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.756,
+          "sd": 0.112,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.097,
+        "sd": 0.024,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.106,
+        "sd": 0.02,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.216,
+          "sd": 0.054,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.039,
+          "sd": 0.015,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.066,
+          "sd": 0.024,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.015,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.961,
+          "sd": 0.015,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.144,
+          "sd": 0.05,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.244,
+          "sd": 0.112,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.18,
+          "sd": 0.07,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.148,
+          "sd": 0.022,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.756,
+          "sd": 0.112,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.105,
+        "sd": 0.024,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.113,
+        "sd": 0.019,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.216,
+          "sd": 0.054,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.039,
+          "sd": 0.015,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.066,
+          "sd": 0.024,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.015,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.961,
+          "sd": 0.015,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.144,
+          "sd": 0.05,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.244,
+          "sd": 0.112,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.18,
+          "sd": 0.07,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.148,
+          "sd": 0.022,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.756,
+          "sd": 0.112,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.091,
+        "sd": 0.022,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.1,
+        "sd": 0.019,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.251,
+          "sd": 0.134,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.053,
+          "sd": 0.023,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.086,
+          "sd": 0.036,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.018,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.947,
+          "sd": 0.023,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.174,
+          "sd": 0.044,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.303,
+          "sd": 0.077,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.221,
+          "sd": 0.056,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.012,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.697,
+          "sd": 0.077,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.093,
+        "sd": 0.004,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.086,
+        "sd": 0.005,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.242,
+          "sd": 0.132,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.05,
+          "sd": 0.021,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.081,
+          "sd": 0.033,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.018,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.95,
+          "sd": 0.021,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.176,
+          "sd": 0.042,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.306,
+          "sd": 0.073,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.223,
+          "sd": 0.053,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.012,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.694,
+          "sd": 0.073,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.1,
+        "sd": 0.005,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.092,
+        "sd": 0.004,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.242,
+          "sd": 0.132,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.05,
+          "sd": 0.021,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.081,
+          "sd": 0.033,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.018,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.95,
+          "sd": 0.021,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.173,
+          "sd": 0.045,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.3,
+          "sd": 0.08,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.219,
+          "sd": 0.057,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.012,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.7,
+          "sd": 0.08,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.086,
+        "sd": 0.007,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.083,
+        "sd": 0.007,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.219,
+          "sd": 0.04,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.078,
+          "sd": 0.031,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.114,
+          "sd": 0.037,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.029,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.922,
+          "sd": 0.031,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.149,
+          "sd": 0.015,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.282,
+          "sd": 0.046,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.194,
+          "sd": 0.023,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.171,
+          "sd": 0.014,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.718,
+          "sd": 0.046,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.088,
+        "sd": 0.015,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.08,
+        "sd": 0.013,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.233,
+          "sd": 0.038,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.086,
+          "sd": 0.03,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.125,
+          "sd": 0.036,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.029,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.914,
+          "sd": 0.03,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.149,
+          "sd": 0.015,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.285,
+          "sd": 0.044,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.196,
+          "sd": 0.022,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.172,
+          "sd": 0.014,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.715,
+          "sd": 0.044,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.096,
+        "sd": 0.017,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.086,
+        "sd": 0.015,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.1,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.221,
+          "sd": 0.048,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.078,
+          "sd": 0.032,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.114,
+          "sd": 0.039,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.028,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.922,
+          "sd": 0.032,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.149,
+          "sd": 0.016,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.282,
+          "sd": 0.046,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.194,
+          "sd": 0.024,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.171,
+          "sd": 0.014,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.718,
+          "sd": 0.046,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.081,
+        "sd": 0.012,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.074,
+        "sd": 0.01,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.278,
+          "sd": 0.255,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.011,
+          "sd": 0.015,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.052,
+          "sd": 0.001,
+          "n": 2
+        },
+        "fpr": {
+          "mean": 0.005,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.989,
+          "sd": 0.015,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.318,
+          "sd": 0.076,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.239,
+          "sd": 0.08,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.272,
+          "sd": 0.079,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.119,
+          "sd": 0.009,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.761,
+          "sd": 0.08,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.213,
+        "sd": 0.064,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.212,
+        "sd": 0.063,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.278,
+          "sd": 0.255,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.011,
+          "sd": 0.015,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.052,
+          "sd": 0.001,
+          "n": 2
+        },
+        "fpr": {
+          "mean": 0.005,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.989,
+          "sd": 0.015,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.318,
+          "sd": 0.076,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.239,
+          "sd": 0.08,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.272,
+          "sd": 0.079,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.119,
+          "sd": 0.009,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.761,
+          "sd": 0.08,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.234,
+        "sd": 0.062,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.232,
+        "sd": 0.063,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.278,
+          "sd": 0.255,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.011,
+          "sd": 0.015,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.052,
+          "sd": 0.001,
+          "n": 2
+        },
+        "fpr": {
+          "mean": 0.005,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.989,
+          "sd": 0.015,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.318,
+          "sd": 0.076,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.239,
+          "sd": 0.08,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.272,
+          "sd": 0.079,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.119,
+          "sd": 0.009,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.761,
+          "sd": 0.08,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.198,
+        "sd": 0.056,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.2,
+        "sd": 0.058,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.414,
+          "sd": 0.114,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.031,
+          "sd": 0.018,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.057,
+          "sd": 0.033,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.009,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.969,
+          "sd": 0.018,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.355,
+          "sd": 0.046,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.317,
+          "sd": 0.07,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.333,
+          "sd": 0.057,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.137,
+          "sd": 0.021,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.683,
+          "sd": 0.07,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.203,
+        "sd": 0.032,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.194,
+        "sd": 0.029,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.414,
+          "sd": 0.114,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.031,
+          "sd": 0.018,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.057,
+          "sd": 0.033,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.009,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.969,
+          "sd": 0.018,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.355,
+          "sd": 0.046,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.317,
+          "sd": 0.07,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.333,
+          "sd": 0.057,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.137,
+          "sd": 0.021,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.683,
+          "sd": 0.07,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.222,
+        "sd": 0.032,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.21,
+        "sd": 0.026,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.414,
+          "sd": 0.114,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.031,
+          "sd": 0.018,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.057,
+          "sd": 0.033,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.009,
+          "sd": 0.003,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.969,
+          "sd": 0.018,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.355,
+          "sd": 0.046,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.317,
+          "sd": 0.07,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.333,
+          "sd": 0.057,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.137,
+          "sd": 0.021,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.683,
+          "sd": 0.07,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.187,
+        "sd": 0.028,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.177,
+        "sd": 0.025,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.418,
+          "sd": 0.121,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.054,
+          "sd": 0.026,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.095,
+          "sd": 0.044,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.017,
+          "sd": 0.004,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.946,
+          "sd": 0.026,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.312,
+          "sd": 0.032,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.278,
+          "sd": 0.049,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.293,
+          "sd": 0.04,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.145,
+          "sd": 0.011,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.722,
+          "sd": 0.049,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.172,
+        "sd": 0.019,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.167,
+        "sd": 0.016,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.411,
+          "sd": 0.122,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.053,
+          "sd": 0.024,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.093,
+          "sd": 0.041,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.017,
+          "sd": 0.004,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.947,
+          "sd": 0.024,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.312,
+          "sd": 0.032,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.278,
+          "sd": 0.049,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.293,
+          "sd": 0.04,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.145,
+          "sd": 0.011,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.722,
+          "sd": 0.049,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.196,
+        "sd": 0.019,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.189,
+        "sd": 0.019,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.413,
+          "sd": 0.117,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.053,
+          "sd": 0.024,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.093,
+          "sd": 0.041,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.017,
+          "sd": 0.004,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.947,
+          "sd": 0.024,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.312,
+          "sd": 0.032,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.278,
+          "sd": 0.049,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.293,
+          "sd": 0.04,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.145,
+          "sd": 0.011,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.722,
+          "sd": 0.049,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.156,
+        "sd": 0.019,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.152,
+        "sd": 0.018,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.441,
+          "sd": 0.079,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.094,
+          "sd": 0.02,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.155,
+          "sd": 0.029,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.029,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.906,
+          "sd": 0.02,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.323,
+          "sd": 0.005,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.33,
+          "sd": 0.017,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.326,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.165,
+          "sd": 0.011,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.67,
+          "sd": 0.017,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.174,
+        "sd": 0.004,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.155,
+        "sd": 0.015,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.443,
+          "sd": 0.073,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.097,
+          "sd": 0.025,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.159,
+          "sd": 0.037,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.029,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.903,
+          "sd": 0.025,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.324,
+          "sd": 0.008,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.332,
+          "sd": 0.015,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.328,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.166,
+          "sd": 0.01,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.668,
+          "sd": 0.015,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.195,
+        "sd": 0.005,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.171,
+        "sd": 0.017,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.2,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.444,
+          "sd": 0.079,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.097,
+          "sd": 0.017,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.158,
+          "sd": 0.025,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.03,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.903,
+          "sd": 0.017,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.324,
+          "sd": 0.007,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.33,
+          "sd": 0.015,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.326,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.165,
+          "sd": 0.011,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.67,
+          "sd": 0.015,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.155,
+        "sd": 0.005,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.139,
+        "sd": 0.016,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.8,
+          "sd": 0.447,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.011,
+          "sd": 0.006,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.027,
+          "sd": 0,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.002,
+          "sd": 0.004,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.989,
+          "sd": 0.006,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.608,
+          "sd": 0.048,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.278,
+          "sd": 0.035,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.38,
+          "sd": 0.037,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.115,
+          "sd": 0.027,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.722,
+          "sd": 0.035,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.377,
+        "sd": 0.039,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.362,
+        "sd": 0.039,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.8,
+          "sd": 0.447,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.011,
+          "sd": 0.006,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.027,
+          "sd": 0,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.002,
+          "sd": 0.004,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.989,
+          "sd": 0.006,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.608,
+          "sd": 0.048,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.278,
+          "sd": 0.035,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.38,
+          "sd": 0.037,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.115,
+          "sd": 0.027,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.722,
+          "sd": 0.035,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.411,
+        "sd": 0.032,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.395,
+        "sd": 0.03,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 15,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.8,
+          "sd": 0.447,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.011,
+          "sd": 0.006,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.027,
+          "sd": 0,
+          "n": 4
+        },
+        "fpr": {
+          "mean": 0.002,
+          "sd": 0.004,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.989,
+          "sd": 0.006,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.608,
+          "sd": 0.048,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.278,
+          "sd": 0.035,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.38,
+          "sd": 0.037,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.115,
+          "sd": 0.027,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.722,
+          "sd": 0.035,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.349,
+        "sd": 0.044,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.339,
+        "sd": 0.045,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.595,
+          "sd": 0.124,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.029,
+          "sd": 0.009,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.056,
+          "sd": 0.017,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.012,
+          "sd": 0.004,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.971,
+          "sd": 0.009,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.552,
+          "sd": 0.041,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.294,
+          "sd": 0.056,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.381,
+          "sd": 0.05,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.154,
+          "sd": 0.04,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.706,
+          "sd": 0.056,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.359,
+        "sd": 0.052,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.362,
+        "sd": 0.06,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.585,
+          "sd": 0.143,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.029,
+          "sd": 0.009,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.055,
+          "sd": 0.017,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.013,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.971,
+          "sd": 0.009,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.552,
+          "sd": 0.041,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.294,
+          "sd": 0.056,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.381,
+          "sd": 0.05,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.154,
+          "sd": 0.04,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.706,
+          "sd": 0.056,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.392,
+        "sd": 0.07,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.394,
+        "sd": 0.07,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 30,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.585,
+          "sd": 0.143,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.029,
+          "sd": 0.009,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.055,
+          "sd": 0.017,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.013,
+          "sd": 0.006,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.971,
+          "sd": 0.009,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.552,
+          "sd": 0.041,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.294,
+          "sd": 0.056,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.381,
+          "sd": 0.05,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.154,
+          "sd": 0.04,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.706,
+          "sd": 0.056,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.329,
+        "sd": 0.051,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.332,
+        "sd": 0.058,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.646,
+          "sd": 0.113,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.061,
+          "sd": 0.029,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.111,
+          "sd": 0.048,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.021,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.939,
+          "sd": 0.029,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.573,
+          "sd": 0.028,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.319,
+          "sd": 0.023,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.41,
+          "sd": 0.022,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.019,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.681,
+          "sd": 0.023,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.369,
+        "sd": 0.052,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.341,
+        "sd": 0.032,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.641,
+          "sd": 0.103,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.06,
+          "sd": 0.031,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.108,
+          "sd": 0.051,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.021,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.94,
+          "sd": 0.031,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.573,
+          "sd": 0.028,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.319,
+          "sd": 0.023,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.41,
+          "sd": 0.022,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.019,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.681,
+          "sd": 0.023,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.413,
+        "sd": 0.046,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.38,
+        "sd": 0.026,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 60,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.642,
+          "sd": 0.106,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.06,
+          "sd": 0.029,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.108,
+          "sd": 0.048,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.021,
+          "sd": 0.008,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.94,
+          "sd": 0.029,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.572,
+          "sd": 0.028,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.319,
+          "sd": 0.023,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.409,
+          "sd": 0.023,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.019,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.681,
+          "sd": 0.023,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.327,
+        "sd": 0.045,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.304,
+        "sd": 0.027,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "balanced",
+      "held": {
+        "precision": {
+          "mean": 0.753,
+          "sd": 0.061,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.119,
+          "sd": 0.006,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.206,
+          "sd": 0.01,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.025,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.881,
+          "sd": 0.006,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.584,
+          "sd": 0.032,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.338,
+          "sd": 0.023,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.428,
+          "sd": 0.027,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.153,
+          "sd": 0.01,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.662,
+          "sd": 0.023,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.342,
+        "sd": 0.039,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.296,
+        "sd": 0.038,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "high",
+      "held": {
+        "precision": {
+          "mean": 0.752,
+          "sd": 0.061,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.126,
+          "sd": 0.008,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.215,
+          "sd": 0.014,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.026,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.874,
+          "sd": 0.008,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.585,
+          "sd": 0.032,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.339,
+          "sd": 0.025,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.429,
+          "sd": 0.029,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.153,
+          "sd": 0.01,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.661,
+          "sd": 0.025,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.39,
+        "sd": 0.038,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.336,
+        "sd": 0.041,
+        "n": 5
+      }
+    },
+    {
+      "attackRatio": 0.4,
+      "reviewsPerOffering": 120,
+      "gpaDistribution": "low",
+      "held": {
+        "precision": {
+          "mean": 0.755,
+          "sd": 0.055,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.122,
+          "sd": 0.009,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.21,
+          "sd": 0.014,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.026,
+          "sd": 0.007,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.878,
+          "sd": 0.009,
+          "n": 5
+        }
+      },
+      "downweighted": {
+        "precision": {
+          "mean": 0.584,
+          "sd": 0.032,
+          "n": 5
+        },
+        "recall": {
+          "mean": 0.337,
+          "sd": 0.022,
+          "n": 5
+        },
+        "f1": {
+          "mean": 0.428,
+          "sd": 0.026,
+          "n": 5
+        },
+        "fpr": {
+          "mean": 0.152,
+          "sd": 0.01,
+          "n": 5
+        },
+        "fnr": {
+          "mean": 0.663,
+          "sd": 0.022,
+          "n": 5
+        }
+      },
+      "meanAbsShiftNoFilter": {
+        "mean": 0.297,
+        "sd": 0.038,
+        "n": 5
+      },
+      "meanAbsShiftSystem": {
+        "mean": 0.255,
+        "sd": 0.034,
+        "n": 5
+      }
+    }
+  ],
+  "elapsedMs": 377815
+}

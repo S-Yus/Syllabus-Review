@@ -1,0 +1,20 @@
+     × 日付境界の直前・直後の連続要求は 60 秒ルールで拒否される 48ms
+     × 短時間入力・連投のフラグは内容を変えない編集で消えず、品質スコアも上がらない 134ms
+     × 自由記述の禁止内容で拒否された送信は burst カウンタに加算されない 202ms
+     × 運営者が Redis＋秘密鍵＋DB を持っていても、同一セッションの 2 講義への投稿を結び付けられない 257ms
+     × レビュー投稿の成功時に info ログを出力しない（Docker のログ時刻で投稿時刻が分かるため） 70ms
+     × 新規投稿は次回スナップショットまで一覧に現れない（投稿時刻の観測・差分を防ぐ） 134ms
+     × 件数区間（10〜19件）の内側の正確な件数が effectiveSampleSize として漏れない 292ms
+     × 前回スナップショット後の新規投稿が少数（最小セル未満）の場合は公開統計を更新しない 144ms
+     × 非表示（10 件未満）の開講クラスを含む年度横断集計と、表示中の開講クラス集計の両方は公開されない 113ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 200 to be 429 // Object.is equality
+AssertionError: expected +0 to be 2 // Object.is equality
+AssertionError: expected [ 'OFFERING_SUBMISSION_BURST' ] to not include 'OFFERING_SUBMISSION_BURST'
+AssertionError: expected [ [ …(2) ] ] to deeply equal []
+AssertionError: expected [ …(2) ] to deeply equal []
+AssertionError: expected [ …(13) ] to not include '0f0ec92a-d33b-4ca0-b9c8-be912d19563f'
+AssertionError: expected '{"notes":["件数はレビュー件数であり、異なる実在学生数とは限りま…' not to match /"effectiveSampleSize":13\b/
+AssertionError: expected [ +0, +0, 95, +0, 5 ] to deeply equal [ +0, +0, 100, +0, +0 ]
+AssertionError: expected true to be false // Object.is equality
+      Tests  9 failed | 6 passed (15)

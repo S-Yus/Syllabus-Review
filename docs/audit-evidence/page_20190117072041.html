@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja" ng-app="NetCommonsApp">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+		<title>メールアドレス - 芝浦工業大学　学術情報センター</title>
+
+		<link href="/nc_favicon.ico?1780445918" type="image/x-icon" rel="icon"/><link href="/nc_favicon.ico?1780445918" type="image/x-icon" rel="shortcut icon"/><meta name="description" content="Shibaura Institute of Technology,Center for Science Information"/><meta name="keywords" content="Shibaura Institute of Technology,Center for Science Information"/><meta name="robots" content="index,follow"/><meta name="copyright" content="Copyright © 2016"/><meta name="author" content="SIC"/>
+	<link rel="stylesheet" type="text/css" href="/components/bootstrap/dist/css/bootstrap.min.css?1550073338"/>
+	<link rel="stylesheet" type="text/css" href="/components/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css?1608211521"/>
+	<link rel="stylesheet" type="text/css" href="/net_commons/css/style.css?1748326617"/>
+<link rel="stylesheet" type="text/css" href="/pages/css/style.css?1696852984"/><link rel="stylesheet" type="text/css" href="/boxes/css/style.css?1696832924"/><link rel="stylesheet" type="text/css" href="/workflow/css/style.css?1696868187"/><link rel="stylesheet" type="text/css" href="/menus/css/style.css?1696845998"/><link rel="stylesheet" type="text/css" href="/frames/css/style.css?1696842679"/><link rel="stylesheet" type="text/css" href="/users/css/style.css?1696866957"/><link rel="stylesheet" type="text/css" href="/user_attributes/css/style.css?1696865747"/><link rel="stylesheet" type="text/css" href="/wysiwyg/css/style.css?1776076558"/>
+	<link rel="stylesheet" type="text/css" href="/bootstrap.min.css?1780114589"/>
+	<link rel="stylesheet" type="text/css" href="/style.css?1781666449"/>
+
+	<script type="text/javascript" src="/components/jquery/dist/jquery.min.js?1693229950"></script>
+	<script type="text/javascript" src="/components/bootstrap/dist/js/bootstrap.min.js?1550073338"></script>
+	<script type="text/javascript" src="/components/angular/angular.min.js?1649369438"></script>
+	<script type="text/javascript" src="/components/angular-animate/angular-animate.js?1649369438"></script>
+	<script type="text/javascript" src="/components/angular-bootstrap/ui-bootstrap-tpls.min.js?1485610379"></script>
+	<script type="text/javascript" src="/net_commons/js/base.js?1748326617"></script>
+
+<script>
+NetCommonsApp.constant('NC3_URL', '');
+NetCommonsApp.constant('LOGIN_USER', {"id":null});
+NetCommonsApp.constant('TITLE_ICON_URL', '');
+</script>
+
+<script type="text/javascript" src="/boxes/js/boxes.js?1780164507"></script><script type="text/javascript" src="/menus/js/menus.js?1696845998"></script><script type="text/javascript" src="/users/js/users.js?1696866957"></script><script type="text/javascript">
+//<![CDATA[
+MathJax = {
+	tex: {
+		inlineMath: [['$$', '$$'], ['\\\\(', '\\\\)']],
+		displayMath: [['\\\\[', '\\\\]']]
+	}
+};
+$(document).ready(function(){
+	MathJax.typesetPromise();
+});
+
+//]]>
+</script><script type="text/javascript" src="/components/MathJax/es5/tex-chtml.js?1654710011"></script>	</head>
+
+	<body class=" body-nologgedin" ng-controller="NetCommons.base">
+		
+		
+
+<header id="nc-system-header" class="nc-system-header-nologgedin nc-public-header">
+	<nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+		<div class="container clearfix text-nowrap">
+			<div class="navbar-header">
+				<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#nc-system-header-navbar">
+					<span class="sr-only">Toggle navigation</span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+				</button>
+
+				
+				<a href="/" class="navbar-brand">芝浦工業大学　学術情報センター</a>			</div>
+			<div id="nc-system-header-navbar" class="navbar-collapse collapse">
+				<ul class="nav navbar-nav navbar-right">
+											<li class="dropdown">
+							
+<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+	<span class="glyphicon glyphicon-globe"></span> JP <span class="caret"></span>
+</a>
+<ul class="dropdown-menu">
+					<li class="active">
+			<a href="?lang=ja">
+								<span class="glyphicon glyphicon-ok" style="font-size:11px;margin-right:4px"></span>
+								日本語 (JP)			</a>
+		</li>
+					<li class="">
+			<a href="?lang=en">
+								<span style="display:inline-block;width:19px"></span>
+								English (EN)			</a>
+		</li>
+	</ul>
+						</li>
+					
+					
+					
+					
+					
+					
+				</ul>
+			</div>
+		</div>
+	</nav>
+</header>
+
+
+<script>
+// ナビバーの実際の高さに合わせてbodyのpadding-topを動的に調整
+// ResizeObserverでナビバーのサイズ変化を直接監視することで
+// AngularJSの描画完了後や2行化などあらゆるタイミングに対応する
+(function() {
+    // #nc-system-headerの中の<nav>が position:fixed のため
+    // 親要素のoffsetHeightは0になる。固定navbarを直接計測する
+    function adjustBodyPadding() {
+        var navbar = document.querySelector('#nc-system-header .navbar');
+        if (navbar) {
+            var h = navbar.offsetHeight;
+            if (h > 0) {
+                document.body.style.paddingTop = h + 'px';
+            }
+        }
+    }
+    var navbar = document.querySelector('#nc-system-header .navbar');
+    if (navbar) {
+        if (window.ResizeObserver) {
+            new ResizeObserver(adjustBodyPadding).observe(navbar);
+        } else {
+            window.addEventListener('load', adjustBodyPadding);
+            window.addEventListener('resize', adjustBodyPadding);
+        }
+    }
+    window.addEventListener('load', function() {
+        setTimeout(adjustBodyPadding, 300);
+    });
+})();
+</script>
+
+<script>
+// 公開サーバ: 英語モード時にページ内リンクへ ?lang=en を自動付与
+// セッション非使用のためリンク遷移で言語が引き継がれない問題の対策
+(function() {
+    var lang = document.documentElement.lang;
+    if (!lang || lang === 'ja') return; // 日本語（デフォルト）は不要
+    document.addEventListener('click', function(e) {
+        var el = e.target;
+        while (el && el.tagName !== 'A') el = el.parentElement;
+        if (!el) return;
+        var href = el.getAttribute('href');
+        if (!href || /^(#|javascript)/i.test(href)) return; // アンカー・JS除外
+        if (href.indexOf('://') !== -1 && href.indexOf(location.hostname) === -1) return; // 外部リンク除外
+        if (href.indexOf('lang=') !== -1) return; // 既に lang= がある場合は不要
+        el.href = href + (href.indexOf('?') !== -1 ? '&' : '?') + 'lang=' + lang;
+    }, true);
+})();
+</script>
+
+<div id="loading" class="nc-loading" ng-show="sending" ng-cloak>
+	<img src="/net_commons/img/loading.svg?1748326617" alt=""/></div>
+
+		<main id="nc-container" class="container" ng-init="hashChange()">
+			
+<header id="container-header">
+	
+<div class="boxes-1">
+	<div id="box-17">
+<section class="frame panel-none nc-content-list plugin-menus">
+	
+	<div class="panel-body block">
+		<nav ng-controller="MenusController">
+<nav class="menu-header navbar-default">
+	<div class="clearfix">
+		<button type="button" class="btn btn-default visible-xs-block pull-right navbar-toggle"
+				data-toggle="collapse" data-target="#menus-5094" aria-expanded="false">
+			<span class="icon-bar"></span>
+			<span class="icon-bar"></span>
+			<span class="icon-bar"></span>
+		</button>
+	</div>
+
+	<div id="menus-5094" class="collapse navbar-collapse">
+		<div class="hidden-xs">
+			<ul class="list-group nav nav-tabs nav-justified menu-header-tabs" role="tablist">
+				<li ng-click="linkClick('MenuFramesPageHeader509443')"><a href="/" id="MenuFramesPageHeader509443" title="ホーム" class="clearfix"><span>ホーム</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094370')"><a href="/page_20190913012606" id="MenuFramesPageHeader5094370" title="良く使うガイドとリンク" class="clearfix"><span>良く使うガイドとリンク</span></a></li><li class="active" ng-click="linkClick('MenuFramesPageHeader5094145')"><a href="/services" id="MenuFramesPageHeader5094145" title="サービス" class="clearfix"><span>サービス</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094146')"><a href="/otoiawase" id="MenuFramesPageHeader5094146" title="お問い合わせ" class="clearfix"><span>お問い合わせ</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094147')"><a href="/671c4367bbae9e87efd715917c8c4f07" id="MenuFramesPageHeader5094147" title="学情センターについて" class="clearfix"><span>学情センターについて</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094177')"><a href="/Applicationform" id="MenuFramesPageHeader5094177" title="各種申請書" class="clearfix"><span>各種申請書</span></a></li><li ng-click="linkClick('MenuFramesPageHeader50944240')"><a href="/SecurityPolicy" id="MenuFramesPageHeader50944240" title="情報セキュリティポリシー" class="clearfix"><span>情報セキュリティポリシー</span></a></li>			</ul>
+		</div>
+
+		<div class="visible-xs-block">
+			<div class="list-group"><a href="/" id="MenuFramesPageMajor509443" class="list-group-item clearfix menu-tree-0"><span class="pull-left">ホーム</span><span class="pull-right"></span></a><a href="/page_20190913012606" id="MenuFramesPageMajor5094370" class="list-group-item clearfix menu-tree-0"><span class="pull-left">良く使うガイドとリンク</span><span class="pull-right"></span></a><a href="/services" id="MenuFramesPageMajor5094145" class="list-group-item clearfix menu-tree-0"><span class="pull-left">サービス</span><span class="pull-right"></span></a><a href="/otoiawase" id="MenuFramesPageMajor5094146" class="list-group-item clearfix menu-tree-0"><span class="pull-left">お問い合わせ</span><span class="pull-right"></span></a><a href="/671c4367bbae9e87efd715917c8c4f07" id="MenuFramesPageMajor5094147" class="list-group-item clearfix menu-tree-0"><span class="pull-left">学情センターについて</span><span class="pull-right"></span></a><a href="/Applicationform" id="MenuFramesPageMajor5094177" class="list-group-item clearfix menu-tree-0"><span class="pull-left">各種申請書</span><span class="pull-right"></span></a><a href="/SecurityPolicy" id="MenuFramesPageMajor50944240" class="list-group-item clearfix menu-tree-0"><span class="pull-left">情報セキュリティポリシー</span><span class="pull-right"></span></a></div>		</div>
+	</div>
+</nav>
+
+
+</nav>	</div>
+</section>
+</div></div>
+</header>
+
+			<div class="row">
+				<div id="container-main" role="main" class="col-md-12">
+<div class="boxes-3">
+	<div id="box-1023">
+<section id="frame-195" class="frame panel-none nc-content-list plugin-announcements">
+	
+	<div class="panel-body block">
+		
+
+	<article>
+		<h6><span style="font-size:9pt;"><a href="/">ホーム</a>  &gt;  <a href="/3554126bda3ed7e7df6a785c1552bee2">サービス</a>  &gt;  <a href="/3554126bda3ed7e7df6a785c1552bee2/page_20190117045406">アカウント・認証</a>  &gt;  メールアドレス</span></h6>
+<h2><span style="font-size:23pt;">メールアドレス</span></h2>
+<p><span style="color:#d9d9d9;">2020/10/14 更新</span></p>
+<p> </p>
+<p>本学のメールアドレスは、教育研究活動支援のために、全てのユーザーに個別メールアドレスが割り当てられています。<br />※メールアドレスは大学を卒業、退職されても引き続き使用できます。</p>
+<p> </p>
+<table class="table table-bordered table-responsive">
+<tbody>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">対象者</td>
+<td>全学生、教職員</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">目的</td>
+<td>学生・教員：教育研究に活用していただくことを目的としています。<br />職員：業務に活用していただくことを目的としています。</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">発行</td>
+<td>アカウントの作成と同時にメールアドレスも作成されます。</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">使用期限</td>
+<td>
+<ul>
+<li>学生<br />Gmailは、在学中に使用していたものが卒業後も引き続き利用可能です。<br />ただし、これは永続利用を保証するものではなく、Googleのサービス変更や管理上に必要な変更に伴い、卒業後のサービスを停止することがあります。<br />学部と大学院のアカウントは個別に扱われます。 本学大学院に進学する場合でも、学部在学中に使用していたGmailは、引き続き利用可能となります。<br />Outlookは卒業時に使用できなくなります。</li>
+<li>教員<br />Gmailは、在職中に使用していたものが退職後も利用可能です。<br />学内メールサービスとOutlookは退職と共に停止されます。（退職後も使用される場合はGoogleへ移行をお願いします。）</li>
+<li>職員<br />退職と共に停止されます。</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">FAQ</td>
+<td>
+<ul>
+<li><a href="/faqs/faq_questions/view/74/efa9ddec435ea386ee10a61e0cffabc3?frame_id=163">Gmailにログインできません</a></li>
+<li><a href="/faqs/faq_questions/view/74/1712bd4e025165bf057938816bf17131?frame_id=163">教授のメールアドレスを知りたい</a></li>
+<li><a href="/faqs/faq_questions/view/74/d3dd2da7450505b8d641b29622cc4cb3?frame_id=163">メーリングリスト作成したい（教員）</a></li>
+</ul>
+<p>　その他の質問は<a href="/otoiawase/page_20190118012300">質問集（FAQ）</a>へ</p>
+</td>
+</tr>
+</tbody>
+</table>
+<p> </p>
+<p> </p>
+<h2><span style="font-size:23pt;">大学のメールアドレス</span></h2>
+<p> </p>
+<p>メールアドレスは「パスワード通知書」に記載されています。通知書に記載されたメールアドレスの他に、別名電⼦メールアドレス（sicを除いた短いアドレス）も両方使えます。</p>
+<table class="table table-bordered table-responsive">
+<tbody>
+<tr>
+<td style="background-color:#f5f5f5;width:150px;">学生</td>
+<td style="width:400px;">ax00000@sic.shibaura-it.ac.jp<br />ax00000@shibaura-it.ac.jp</td>
+</tr>
+<tr>
+<td style="background-color:#f5f5f5;">専任教員</td>
+<td>shibataro@sic.shibaura-it.ac.jp<br />shibataro@shibaura-it.ac.jp</td>
+</tr>
+<tr>
+<td style="background-color:#f5f5f5;">非常勤講師・職員</td>
+<td>
+<p>iから始まる数字@sic.shibaura-it.ac.jp　※長く芝浦に勤められている方<br />iから始まる数字@shibaura-it.ac.jp<br />苗字.名前.アルファベット1⽂字(続けて)数字1⽂字@shibaura-it.ac.jp</p>
+</td>
+</tr>
+</tbody>
+</table>
+<p> </p>
+<p> </p>
+<h2><span style="font-size:23pt;">メールサービス</span></h2>
+<p> </p>
+<p>本学では、3種類のメールサービスを提供しています。ユーザーによって使用できる種類が異なります。</p>
+<p> </p>
+<table class="table table-bordered table-responsive">
+<tbody>
+<tr style="background-color:#f5f5f5;">
+<td style="width:150px;background-color:#f5f5f5;">サービスの種類</td>
+<td>Gmail</td>
+<td>Microsoft Outlook</td>
+<td>学内メールサービス</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">サービスについて</td>
+<td>
+<p>Google社が教育機関向けに提供しているメール、カレンダー、チャット等のホスト型ソリューションです。<br />一般向けGmailとは異なり、大学のメールアドレスでメールの送受信を行います。</p>
+<p><a title="G Suite for Educationに関するよくある質問" href="https://support.google.com/a/answer/139019?hl=ja" target="_blank" rel="noopener">Google Workspace for Educationに関するよくある質問</a><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/497/big" alt="" /></p>
+</td>
+<td>
+<p>Microsoft社が提供しているメールサービスです。</p>
+<p> </p>
+</td>
+<td>
+<p>学術情報センターが管理運営するメールサーバです。</p>
+<p>WebMail（<a title="SIC Mail" href="https://webmail.sic.shibaura-it.ac.jp" target="_blank" rel="noopener">SIC Mail</a><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/496/big" alt="" />）またはメールソフトからアクセスできます。</p>
+</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">学生</td>
+<td style="text-align:center;">〇</td>
+<td style="text-align:center;">〇</td>
+<td style="text-align:center;">×</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">教員</td>
+<td style="text-align:center;">〇</td>
+<td style="text-align:center;">〇</td>
+<td style="text-align:center;">〇</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">職員</td>
+<td style="text-align:center;">〇</td>
+<td style="text-align:center;">〇</td>
+<td style="text-align:center;">×</td>
+</tr>
+</tbody>
+</table>
+<p> </p>
+<p> </p>
+<p> </p>
+<h2><span style="font-size:23pt;">Google Workspace for Education（Gmail）</span></h2>
+<p> </p>
+<p>Google社が教育機関向けに提供しているWebアプリケーションです。</p>
+<p> </p>
+<table class="table table-bordered table-responsive">
+<tbody>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">対象者</td>
+<td>全学生、教員</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">申請</td>
+<td><a title="AMI" href="/AMI" target="_blank" rel="noopener">AMI</a> <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/1438/big" alt="" /> <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/98/big" alt="" /></td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">容量</td>
+<td>無制限</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">アクセス</td>
+<td><a href="https://mail.google.com/" target="_blank" rel="noopener">https://mail.google.com</a> <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/98/big" alt="" /></td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">ガイド</td>
+<td>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/4225/big" alt="" /> <a href="/page_20200623012734">非常勤講師のGmail送信アドレスの設定方法</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+<h2> </h2>
+<p> </p>
+<h2>Microsoft Outlook </h2>
+<table class="table table-bordered table-hover table-responsive">
+<tbody>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">対象者</td>
+<td>全学生、教員</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">申請</td>
+<td><a title="AMI" href="/AMI" target="_blank" rel="noopener">AMI</a> <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/1438/big" alt="" /> <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/98/big" alt="" /></td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">容量</td>
+<td>
+<p>学生、専任教員：100GB</p>
+<p>非常勤講師：50GB</p>
+</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">アクセス</td>
+<td><a href="https://www.microsoft.com/ja-jp/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook" target="_blank" rel="noopener">https://www.microsoft.com/ja-jp/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook(仮)</a> <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/98/big" alt="" /></td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">ガイド</td>
+<td>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/4225/big" alt="" /> <a href="/outlook_setup">Outlookの利用方法</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+<p> </p>
+<h2><br /><span style="font-size:23pt;">学内メールサービス(非推奨)</span></h2>
+<p> </p>
+<p>学内メールサービスは、Webブラウザやメールソフトを使用してメールを送受信するサービスです。大学内のメールサーバによってサービスが提供されます。<br />※「Gmail」の教員使用にあたって、メール等個人情報の学外保持への懸念や、Gmail社のポリシーに同意できない場合を考慮して、学内メールサービスを拡充し、各自のポリシーに従ってメールサービスを選択できるように配慮しました。</p>
+<p> </p>
+<table class="table table-bordered table-responsive">
+<tbody>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">対象者</td>
+<td colspan="2">教員</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">申請</td>
+<td colspan="2"><a title="AMI" href="/AMI" target="_blank" rel="noopener">AMI</a> <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/1441/big" alt="" /> <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/98/big" alt="" /></td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">容量</td>
+<td colspan="2">
+<p>メールボックス(メールスプール)の容量は、<span style="font-size:14pt;"><strong>4GB</strong></span>です。<span style="font-size:12pt;"><em><strong>容量をオーバーすると、送信者にエラーメールが返ります</strong></em>。</span></p>
+</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;">VPN接続</td>
+<td colspan="2">
+<p><span style="color:#ff0000;">学内メールサーバーへのアクセスには<strong><a style="color:#ff0000;" href="/SRAS_VPN">SRASVPN</a></strong>接続、または2段階認証が必要になります。</span><br />2段階認証パスコードについては　goiken@sic.shibaura-it.ac.jp　までご連絡ください。</p>
+</td>
+</tr>
+<tr>
+<td style="width:150px;background-color:#f5f5f5;" rowspan="2">アクセス </td>
+<td>
+<pre>Webメール</pre>
+<p> </p>
+</td>
+<td>
+<p>Webブラウザを使ったメールの送受信システムです。<br /><span style="color:#ff0000;"><strong>(2025/5/20をもってサービスの提供を終了いたします)</strong></span></p>
+<p> </p>
+<p><a title="Active Mail" href="https://webmail.sic.shibaura-it.ac.jp" target="_blank" rel="noopener"><img class="img-responsive nc3-img nc3-img-block" style="display:block;margin-left:auto;margin-right:auto;" title="" src="/wysiwyg/image/download/55/490/big" alt="" /></a></p>
+<p style="text-align:center;"><a title="Active Mail" href="https://webmail.sic.shibaura-it.ac.jp" target="_blank" rel="noopener">https://webmail.sic.shibaura-it.ac.jp</a><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/493/big" alt="" /><br /><br /></p>
+<ul>
+<li>学情情報センターでは、Webメールシステムに、「Active! mail」を導入しています。<br />Webメールは、メールサーバに蓄積されたメールを読み込み、Webページの形で表示します。ユーザはWebブラウザがあれば、自身でメールソフトをインストールする必要が無く、いつでもどこでもメールの送受信をすることができます。</li>
+<li>Gmailは学外のメールサーバになりますが、Active! Mailは学情センターが管理する学内のメールサーバにアクセスします。</li>
+<li>メールソフトと併用して利用する場合は、メールソフトの受信プロトコルを「IMAP」に変更してください。(「2.メールソフトを使用してアクセス」を参照してください)</li>
+</ul>
+<p>※ Webmailを使用する場合のメールソフトの設定はありません。</p>
+</td>
+</tr>
+<tr>
+<td>
+<pre>メールソフト</pre>
+</td>
+<td>
+<p>ご自身で選んだメールソフトウェアを使って学内メールを送受信します。</p>
+<ul>
+<li>メールソフトを使って学内メールサーバにアクセスする場合は、以下のサーバ名と、ポート番号をお使いください。必ずSMTP認証（※）を使用してください。</li>
+<li>学情センターではIMAPをお勧めします。(<a href="/page_20200604082410">IMAPとPOPの比較</a>)</li>
+<li>SMTPサーバ(メール送信サーバ)がユーザ認証を行うことにより、メールの不正中継や、メールアカウントの不正利用を防ぐことができます。</li>
+<li>SMTP−AUTHに対応していないメールソフトの場合、学外に、メールを送信することができません。<br />(「SMTP−AUTH」とは、メールを送信する時に、ユーザ認証を行い、メールの送信を許可する方法です。)</li>
+</ul>
+<table class="table table-bordered table-responsive">
+<tbody>
+<tr style="background-color:#f5f5f5;">
+<td>サーバ種類</td>
+<td>サーバ名</td>
+<td>サーバのポート番号</td>
+</tr>
+<tr>
+<td>受信サーバ (IMAPSの場合)</td>
+<td>imap.sic.shibaura-it.ac.jp</td>
+<td>993</td>
+</tr>
+<tr>
+<td>受信サーバ (POP3Sの場合)</td>
+<td>pop.sic.shibaura-it.ac.jp</td>
+<td>995</td>
+</tr>
+<tr>
+<td>送信サーバ（SMTPS)</td>
+<td>smtp.sic.shibaura-it.ac.jp</td>
+<td>465</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+<tr>
+<td style="background-color:#f5f5f5;">注意事項</td>
+<td colspan="2">
+<ul>
+<li>あらかじめ <a title="AMI" href="/AMI" target="_blank" rel="noopener">AMI</a><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/492/big" alt="" /><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/1444/big" alt="" />で学外アクセス設定を「許可」に変更する必要があります。 </li>
+<li>容量は4GBです。オーバーするとメールが受信できなくなります。</li>
+<li>受信サーバに<span style="text-decoration:underline;">POP3を選ぶとサーバ上のメールが消えます</span>。受信したコンピュータのみにメールが存在します。<br />学術情報センターではIMAPをお勧めします。</li>
+<li>SMTP−AUTHに対応していないメールソフトの場合、学外に、メールを送信することができません。</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p> </p>
+<p> </p>
+<h2><span style="font-size:23pt;">卒業、退職後のお問い合わせ</span></h2>
+<p> </p>
+<p>卒業後、退職後、大学名を使用した不審なメールが送付された、Gmailのパスワードを忘れてしまった、使用停止等の場合は、以下へ問い合わせください。</p>
+<p> </p>
+<table class="table table-bordered table-responsive">
+<tbody>
+<tr>
+<td style="background-color:#f5f5f5;">
+<p style="text-align:center;"><a title="芝浦工業大学お問い合わせ投稿フォーム" href="https://www.shibaura-it.ac.jp/inquiry/form.html" target="_blank" rel="noopener"><img class="img-responsive nc3-img" style="display:block;margin-left:auto;margin-right:auto;" title="" src="/wysiwyg/image/download/55/494/thumb" alt="" />芝浦工業大学お問い合わせ投稿フォーム</a><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/55/495/big" alt="" /></p>
+<p style="text-align:center;">担当部署：総務部総務課</p>
+</td>
+</tr>
+</tbody>
+</table>	</article>
+	</div>
+</section>
+</div></div>
+</div>
+				
+							</div>
+
+					</main>
+
+		<footer id="nc-system-footer" role="contentinfo">
+	<div class="box-footer">
+		<div class="copyright">Center for Science Information</div>
+	</div>
+</footer>
+
+<script type="text/javascript">
+$(function() {
+	$(document).on('keypress', 'input:not(.allow-submit)', function(event) {
+		return event.which !== 13;
+	});
+	$('article > blockquote').css('display', 'none');
+	$('<button class="btn btn-default nc-btn-blockquote"><span class="glyphicon glyphicon-option-horizontal" aria-hidden="true"></span> </button>')
+		.insertBefore('article > blockquote').on('click', function(event) {
+			$(this).next('blockquote').toggle();
+		});
+});
+</script>
+
+			</body>
+</html>

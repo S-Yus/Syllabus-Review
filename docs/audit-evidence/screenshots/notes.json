@@ -1,0 +1,297 @@
+[
+  {
+    "name": "desktop-01-home-anon",
+    "url": "http://localhost:3200/",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 937
+  },
+  {
+    "name": "desktop-02-auth",
+    "url": "http://localhost:3200/auth",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 900
+  },
+  {
+    "name": "desktop-03-home-authed",
+    "url": "http://localhost:3200/",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 901
+  },
+  {
+    "name": "desktop-04-search-all",
+    "url": "http://localhost:3200/search",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 4462
+  },
+  {
+    "name": "desktop-05-search-query",
+    "url": "http://localhost:3200/search?q=%E6%83%85%E5%A0%B1",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 900
+  },
+  {
+    "name": "desktop-06-course-large",
+    "url": "http://localhost:3200/courses/ee5503bc-0e47-4e8c-b789-6512ce852e41",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1566
+  },
+  {
+    "name": "desktop-07-course-insufficient",
+    "url": "http://localhost:3200/courses/d235001f-9f76-47af-97bd-51be7187013d",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1825
+  },
+  {
+    "name": "desktop-08-review-form",
+    "url": "http://localhost:3200/review/new?offering=75b855c8-bd8f-477f-849d-c7acdf5d1981",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 900
+  },
+  {
+    "name": "desktop-10-manage",
+    "url": "http://localhost:3200/review/manage",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 900
+  },
+  {
+    "name": "desktop-11-settings",
+    "url": "http://localhost:3200/settings",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 936
+  },
+  {
+    "name": "desktop-12-legal-anonymity",
+    "url": "http://localhost:3200/legal/anonymity",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1512
+  },
+  {
+    "name": "desktop-13-404",
+    "url": "http://localhost:3200/does-not-exist",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 900
+  },
+  {
+    "context": "{\"width\":1440,\"height\":900}",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "name": "tablet-01-home-anon",
+    "url": "http://localhost:3200/",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1080
+  },
+  {
+    "name": "tablet-02-auth",
+    "url": "http://localhost:3200/auth",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1080
+  },
+  {
+    "name": "tablet-03-home-authed",
+    "url": "http://localhost:3200/",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1080
+  },
+  {
+    "name": "tablet-04-search-all",
+    "url": "http://localhost:3200/search",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 4682
+  },
+  {
+    "name": "tablet-05-search-query",
+    "url": "http://localhost:3200/search?q=%E6%83%85%E5%A0%B1",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1080
+  },
+  {
+    "name": "tablet-06-course-large",
+    "url": "http://localhost:3200/courses/ee5503bc-0e47-4e8c-b789-6512ce852e41",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1602
+  },
+  {
+    "name": "tablet-07-course-insufficient",
+    "url": "http://localhost:3200/courses/d235001f-9f76-47af-97bd-51be7187013d",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1861
+  },
+  {
+    "name": "tablet-08-review-form",
+    "url": "http://localhost:3200/review/new?offering=75b855c8-bd8f-477f-849d-c7acdf5d1981",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1080
+  },
+  {
+    "name": "tablet-10-manage",
+    "url": "http://localhost:3200/review/manage",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1080
+  },
+  {
+    "name": "tablet-11-settings",
+    "url": "http://localhost:3200/settings",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1080
+  },
+  {
+    "name": "tablet-12-legal-anonymity",
+    "url": "http://localhost:3200/legal/anonymity",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1528
+  },
+  {
+    "name": "tablet-13-404",
+    "url": "http://localhost:3200/does-not-exist",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1080
+  },
+  {
+    "context": "{\"width\":810,\"height\":1080}",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "name": "mobile-01-home-anon",
+    "url": "http://localhost:3200/",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1576
+  },
+  {
+    "name": "mobile-02-auth",
+    "url": "http://localhost:3200/auth",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1160
+  },
+  {
+    "name": "mobile-03-home-authed",
+    "url": "http://localhost:3200/",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1520
+  },
+  {
+    "name": "mobile-04-search-all",
+    "url": "http://localhost:3200/search",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 6406
+  },
+  {
+    "name": "mobile-05-search-query",
+    "url": "http://localhost:3200/search?q=%E6%83%85%E5%A0%B1",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1500
+  },
+  {
+    "name": "mobile-06-course-large",
+    "url": "http://localhost:3200/courses/ee5503bc-0e47-4e8c-b789-6512ce852e41",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 2206
+  },
+  {
+    "name": "mobile-07-course-insufficient",
+    "url": "http://localhost:3200/courses/d235001f-9f76-47af-97bd-51be7187013d",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 2647
+  },
+  {
+    "name": "mobile-08-review-form",
+    "url": "http://localhost:3200/review/new?offering=75b855c8-bd8f-477f-849d-c7acdf5d1981",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 664
+  },
+  {
+    "name": "mobile-10-manage",
+    "url": "http://localhost:3200/review/manage",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 888
+  },
+  {
+    "name": "mobile-11-settings",
+    "url": "http://localhost:3200/settings",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1260
+  },
+  {
+    "name": "mobile-12-legal-anonymity",
+    "url": "http://localhost:3200/legal/anonymity",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 2592
+  },
+  {
+    "name": "mobile-13-404",
+    "url": "http://localhost:3200/does-not-exist",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 664
+  },
+  {
+    "context": "{\"width\":390,\"height\":664}",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "name": "kbd-01-first-tab",
+    "url": "http://localhost:3200/",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 901
+  },
+  {
+    "name": "keyboard-tab-order",
+    "focus": [
+      "A:本文へスキップ outline=solid/3px shadow=false",
+      "A:履修コンパス非公式 outline=solid/3px shadow=false",
+      "A:科目検索 outline=solid/3px shadow=false",
+      "A:投稿の管理 outline=solid/3px shadow=false",
+      "A:設定 outline=solid/3px shadow=false",
+      "BUTTON:ログアウト outline=solid/3px shadow=false",
+      "INPUT: outline=solid/3px shadow=false",
+      "BUTTON:検索 outline=solid/3px shadow=false",
+      "A:レビューを投稿する科目を探す outline=solid/3px shadow=false",
+      "A:仕組みと限界 outline=solid/3px shadow=false",
+      "A:利用規約 outline=solid/3px shadow=false",
+      "A:プライバシーポリシー outline=solid/3px shadow=false"
+    ]
+  },
+  {
+    "name": "kbd-02-after-12-tabs",
+    "url": "http://localhost:3200/",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 901
+  },
+  {
+    "name": "net-01-offline-navigation",
+    "url": "http://localhost:3200/courses/ee5503bc-0e47-4e8c-b789-6512ce852e41",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 1622
+  },
+  {
+    "context": "{\"width\":1440,\"height\":900}",
+    "consoleErrors": [
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    ]
+  },
+  {
+    "name": "auth-01-expired-course",
+    "url": "http://localhost:3200/auth?next=%2Fcourses%2Fee5503bc-0e47-4e8c-b789-6512ce852e41",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 900
+  },
+  {
+    "name": "auth-02-expired-search",
+    "url": "http://localhost:3200/auth?next=%2Fsearch",
+    "horizontalOverflowPx": 0,
+    "pageHeightPx": 900
+  }
+]

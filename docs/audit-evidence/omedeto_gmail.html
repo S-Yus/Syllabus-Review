@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja" ng-app="NetCommonsApp">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+		<title>メールを使おう - 芝浦工業大学　学術情報センター</title>
+
+		<link href="/nc_favicon.ico?1780445918" type="image/x-icon" rel="icon"/><link href="/nc_favicon.ico?1780445918" type="image/x-icon" rel="shortcut icon"/><meta name="description" content="Shibaura Institute of Technology,Center for Science Information"/><meta name="keywords" content="Shibaura Institute of Technology,Center for Science Information"/><meta name="robots" content="index,follow"/><meta name="copyright" content="Copyright © 2016"/><meta name="author" content="SIC"/>
+	<link rel="stylesheet" type="text/css" href="/components/bootstrap/dist/css/bootstrap.min.css?1550073338"/>
+	<link rel="stylesheet" type="text/css" href="/components/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css?1608211521"/>
+	<link rel="stylesheet" type="text/css" href="/net_commons/css/style.css?1748326617"/>
+<link rel="stylesheet" type="text/css" href="/pages/css/style.css?1696852984"/><link rel="stylesheet" type="text/css" href="/boxes/css/style.css?1696832924"/><link rel="stylesheet" type="text/css" href="/workflow/css/style.css?1696868187"/><link rel="stylesheet" type="text/css" href="/menus/css/style.css?1696845998"/><link rel="stylesheet" type="text/css" href="/frames/css/style.css?1696842679"/><link rel="stylesheet" type="text/css" href="/users/css/style.css?1696866957"/><link rel="stylesheet" type="text/css" href="/user_attributes/css/style.css?1696865747"/><link rel="stylesheet" type="text/css" href="/wysiwyg/css/style.css?1776076558"/>
+	<link rel="stylesheet" type="text/css" href="/bootstrap.min.css?1780114589"/>
+	<link rel="stylesheet" type="text/css" href="/style.css?1781666449"/>
+
+	<script type="text/javascript" src="/components/jquery/dist/jquery.min.js?1693229950"></script>
+	<script type="text/javascript" src="/components/bootstrap/dist/js/bootstrap.min.js?1550073338"></script>
+	<script type="text/javascript" src="/components/angular/angular.min.js?1649369438"></script>
+	<script type="text/javascript" src="/components/angular-animate/angular-animate.js?1649369438"></script>
+	<script type="text/javascript" src="/components/angular-bootstrap/ui-bootstrap-tpls.min.js?1485610379"></script>
+	<script type="text/javascript" src="/net_commons/js/base.js?1748326617"></script>
+
+<script>
+NetCommonsApp.constant('NC3_URL', '');
+NetCommonsApp.constant('LOGIN_USER', {"id":null});
+NetCommonsApp.constant('TITLE_ICON_URL', '');
+</script>
+
+<script type="text/javascript" src="/boxes/js/boxes.js?1780164507"></script><script type="text/javascript" src="/menus/js/menus.js?1696845998"></script><script type="text/javascript" src="/users/js/users.js?1696866957"></script><script type="text/javascript">
+//<![CDATA[
+MathJax = {
+	tex: {
+		inlineMath: [['$$', '$$'], ['\\\\(', '\\\\)']],
+		displayMath: [['\\\\[', '\\\\]']]
+	}
+};
+$(document).ready(function(){
+	MathJax.typesetPromise();
+});
+
+//]]>
+</script><script type="text/javascript" src="/components/MathJax/es5/tex-chtml.js?1654710011"></script>	</head>
+
+	<body class=" body-nologgedin" ng-controller="NetCommons.base">
+		
+		
+
+<header id="nc-system-header" class="nc-system-header-nologgedin nc-public-header">
+	<nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+		<div class="container clearfix text-nowrap">
+			<div class="navbar-header">
+				<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#nc-system-header-navbar">
+					<span class="sr-only">Toggle navigation</span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+				</button>
+
+				
+				<a href="/" class="navbar-brand">芝浦工業大学　学術情報センター</a>			</div>
+			<div id="nc-system-header-navbar" class="navbar-collapse collapse">
+				<ul class="nav navbar-nav navbar-right">
+											<li class="dropdown">
+							
+<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+	<span class="glyphicon glyphicon-globe"></span> JP <span class="caret"></span>
+</a>
+<ul class="dropdown-menu">
+					<li class="active">
+			<a href="?lang=ja">
+								<span class="glyphicon glyphicon-ok" style="font-size:11px;margin-right:4px"></span>
+								日本語 (JP)			</a>
+		</li>
+					<li class="">
+			<a href="?lang=en">
+								<span style="display:inline-block;width:19px"></span>
+								English (EN)			</a>
+		</li>
+	</ul>
+						</li>
+					
+					
+					
+					
+					
+					
+				</ul>
+			</div>
+		</div>
+	</nav>
+</header>
+
+
+<script>
+// ナビバーの実際の高さに合わせてbodyのpadding-topを動的に調整
+// ResizeObserverでナビバーのサイズ変化を直接監視することで
+// AngularJSの描画完了後や2行化などあらゆるタイミングに対応する
+(function() {
+    // #nc-system-headerの中の<nav>が position:fixed のため
+    // 親要素のoffsetHeightは0になる。固定navbarを直接計測する
+    function adjustBodyPadding() {
+        var navbar = document.querySelector('#nc-system-header .navbar');
+        if (navbar) {
+            var h = navbar.offsetHeight;
+            if (h > 0) {
+                document.body.style.paddingTop = h + 'px';
+            }
+        }
+    }
+    var navbar = document.querySelector('#nc-system-header .navbar');
+    if (navbar) {
+        if (window.ResizeObserver) {
+            new ResizeObserver(adjustBodyPadding).observe(navbar);
+        } else {
+            window.addEventListener('load', adjustBodyPadding);
+            window.addEventListener('resize', adjustBodyPadding);
+        }
+    }
+    window.addEventListener('load', function() {
+        setTimeout(adjustBodyPadding, 300);
+    });
+})();
+</script>
+
+<script>
+// 公開サーバ: 英語モード時にページ内リンクへ ?lang=en を自動付与
+// セッション非使用のためリンク遷移で言語が引き継がれない問題の対策
+(function() {
+    var lang = document.documentElement.lang;
+    if (!lang || lang === 'ja') return; // 日本語（デフォルト）は不要
+    document.addEventListener('click', function(e) {
+        var el = e.target;
+        while (el && el.tagName !== 'A') el = el.parentElement;
+        if (!el) return;
+        var href = el.getAttribute('href');
+        if (!href || /^(#|javascript)/i.test(href)) return; // アンカー・JS除外
+        if (href.indexOf('://') !== -1 && href.indexOf(location.hostname) === -1) return; // 外部リンク除外
+        if (href.indexOf('lang=') !== -1) return; // 既に lang= がある場合は不要
+        el.href = href + (href.indexOf('?') !== -1 ? '&' : '?') + 'lang=' + lang;
+    }, true);
+})();
+</script>
+
+<div id="loading" class="nc-loading" ng-show="sending" ng-cloak>
+	<img src="/net_commons/img/loading.svg?1748326617" alt=""/></div>
+
+		<main id="nc-container" class="container" ng-init="hashChange()">
+			
+<header id="container-header">
+	
+<div class="boxes-1">
+	<div id="box-17">
+<section class="frame panel-none nc-content-list plugin-menus">
+	
+	<div class="panel-body block">
+		<nav ng-controller="MenusController">
+<nav class="menu-header navbar-default">
+	<div class="clearfix">
+		<button type="button" class="btn btn-default visible-xs-block pull-right navbar-toggle"
+				data-toggle="collapse" data-target="#menus-5094" aria-expanded="false">
+			<span class="icon-bar"></span>
+			<span class="icon-bar"></span>
+			<span class="icon-bar"></span>
+		</button>
+	</div>
+
+	<div id="menus-5094" class="collapse navbar-collapse">
+		<div class="hidden-xs">
+			<ul class="list-group nav nav-tabs nav-justified menu-header-tabs" role="tablist">
+				<li ng-click="linkClick('MenuFramesPageHeader509443')"><a href="/" id="MenuFramesPageHeader509443" title="ホーム" class="clearfix"><span>ホーム</span></a></li><li class="active" ng-click="linkClick('MenuFramesPageHeader5094370')"><a href="/page_20190913012606" id="MenuFramesPageHeader5094370" title="良く使うガイドとリンク" class="clearfix"><span>良く使うガイドとリンク</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094145')"><a href="/services" id="MenuFramesPageHeader5094145" title="サービス" class="clearfix"><span>サービス</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094146')"><a href="/otoiawase" id="MenuFramesPageHeader5094146" title="お問い合わせ" class="clearfix"><span>お問い合わせ</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094147')"><a href="/671c4367bbae9e87efd715917c8c4f07" id="MenuFramesPageHeader5094147" title="学情センターについて" class="clearfix"><span>学情センターについて</span></a></li><li ng-click="linkClick('MenuFramesPageHeader5094177')"><a href="/Applicationform" id="MenuFramesPageHeader5094177" title="各種申請書" class="clearfix"><span>各種申請書</span></a></li><li ng-click="linkClick('MenuFramesPageHeader50944240')"><a href="/SecurityPolicy" id="MenuFramesPageHeader50944240" title="情報セキュリティポリシー" class="clearfix"><span>情報セキュリティポリシー</span></a></li>			</ul>
+		</div>
+
+		<div class="visible-xs-block">
+			<div class="list-group"><a href="/" id="MenuFramesPageMajor509443" class="list-group-item clearfix menu-tree-0"><span class="pull-left">ホーム</span><span class="pull-right"></span></a><a href="/page_20190913012606" id="MenuFramesPageMajor5094370" class="list-group-item clearfix menu-tree-0"><span class="pull-left">良く使うガイドとリンク</span><span class="pull-right"></span></a><a href="/services" id="MenuFramesPageMajor5094145" class="list-group-item clearfix menu-tree-0"><span class="pull-left">サービス</span><span class="pull-right"></span></a><a href="/otoiawase" id="MenuFramesPageMajor5094146" class="list-group-item clearfix menu-tree-0"><span class="pull-left">お問い合わせ</span><span class="pull-right"></span></a><a href="/671c4367bbae9e87efd715917c8c4f07" id="MenuFramesPageMajor5094147" class="list-group-item clearfix menu-tree-0"><span class="pull-left">学情センターについて</span><span class="pull-right"></span></a><a href="/Applicationform" id="MenuFramesPageMajor5094177" class="list-group-item clearfix menu-tree-0"><span class="pull-left">各種申請書</span><span class="pull-right"></span></a><a href="/SecurityPolicy" id="MenuFramesPageMajor50944240" class="list-group-item clearfix menu-tree-0"><span class="pull-left">情報セキュリティポリシー</span><span class="pull-right"></span></a></div>		</div>
+	</div>
+</nav>
+
+
+</nav>	</div>
+</section>
+</div></div>
+</header>
+
+			<div class="row">
+				<div id="container-main" role="main" class="col-md-12">
+<div class="boxes-3">
+	<div id="box-14628">
+<section id="frame-2861" class="frame panel-none nc-content-list plugin-announcements">
+	
+	<div class="panel-body block">
+		
+
+	<article>
+		<p><span style="font-size: 9pt;"><a href="https://web.sic.shibaura-it.ac.jp/">ホーム</a>&nbsp;&nbsp;&gt;&nbsp;&nbsp;<a href="/page_20190913012606">良く使うガイドとリンク</a>&nbsp; &gt;&nbsp;<a href="/page_20190913063731">&nbsp;良く使うガイドとリンク（はじめて）</a>&nbsp; &gt;&nbsp; <a href="/omedeto2">新入生のためのガイド</a>&nbsp; &gt;&nbsp;&nbsp;<a href="/omedeto">omedeto</a>&nbsp; &gt;&nbsp;メールを使おう</span></p>
+<h2><span style="font-size: 23pt;">メールを使おう<br /></span></h2>
+<p><span style="color: #d9d9d9;">2026/01/10 更新</span></p>
+<p>芝浦工業大学では、皆さんのメール環境として、Gmail をご用意しています。<br />大学からのお知らせや、授業に関するお知らせ等がメールで届きます。<br />大学生活において、メール送受信は必須のため、必ず利用できるようにしておきましょう。</p>
+<p>&nbsp;</p>
+<table class="table table-bordered table-responsive">
+<tbody>
+<tr>
+<td style="width: 150px; background-color: #f5f5f5;">達成目標</td>
+<td>・Gmailにログインできる<br />・受信したメールを確認できる</td>
+</tr>
+</tbody>
+</table>
+<p>&nbsp;</p>
+<h2><span style="font-size: 18pt; color: #ff0000;"><strong>注意：入学後１ヶ月を経過すると、2段階認証を設定していないアカウントにログインすることができなくなります！</strong></span></h2>
+<h2><span style="font-size: 18pt;"><strong>Gmailのログイン方法</strong></span></h2>
+<p>あなたのメールアドレスは、<br /><span style="font-size: 18pt;">「<strong><span style="background-color: #f4ced3;">学情ID</span></strong>@<strong><span style="background-color: #c0e4ed;">shibaura-it.ac.jp</span></strong>」</span>です。<br />　例) aa00000@shibaura-it.ac.jp<br /><br />※学情IDがわからない場合は、出願時に登録したメールアドレス、もしくは入学手続きの際に登録したアドレス宛てに送付された<br />　「【芝浦工業大学】アカウントセットアップに関する重要なお知らせ」に記載されています。</p>
+<p>&nbsp;</p>
+<table class="table table-bordered table-hover table-responsive">
+<tbody>
+<tr>
+<td>
+<p><span style="font-size: 18pt;">目次</span></p>
+<ol>
+<li><a href="#no1">Google 2段階認証設定方法</a></li>
+</ol>
+<p>　　1.1&nbsp;<a href="#no11">アカウントを追加する</a></p>
+<p>　　1.2&nbsp;<a href="#no12">管理メニューから二段階認証を設定する</a></p>
+<p>　　1.3&nbsp;<a href="#no13">再設定用電話番号の設定</a></p>
+<p>　　1.4&nbsp;<a href="#no14">再設定用のメールアドレスの設定</a></p>
+<p>　 2.&nbsp;<a href="#no2">2段階認証を用いたGmailへのログイン方法</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+<p>&nbsp;</p>
+<p>&nbsp;<span id="no1" style="font-size: 18pt;"><strong>1.Google 2段階認証設定方法</strong></span></p>
+<p>　本学Googleアカウントへのログインには2段階認証が必須です。<br />　2段階認証にはスマートフォンを使用します。<br />　（Gmailアプリがインストールされていない場合は、App Store、Google PlayなどからGmailアプリをインストールします。）</p>
+<p><span id="no11" style="font-size: 14pt;">1.1 アカウントを追加する</span></p>
+<p><br /> <span style="font-size: 12pt;">1.1.1. Gmailアプリを開き、右上のアカウントアイコンをタップして、「別のアカウントを追加」を選択します。</span><br /><span style="font-size: 12pt;">　（初めてGmailアプリを利用される方は画面が一部異なることがあります。）</span></p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/33017/big" alt="" width="524" height="356" data-size="big" data-position="" data-imgid="33017" /></p>
+<p>&nbsp;<span style="font-size: 12pt;">1.2.2. 「Google」を選択します。</span></p>
+<p>&nbsp;<span style="font-size: 18pt;"><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32849/big" alt="" width="228" height="493" data-size="big" data-position="" data-imgid="32849" /></span><span style="font-size: 12pt;"><span style="font-size: 18pt;">&rArr;<img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32870/big" alt="" width="228" height="493" data-size="big" data-position="" data-imgid="32870" /></span></span></p>
+<p><span style="font-size: 14pt;"><span style="font-size: 12pt;">1.1.3. 大学アカウント（学籍番号@shibaura-it.ac.jp）にログインします。</span></span></p>
+<p>　<span style="font-size: 12pt;">新入生のパスワードは<a href="/omedeto_resetp">ステップ1</a>で設定した<span style="text-decoration: underline;"> Googleパスワード</span>&nbsp;（Windowsパスワードと同じ）です。</span><br /><span style="font-size: 12pt;">　　※ <span style="background-color: #f4d7c3;">コピー＆ペースト</span>をすると、<span style="background-color: #f4d7c3;">意図しない空白文字が入りパスワードエラーになる</span>場合があるので注意しましょう</span><br /><span style="font-size: 12pt;">　　※「大学Gmailのパスワードも変更する」にチェックを入れない場合は、Windowsパスワードと一致しない可能性があります。</span><br /><span style="font-size: 12pt;">　　※直接入力し何度もパスワードエラーが生じる場合、もう一度<a href="/omedeto_resetp">ステップ1</a>からパスワードの設定を行ってください。</span></p>
+<p style="text-align: left;"><span style="font-size: 14pt;"><span style="font-size: 12pt;">&nbsp;<img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32856/big" alt="" width="228" height="493" data-size="big" data-position="" data-imgid="32856" />　　<span style="font-size: 18pt;">&rArr;</span>　<span style="font-size: 18pt;"><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32863/big" alt="" width="228" height="493" data-size="big" data-position="" data-imgid="32863" /></span></span></span></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 14pt;"><span style="font-size: 12pt;">1.1.4. 利用規約を確認します。最下部にスクロールして、「理解しました」をタップします。</span></span></p>
+<p><span style="font-size: 14pt;"><span style="font-size: 12pt;">&nbsp; <img class="img-responsive nc3-img nc3-img-block pull-left" title="" src="/wysiwyg/image/download/1/32807/big" alt="" width="228" height="493" data-size="big" data-position="left" data-imgid="32807" /> 　　<span style="font-size: 18pt;">&rArr;</span>　&nbsp; <img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32814/big" alt="" width="228" height="493" data-size="big" data-position="" data-imgid="32814" /></span></span></p>
+<p>&nbsp;</p>
+<h3><span id="no12" style="font-size: 14pt;">1.2. 管理メニューから二段階認証を設定する</span></h3>
+<p><span style="font-size: 12pt;">1.2.1 右上のアカウントアイコンをタップします。</span></p>
+<p>&nbsp;<img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32877/big" alt="" width="289" height="624" data-size="big" data-position="" data-imgid="32877" /></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.2.2 「Googleアカウントの管理」をタップします。</span></p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32884/big" alt="" width="299" height="646" data-size="big" data-position="" data-imgid="32884" /></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.2.3. 「セキュリティ」、「2段階認証プロセス」の順に進みます。</span></p>
+<p><span style="font-size: 12pt;">&nbsp;<img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32891/big" alt="" width="296" height="640" data-size="big" data-position="" data-imgid="32891" /><span style="font-size: 18pt;">&rArr;</span><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32898/big" alt="" width="298" height="645" data-size="big" data-position="" data-imgid="32898" /></span></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.2.4. 2段階認証プロセスのページが開いたら、最下部までスクロールし、「2段階認証プロセスを有効にする」をタップします。</span></p>
+<p><span style="font-size: 12pt;">&nbsp;<img class="img-responsive nc3-img nc3-img-block" style="float: left;" title="" src="/wysiwyg/image/download/1/32793/big" alt="" width="291" height="630" data-size="big" data-position="" data-imgid="32793" />　<span style="font-size: 18pt;">&rArr;</span>　<img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32905/big" alt="" width="274" height="593" data-size="big" data-position="" data-imgid="32905" /></span></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.2.5. 「完了」をタップします。</span></p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32835/big" alt="" width="291" height="629" data-size="big" data-position="" data-imgid="32835" /></p>
+<p>&nbsp;</p>
+<h3><span id="no13" style="font-size: 14pt;">1.3. 再設定用電話番号の設定</span></h3>
+<p><span style="font-size: 12pt;">1.3.1.</span>&nbsp;<span style="font-size: 12pt;">「セキュリティとログイン」設定から「再設定用の電話番号」を開きます</span></p>
+<p><span style="font-size: 12pt;">&nbsp; &nbsp;<span style="font-size: 11pt;">このときパスワードの入力が求められます。入力してください。</span></span></p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/33003/big" alt="" width="306" height="453" data-size="big" data-position="" data-imgid="33003" /></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.3.2. 「再設定用の電話番号の追加」を選択します</span></p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/33927/big" alt="" data-size="big" data-position=""  data-imgid="33927" width="323" height="450" /></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.3.3. 国を選び、電話番号を入力します。</span></p>
+<p>&nbsp; &nbsp; &nbsp; &nbsp; これで再設定用の電話番号の設定は完了です。</p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32919/big" alt="" width="309" height="668" data-size="big" data-position="" data-imgid="32919" /></p>
+<p>&nbsp;</p>
+<h3><span id="no14" style="font-size: 14pt;">1.4. 再設定用のメールアドレスの設定</span></h3>
+<p><span style="font-size: 12pt;">1.4.1. 「セキュリティとログイン」設定から「再設定用のメールアドレス」を開きます</span></p>
+<p><span style="font-size: 11pt;">&nbsp; &nbsp; &nbsp; &nbsp; このときパスワードの入力が求められます。入力してください。</span></p>
+<p>&nbsp;<img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32415/big" alt="" data-size="big" data-position=""  data-imgid="34844" width="187" height="392" /></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.4.2. 「再設定用のメールアドレスの追加」を選択します</span></p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/33934/big" alt="" data-size="big" data-position=""  data-imgid="33934" width="342" height="527" /></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.4.3. ご自身が個人でお持ちの、<span style="color: #ff0000;">大学のメール以外<span style="color: #000000;">の</span></span>メールアドレスを入力します<br />※大学のメールアドレス＝学情ID@sic.shibaura-it.ac.jp　および　学情ID@shibaura-it.ac.jp</span></p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32933/big" alt="" width="332" height="718" data-size="big" data-position="" data-imgid="32933" /></p>
+<p>&nbsp;</p>
+<p><span style="font-size: 12pt;">1.4.4. 入力したメールアドレスに確認コードが書いてあるメールが届くので入力します</span></p>
+<p><span style="font-size: 11pt;">&nbsp; &nbsp; &nbsp; &nbsp; これで再設定用のメールアドレスの設定は完了です。</span></p>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32940/big" alt="" width="344" height="744" data-size="big" data-position="" data-imgid="32940" /></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p><span id="no2" style="font-size: 18pt;"><strong>2.</strong>&nbsp;<strong>2段階認証を用いたGmailへのログイン方法</strong></span></p>
+<h3><span style="font-size: 14pt;">2.1. Gmail（<a href="https://mail.google.com">https://mail.google.com</a>）へアクセス<br /></span></h3>
+<h3><span style="font-size: 14pt;"><span style="font-size: 11pt;"><span style="font-size: 14pt;">2.2. 大学用Gmailアドレスを入力して、【次へ】を選択</span><br /><span style="font-size: 12pt;">例）aa00000@shibaura-it.ac.jp</span></span></span></h3>
+<p>&nbsp;<img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32996/big" alt="" data-size="big" data-position=""  data-imgid="32996" width="800" height="348" /><br /><br /></p>
+<h3><span style="font-size: 14pt;">2.3. パスワードを入力して、【次へ】を選択</span></h3>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32975/big" alt="" data-size="big" data-position=""  data-imgid="32975" width="800" height="335" /><br /><br /></p>
+<h3><span style="font-size: 14pt;">2.4. お使いのスマートフォンに入っているGoogleのアプリ（YouTube、Gmailなど）に通知が行きます</span></h3>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/32982/big" alt="" data-size="big" data-position=""  data-imgid="32982" width="800" height="552" /><br /><br /></p>
+<h3><span style="font-size: 14pt;">2.5. 自分のデバイスであることを確認し、【はい、私です】を選択</span></h3>
+<p><img class="img-responsive nc3-img nc3-img-block" title="" src="/wysiwyg/image/download/1/33941/big" alt="" data-size="big" data-position=""  data-imgid="33941" width="323" height="487" /></p>
+<h3><span style="font-size: 14pt;">2.6. Gmailにログインは完了です</span>&nbsp;</h3>
+<p>&nbsp;</p>
+<h2 id="fin"><span style="font-size: 18pt;">Fin. 設定は完了です。<br /></span><span style="font-size: 14pt;">このページで行った設定を確認しましょう</span></h2>
+<p>　★「<a href="#no1">1. Google 2段階認証設定方法</a>」にて、Googleの2段階認証を設定した<br />　★「<a href="#no2">2. 2段階認証を用いたGmailへのログイン方法</a>」にて、2段階認証を用いてGmailにログインした</p>
+<p>どちらも完了していたら、<a href="/omedeto_class">次のStep「授業を受ける準備をしよう」</a>に進もう。</p>
+<p>&nbsp;</p>
+<p><span style="font-size: 14pt;">EX. <a href="/google_2stp_auth#!#no2">スマートフォンをお持ちでない方の2段階認証設定方法</a></span></p>
+<p>&nbsp;</p>
+<h3>うまくいかない・準備できないときは？</h3>
+<p>oshiete@sic.shibaura-it.ac.jp へご連絡ください<br />※学生用問い合わせMLは学生スタッフが返信いたします。内容にはご注意ください。</p>
+<p>メール内には、下記の項目を入力してください。ない場合は空白で構いません。</p>
+<p>ｺﾋﾟﾍﾟ-------------</p>
+<p>注意事項の確認済み:　(〇 または &times;)</p>
+<p>学籍番号: (学生のみ)<br />所属：<br />氏名：<br />問題の発生日時：<br />使用OS：<br />使用ブラウザ：<br />その端末の所有者：（個人・研究室・PC教室など）<br />お問い合わせ内容：<br />スクリーンショットがあればそれの説明：<br />-------------------</p>
+<p>お問い合わせ方法の詳細につきましては<a href="/otoiawase">こちら</a>をご覧ください。</p>
+<p>&nbsp;</p>	</article>
+	</div>
+</section>
+</div></div>
+</div>
+				
+							</div>
+
+					</main>
+
+		<footer id="nc-system-footer" role="contentinfo">
+	<div class="box-footer">
+		<div class="copyright">Center for Science Information</div>
+	</div>
+</footer>
+
+<script type="text/javascript">
+$(function() {
+	$(document).on('keypress', 'input:not(.allow-submit)', function(event) {
+		return event.which !== 13;
+	});
+	$('article > blockquote').css('display', 'none');
+	$('<button class="btn btn-default nc-btn-blockquote"><span class="glyphicon glyphicon-option-horizontal" aria-hidden="true"></span> </button>')
+		.insertBefore('article > blockquote').on('click', function(event) {
+			$(this).next('blockquote').toggle();
+		});
+});
+</script>
+
+			</body>
+</html>
