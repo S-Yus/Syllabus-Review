@@ -18,7 +18,7 @@ import { SETTING_KEYS, setSetting } from "@/server/repositories/settings-reposit
  * - 原則として週 1 回更新（投稿直後の統計変化から個人の回答を推測されるリスクを軽減）。
  *   公開中の統計は、新規投稿が PRIVACY_MIN_CELL_SIZE 件以上たまるまで据え置く（scheduledMembers）
  * - 削除・非公開時は直前スナップショットの構成から該当レビューを除いて即時再計算する。このとき前回の公開値との差には
- *   そのレビュー 1 件の寄与だけが現れ、個別レビューの一覧に出ない GPA 帯・獲得成績が分かるため（監査 STAT-07）、
+ *   そのレビュー 1 件の寄与だけが現れ、個別レビューの一覧に出ない GPA 帯・獲得成績が分かるため（監査 STAT-04）、
  *   変更（追加・削除・編集）が PRIVACY_MIN_CELL_SIZE 件以上たまる定期更新まで、GPA 帯別の集計と成績分布を出さない（holdSensitive）
  */
 
@@ -366,7 +366,7 @@ export async function removeReviewFromSnapshots(offeringId: string, courseId: st
 /**
  * 定期更新で公開する構成員を決める。前回の公開値が見えていた場合、前回の完全な公開以降の変更
  * （新規投稿・編集・保留中の削除）が PRIVACY_MIN_CELL_SIZE 件未満なら、前回の構成員（現在も公開中のもの）のまま据え置く。
- * 1 件だけ増えた・変わった前後の公開値の差から、その 1 件の回答（成績区分・GPA 帯・難易度など）が分かるため（監査 STAT-02・STAT-07）。
+ * 1 件だけ増えた・変わった前後の公開値の差から、その 1 件の回答（成績区分・GPA 帯・難易度など）が分かるため（監査 STAT-02・STAT-04）。
  * 据え置き中に編集・削除が反映される場合は、GPA 帯別の集計と成績分布を出さない（pendingChanges > 0）。
  * 返り値の memberIds が undefined なら「現在の公開中レビュー全体で再計算する」。
  */

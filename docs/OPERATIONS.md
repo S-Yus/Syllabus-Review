@@ -8,12 +8,18 @@
 |---|---|---|
 | 統計スナップショット | 毎週月曜 04:00 JST 以降（前回から 7 日を超えた場合も実行） | 全開講クラス・科目の内部層／公開層を再計算 |
 | 保持期間処理 | 毎日 03:00 JST 以降 | 35 日経過の重複防止キー、解決後 90 日の通報、180 日の監査ログ、期限切れの権利者依頼・登録トークンを削除 |
+| 挿入順の痕跡の除去 | 保持期間処理の直後（毎日） | レビュー・重複防止キー・通報など 6 表の xmin を揃え、ランダムな主キー順に並べ替え（CLUSTER。対象表を短時間ロック） |
+| WAL の切り替え | 毎時・日次処理の後 | `pg_switch_wal()` と `CHECKPOINT`。postgres は `wal_recycle=off` で不要な WAL を削除 |
+
+挿入順の痕跡の除去と WAL の切り替えに失敗すると `job.storage_hygiene_failed`（warn）が出ます（DB 利用者に権限がない場合など）。
+理由は docs/TIMING_PRIVACY.md。
 
 worker は Redis のロック（`job:lock`）で多重実行を防ぎ、1 分ごとに実行要否を判定します。最終実行結果は管理画面「システム」に表示されます。
 手動実行する場合は次を使います。
 
 ```bash
 C run --rm worker node --import tsx scripts/run-job.ts statistics
+C run --rm worker node --import tsx scripts/run-job.ts storage-hygiene
 ```
 
 ## 管理画面（/admin）
@@ -68,6 +74,8 @@ C run --rm worker node --import tsx scripts/run-job.ts statistics
 C exec -T postgres pg_dump -U sit -d sit_reviews -Fc > backup-$(date +%F).dump
 ```
 
+- **04:00 JST 以降（日次の挿入順の痕跡の除去の後）に取る**。それより前のダンプには、その日の投稿の順序が行順として残る（docs/TIMING_PRIVACY.md）。
+- WAL アーカイブ・ベースバックアップ（物理バックアップ）は導入しない。COMMIT 時刻が長期保存されるため。導入する場合は TIMING_PRIVACY の再評価が必要。
 - 暗号化して保管し、**保持は 30 日以内**（保持期間処理で削除したデータが長期間残らないように）。
 - Redis はバックアップしない（揮発データのみ）。
 - 復元手順を少なくとも四半期に 1 回試験する。

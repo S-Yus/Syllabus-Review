@@ -11,6 +11,9 @@ import * as reviewsRoute from "@/app/api/reviews/route";
 import * as formSessionRoute from "@/app/api/reviews/form-session/route";
 import { getDb } from "@/server/db/client";
 import { getRedis } from "@/server/redis/client";
+import { RedisKeys } from "@/server/redis/keys";
+import { dashboard } from "@/server/services/moderation-service";
+import { AUTOHIDE_CAP_REASON } from "@/server/services/report-service";
 import { validFields } from "../helpers/fixtures";
 import { CONFIRMATIONS, backdateFormSession, captureMail, createOffering, insertPublishedReviews, login, submitReview } from "../helpers/flows";
 import { TestClient } from "../helpers/http";
@@ -110,6 +113,28 @@ describe("ABUSE-04 通報の悪用（KNOWN：プライバシー優先の設計�
     expect(r.status).toBe(200);
     const after = await getDb().review.findUniqueOrThrow({ where: { id: target.id } });
     expect(after.commentStatus).toBe("PENDING");
+  });
+
+  it("修正後：即時非表示はサイト全体で 1 時間あたりの上限まで。超過分は非表示にせず、管理画面で警告する", async () => {
+    const a = await createOffering();
+    await insertPublishedReviews(a.offering.id, 1, () => ({ comment: "課題は毎週あるが丁寧に解説してくれる授業でした。" }));
+    const target = await getDb().review.findFirstOrThrow({ where: { offeringId: a.offering.id } });
+    // 上限（20 件/時）に達した状態を作る
+    const key = RedisKeys.rateLimit("report_autohide", "autohide_1h", "global");
+    await getRedis().set(key, "20", "EX", 3600);
+    const c = await login(new TestClient("198.51.100.54"));
+    const r = await c.call(reportRoute.POST, { params: { id: target.id }, body: { reason: "PERSONAL_INFORMATION" } });
+    expect(r.status).toBe(200);
+    const after = await getDb().review.findUniqueOrThrow({ where: { id: target.id } });
+    expect(after.commentStatus).toBe("APPROVED");
+    const flag = await getDb().reviewFlag.findFirstOrThrow({ where: { reviewId: target.id, flagType: "USER_REPORT" } });
+    expect(flag.reasonCode).toBe(AUTOHIDE_CAP_REASON);
+    expect(flag.severity).toBe("HIGH");
+    const d = await dashboard();
+    expect(d.autoHideCapExceeded).toBe(1);
+    expect(d.personalInfoReportsToday).toBe(1);
+    // 計数キーはサイト全体で 1 つ（通報者・対象を含まない）で、TTL つき
+    expect(await getRedis().ttl(key)).toBeGreaterThan(0);
   });
 });
 

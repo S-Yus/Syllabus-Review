@@ -79,7 +79,7 @@ describe("STAT-03 年度横断集計と開講クラス集計の差分で非表�
   });
 });
 
-describe("STAT-07 削除・編集の前後の差から、個別一覧に出ない GPA 帯・獲得成績を特定できない", () => {
+describe("STAT-04 削除・編集の前後の差から、個別一覧に出ない GPA 帯・獲得成績を特定できない", () => {
   type Full = NonNullable<Stats> & { sensitiveHold?: boolean; gpaDifficultyCorrelation?: number | null };
   const twoBands = (i: number) => ({
     gpaBand: (i % 2 === 0 ? "FROM_3_0_TO_3_4" : "FROM_2_5_TO_2_9") as "FROM_3_0_TO_3_4" | "FROM_2_5_TO_2_9",

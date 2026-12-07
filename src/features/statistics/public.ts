@@ -163,7 +163,7 @@ export function buildPublicStatistics(input: {
   forceSuppress?: boolean;
   /**
    * 削除・非公開・編集の後、前回の公開値との差に変更されたレビュー 1 件の寄与だけが現れる間は、
-   * 個別レビューの一覧に出ない属性（GPA 帯・獲得成績）を含む部分を出さない（Phase 2E の削除前後の比較、監査 STAT-07）。
+   * 個別レビューの一覧に出ない属性（GPA 帯・獲得成績）を含む部分を出さない（Phase 2E の削除前後の比較、監査 STAT-04）。
    */
   holdSensitive?: boolean;
 }): PublicStatisticsPayload {

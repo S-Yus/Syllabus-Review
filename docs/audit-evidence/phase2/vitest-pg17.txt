@@ -1,0 +1,250 @@
+# Phase 2G: pnpm vitest run --reporter=verbose（unit＋integration＋security＋audit）2026-12-07T14:14:44Z
+# commit base: 73cc6db + 作業ツリー（Phase 2F の残り・文書。この後コミット）
+# DB: PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+# Redis: Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+
+ RUN  v5.1.2 /home/user/Syllabus-Review
+
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 矛盾のない回答は通る 2ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 出席確認なしなのに確認方法あり 1ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 「なし」と他の方法の同時選択 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 期末試験なしなのに持ち込み条件あり 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 試験ありなのに『試験なし』 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 配点合計が 100% 超 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 正確な配点で合計が 100% でない 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 未選択の評価方法への配点 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 中止したのに S〜C 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 成績未確定なのに確定成績 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 回答の明確な矛盾（422） > 確定済みなのに『未定』 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 自由記述 > 300 文字（書記素）まで許可 12ms
+ ✓ |unit| tests/unit/schema.test.ts > 自由記述 > 絵文字の結合文字列を 1 文字として数える 1ms
+ ✓ |unit| tests/unit/schema.test.ts > 自由記述 > NFKC 正規化とゼロ幅文字の除去 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 自由記述 > 制御文字を拒否 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 自由記述 > 空白のみは null 扱い 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 投稿リクエスト > 確認事項がすべて true でなければ拒否 2ms
+ ✓ |unit| tests/unit/schema.test.ts > 投稿リクエスト > 未知のフィールド（例: email）を拒否 0ms
+ ✓ |unit| tests/unit/schema.test.ts > 投稿リクエスト > 一部の評価方法だけに配点を入力できる（回帰テスト：網羅的 record にしない） 1ms
+ ✓ |unit| tests/unit/schema.test.ts > 投稿リクエスト > 評価は 1〜5 の整数 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 品質スコアと公開判定 > 問題のない回答は 100 点で公開 2ms
+ ✓ |unit| tests/unit/scoring.test.ts > 品質スコアと公開判定 > 自由記述は既定で承認制（PENDING） 11ms
+ ✓ |unit| tests/unit/scoring.test.ts > 品質スコアと公開判定 > 検証済み時間割と曜日が矛盾すると減点 1ms
+ ✓ |unit| tests/unit/scoring.test.ts > 品質スコアと公開判定 > 未検証の時間割との不一致は減点しない 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 品質スコアと公開判定 > 公式の成績公開日より前の確定成績は保留（減点なし） 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 品質スコアと公開判定 > 閾値：85 以上は通常重み、65〜84 は低重みで公開、65 未満は審査待ち 1ms
+ ✓ |unit| tests/unit/scoring.test.ts > 品質スコアと公開判定 > カテゴリ別の減点上限を適用 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 統計的シグナルは単独では減点しない > 外れ値のみ → 減点 0（INFO） 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 統計的シグナルは単独では減点しない > 外れ値 + 独立した行動異常 → 統計カテゴリ上限内で減点 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 統計的シグナルは単独では減点しない > MAD=0 の参照データでも例外を出さない 1ms
+ ✓ |unit| tests/unit/scoring.test.ts > GPA 帯の不変性（高 GPA 優遇・低 GPA 減点をしない） > GPA 帯だけを変えても品質スコア・公開判定は同一 1ms
+ ✓ |unit| tests/unit/scoring.test.ts > GPA 帯の不変性（高 GPA 優遇・低 GPA 減点をしない） > GPA 帯別の分布変化があっても減点しない（INFO のみ） 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 自由記述の安全性 > 連絡は someone@example.com まで → 投稿拒否（EMAIL_ADDRESS） 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 自由記述の安全性 > 詳しくは https://example.com を参照 → 投稿拒否（URL） 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 自由記述の安全性 > 090-1234-5678 に電話 → 投稿拒否（PHONE_NUMBER） 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 自由記述の安全性 > <script>alert(1)</script> → 投稿拒否（HTML_MARKUP） 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 自由記述の安全性 > 問題のない文章は拒否しない 0ms
+ ✓ |unit| tests/unit/scoring.test.ts > 重複テキスト > 同一講義の完全一致コメントは減点 0ms
+ ✓ |unit| tests/unit/import-parse.test.ts > 科目マスタ CSV の検証 > サンプル CSV はエラーなし 16ms
+ ✓ |unit| tests/unit/import-parse.test.ts > 科目マスタ CSV の検証 > 正常な行を解析し、既定値を補う 2ms
+ ✓ |unit| tests/unit/import-parse.test.ts > 科目マスタ CSV の検証 > エラーに行番号を付ける 2ms
+ ✓ |unit| tests/unit/import-parse.test.ts > 科目マスタ CSV の検証 > 開講クラスの重複を検出 4ms
+ ✓ |unit| tests/unit/import-parse.test.ts > 科目マスタ CSV の検証 > 同一 external_key に異なる表示名があればエラー（自動統合しない） 1ms
+ ✓ |unit| tests/unit/import-parse.test.ts > 科目マスタ CSV の検証 > 公式シラバス以外の URL を拒否 2ms
+ ✓ |unit| tests/unit/import-parse.test.ts > 科目マスタ CSV の検証 > 日付の前後関係と列の過不足を検証 1ms
+ ✓ |unit| tests/unit/crypto.test.ts > crypto > OTP は常に 8 桁の数字（先頭 0 を保持） 14ms
+ ✓ |unit| tests/unit/crypto.test.ts > crypto > OTP の先頭桁は 0〜9 に分布する（先頭 0 が欠落しない） 7ms
+ ✓ |unit| tests/unit/crypto.test.ts > crypto > encodeParts は区切り文字による連結衝突を起こさない 1ms
+ ✓ |unit| tests/unit/crypto.test.ts > crypto > 用途ラベルが異なれば同じ鍵・入力でも HMAC が異なる（ドメイン分離） 0ms
+ ✓ |unit| tests/unit/crypto.test.ts > crypto > constantTimeEqual は長さが異なっても例外を投げない 0ms
+ ✓ |unit| tests/unit/crypto.test.ts > crypto > トークン形式の検証 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 件数の区間表示 > 3 → 10件未満 1ms
+ ✓ |unit| tests/unit/privacy.test.ts > 件数の区間表示 > 10 → 10〜19件 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 件数の区間表示 > 19 → 10〜19件 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 件数の区間表示 > 20 → 20〜49件 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 件数の区間表示 > 99 → 50〜99件 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 件数の区間表示 > 100 → 100件以上 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 補完的抑制 > 差し引きで少数グループが逆算できる場合は追加で非表示 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 補完的抑制 > 非表示グループがなければそのまま 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 補完的抑制 > 残余が minGroup 以上なら追加抑制しない 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 成績分布の公開 > 有効回答 10 件未満は非表示 1ms
+ ✓ |unit| tests/unit/privacy.test.ts > 成績分布の公開 > 全カテゴリ 5 件以上なら詳細区分 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 成績分布の公開 > 少数セルがあれば統合区分（非表示セルを作らない） 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 成績分布の公開 > 全員同一成績は同質性による推定を防ぐため詳細を出さない 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 成績分布の公開 > 全員不可は非表示 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 成績分布の公開 > 不可が 1〜4 件なら合格/不可でも非表示 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 割合の刻み（Phase 2E） > 公開既定は 10% 刻み 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 割合の刻み（Phase 2E） > 合計は常に 100 で、すべて step の倍数 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 割合の刻み（Phase 2E） > step=1 は従来の最大剰余法と一致 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 割合の刻み（Phase 2E） > 1 件の差が 10% 刻みでは見えないことがある（10〜19 件の区間） 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 割合の刻み（Phase 2E） > 全件 0 は 0、step が 100 を割り切らなければ例外 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > 割合の刻み（Phase 2E） > 成績分布の公開値も 10% 刻み 0ms
+ ✓ |unit| tests/unit/privacy.test.ts > ばらつきの目安（件数区間のみから決まる） > 区間ごとに固定の文言で、件数そのものは含まない 1ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 十分な強度の独立した鍵なら起動できる 7ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > NODE_ENV の未設定を拒否（開発用の緩い検証に落ちない。監査 ENV-01） 1ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 鍵の未設定を拒否 0ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 短い鍵を拒否 0ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 開発用・プレースホルダ値を拒否 1ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 用途間の鍵の使い回しを拒否 1ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 本番の http オリジンを拒否（ループバックのみ例外） 1ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 管理者 WebAuthn の origin が APP_ORIGIN と異なれば拒否 0ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 本番でプライバシー閾値の引き下げを拒否 1ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 学生パターンはアンカー必須 0ms
+ ✓ |unit| tests/unit/env.test.ts > 環境変数の検証（本番では fail-closed） > 開発環境でも 16 文字未満の鍵は拒否 0ms
+ ✓ |unit| tests/unit/robust.test.ts > 頑健な集計量 > 重み付き分位点 1ms
+ ✓ |unit| tests/unit/robust.test.ts > 頑健な集計量 > トリム平均：α=0 は重み付き平均、等重みで両端を除く 1ms
+ ✓ |unit| tests/unit/robust.test.ts > 頑健な集計量 > トリム平均：境界の要素は重みを按分する 0ms
+ ✓ |unit| tests/unit/robust.test.ts > 頑健な集計量 > ウィンザー化平均は外れ値を分位点に切り詰める 0ms
+ ✓ |unit| tests/unit/robust.test.ts > 頑健な集計量 > Huber：外れ値の影響を減らし、尺度 0 でも発散しない 0ms
+ ✓ |unit| tests/unit/robust.test.ts > 頑健な集計量 > 重み付き中央値は要素単位の影響を返さない 0ms
+ ✓ |unit| tests/unit/robust.test.ts > 頑健な集計量 > 事前平均への縮小：件数が少ないほど事前平均に寄る 0ms
+ ✓ |unit| tests/unit/robust.test.ts > 頑健な集計量 > Dirichlet 事後平均・全変動距離 0ms
+ ✓ |unit| tests/unit/aggregate.test.ts > 重み付き集計 > 重みは q × f（GPA 帯を含まない） 1ms
+ ✓ |unit| tests/unit/aggregate.test.ts > 重み付き集計 > GPA 帯を入れ替えても全体集計は変わらない 2ms
+ ✓ |unit| tests/unit/aggregate.test.ts > 重み付き集計 > 未定・単位認定・該当なしは成績分布の分母から除外 0ms
+ ✓ |unit| tests/unit/aggregate.test.ts > 重み付き集計 > 低品質・古いレビューほど重みが小さい 0ms
+ ✓ |unit| tests/unit/aggregate.test.ts > 重み付き集計 > UNKNOWN 回答は事実分布から除外 0ms
+ ✓ |unit| tests/unit/aggregate.test.ts > データ充実度 > 式どおりに計算し 0〜100 に収まる 0ms
+ ✓ |unit| tests/unit/aggregate.test.ts > データ充実度 > プライバシー基準未達はスコアに関係なく秘匿ラベル 0ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > 中央値・重み付き中央値 1ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > MAD と robust z（MAD=0 は null） 0ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > IQR 判定（IQR=0 は判定しない） 0ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > 有効サンプルサイズ 0ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > 重み付き平均 0ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > Jensen-Shannon は対称で 0〜1（底 2） 0ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > Spearman 相関 0ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > 最大剰余法の丸めは合計 100 1ms
+ ✓ |unit| tests/unit/stats.test.ts > 統計関数 > shingle の Jaccard 1ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@shibaura-it.ac.jp → true 1ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > ST123456@SHIBAURA-IT.AC.JP → true 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 >   st123456@shibaura-it.ac.jp   → true 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@sub.shibaura-it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@shibaura-it.ac.jp.evil.example → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@evilshibaura-it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@shibaura-it.ac.jp@evil.example → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456+alias@shibaura-it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@shibaura‐it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@ѕhibaura-it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@shibaura-it.ac.jp
+Bcc: x@example.com → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@xn--shibaura-it-9z3b.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > ｓｔ123456@shibaura-it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456＠shibaura-it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456@shibaura-it.ac.jp. → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st..123456@shibaura-it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > @shibaura-it.ac.jp → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > st123456 → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 >  → false 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > 正規化後の小文字アドレスを返す 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > 学生パターン一致を判定する（パターンは運営者設定。ここではテスト用の架空形式） 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > 学生パターン必須設定では学生形式以外を拒否する 0ms
+ ✓ |unit| tests/unit/email.test.ts > 大学メールの検証 > 極端に長い入力を拒否する 0ms
+ ✓ |unit| tests/unit/logger.test.ts > ログに個人情報を出さない > 許可リスト外のキーは出力しない 2ms
+ ✓ |unit| tests/unit/logger.test.ts > ログに個人情報を出さない > 許可キーでも個人情報らしき値は伏せる 1ms
+ ✓ |unit| tests/unit/logger.test.ts > ログに個人情報を出さない > 実際の出力行に機微情報が含まれない 1ms
+ ✓ |unit| tests/unit/schedule.test.ts > ワーカーのスケジュール > 月曜 04:00 JST 以降に統計を 1 回実行 2ms
+ ✓ |unit| tests/unit/schedule.test.ts > ワーカーのスケジュール > 月曜以外は実行しない（月曜を取りこぼして 7 日を超えた場合を除く） 0ms
+ ✓ |unit| tests/unit/schedule.test.ts > ワーカーのスケジュール > 保持期間処理は毎日 03:00 JST 以降に 1 回 0ms
+ ✓ |unit| tests/unit/freshness.test.ts > 時間減衰（半減期 2 年・講義終了日起点） > 終了直後は 1 1ms
+ ✓ |unit| tests/unit/freshness.test.ts > 時間減衰（半減期 2 年・講義終了日起点） > 2 年後は 0.5 0ms
+ ✓ |unit| tests/unit/freshness.test.ts > 時間減衰（半減期 2 年・講義終了日起点） > 4 年後は 0.25 0ms
+ ✓ |unit| tests/unit/freshness.test.ts > 時間減衰（半減期 2 年・講義終了日起点） > 未来の終了日は 1 を超えない 0ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 学生機能が無効（本番で学生形式が未確認）の間は認証メールを送らない（フェイルクローズ） 143ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 8 桁のコードを送信し、正しいコードでセッション Cookie を発行する 36ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 使用済みコードは再利用できない 28ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 5 回失敗するとロックされ、正しいコードでも認証できない 30ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 並列で正しいコードを送っても成功は 1 回だけ（原子的消費） 28ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 上限内の誤り 4 回 + 並列の正解は 1 回だけ成功 29ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 期限切れのコードは拒否（エラーは存在有無を区別しない） 50ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 形式不正の OTP は試行回数を消費せず 422 29ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 同一アドレスへの連続送信は 60 秒制限（429 + Retry-After） 29ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 再送時は前回のコードを無効化する 33ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 大学ドメイン以外を拒否: st100001@sub.shibaura-it.ac.jp 25ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 大学ドメイン以外を拒否: st100001@shibaura-it.ac.jp.example.com 26ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 大学ドメイン以外を拒否: st100001+x@shibaura-it.ac.jp 24ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 大学ドメイン以外を拒否: someone@example.com 25ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > メール送信失敗時は 502 とし、コードを残さない 27ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > 学生形式でない大学アドレスは閲覧のみ（投稿系は 403） 67ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > ログアウトでサーバー側セッションを破棄する 28ms
+ ✓ |integration| tests/integration/auth.test.ts > メール OTP 認証 > Redis 停止時は fail-closed（503） 2028ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-01 公開統計から正確な件数を復元できない > 件数区間（10〜19件）の内側の正確な件数が effectiveSampleSize として漏れない 311ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-02 週次スナップショットの差分から 1 件の回答を特定できない > 前回スナップショット後の新規投稿が少数（最小セル未満）の場合は公開統計を更新しない 154ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-03 年度横断集計と開講クラス集計の差分で非表示の開講クラスを逆算できない > 非表示（10 件未満）の開講クラスを含む年度横断集計と、表示中の開講クラス集計の両方は公開されない 128ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-04 削除・編集の前後の差から、個別一覧に出ない GPA 帯・獲得成績を特定できない > 公開中のレビューを削除すると即時に除外し、次の定期更新まで GPA 帯別・成績分布・相関を出さない 177ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-04 削除・編集の前後の差から、個別一覧に出ない GPA 帯・獲得成績を特定できない > 保留は変更が最小セル件数（5）たまった定期更新で解除される 272ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-04 削除・編集の前後の差から、個別一覧に出ない GPA 帯・獲得成績を特定できない > 公開中のレビューの編集も、次の定期更新で GPA 帯別を保留にする（編集 1 件の前後差を出さない） 188ms
+ ✓ |integration| tests/audit/statistics-privacy.test.ts > STAT-04 削除・編集の前後の差から、個別一覧に出ない GPA 帯・獲得成績を特定できない > 構成員でない（定期更新前の）レビューの削除では公開値を変えない 136ms
+ ✓ |integration| tests/integration/reviews.test.ts > レビュー投稿 > 投稿でき、管理用シークレットは一度だけ返され DB にはハッシュのみ保存される 237ms
+ ✓ |integration| tests/integration/reviews.test.ts > レビュー投稿 > 同じ匿名セッションから同一講義に 2 回目は 409 98ms
+ ✓ |integration| tests/integration/reviews.test.ts > レビュー投稿 > 同時送信でも 1 件しか登録されない 125ms
+ ✓ |integration| tests/integration/reviews.test.ts > レビュー投稿 > 同じフォーム ID・ノンスでの再送は同一結果を返す（冪等） 87ms
+ ✓ |integration| tests/integration/reviews.test.ts > レビュー投稿 > 開講前の講義には投稿できない 58ms
+ ✓ |integration| tests/integration/reviews.test.ts > レビュー投稿 > 明確な矛盾は 422、個人情報を含む自由記述は拒否 91ms
+ ✓ |integration| tests/integration/reviews.test.ts > レビュー投稿 > 自由記述は承認されるまで公開されない 67ms
+ ✓ |integration| tests/integration/reviews.test.ts > 投稿の管理（編集・削除） > シークレット不一致と存在しない ID は同じ 403 71ms
+ ✓ |integration| tests/integration/reviews.test.ts > 投稿の管理（編集・削除） > 別の匿名セッションからでもシークレットがあれば管理できる（セッションと投稿を結び付けない） 69ms
+ ✓ |integration| tests/integration/reviews.test.ts > 投稿の管理（編集・削除） > 同じ版からの同時編集は一方が 409 79ms
+ ✓ |integration| tests/integration/reviews.test.ts > 投稿の管理（編集・削除） > 成績を未定から確定に更新できる 81ms
+ ✓ |integration| tests/integration/reviews.test.ts > 投稿の管理（編集・削除） > 削除すると公開一覧と統計から直ちに除外される 192ms
+ ✓ |integration| tests/integration/reviews.test.ts > 公開レビュー一覧 > 公開済みが 10 件未満なら一覧を出さない 68ms
+ ✓ |integration| tests/integration/reviews.test.ts > 公開レビュー一覧 > GPA 帯・成績・日付・品質スコアを個別レビューに含めない 101ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 通報 > 公開レビューを通報でき、同じセッションからの重複通報は 409 236ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 通報 > 個人情報の通報で承認済み自由記述を即時に審査待ちへ戻す 75ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 通報 > 権利者の削除依頼は認証不要で受け付け、外部 URL は保存しない 33ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 管理者 > 管理 API は学生セッションでは使えない 31ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 管理者 > 審査キューに学生の個人情報・セッション・投稿者単位の情報を含めない 148ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 管理者 > 自由記述の承認・レビュー非公開を監査ログに記録する 91ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 管理者 > 管理 API も CSRF トークン必須 28ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 管理者 > 投稿受付を緊急停止すると新規投稿は 503 相当で拒否 60ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 管理者 > シラバス URL は公式ドメインの https のみ 49ms
+ ✓ |integration| tests/integration/reports-admin.test.ts > 管理者 > 無効化された管理者のセッションは直ちに使えなくなる 30ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-01 再認証による重複投稿（KNOWN：設計上の制約） > KNOWN: 同じメールアドレスで再ログインすると同じ開講クラスに再投稿できる 261ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-05 OTP 要求のメール単位の制限は UTC の日付境界でリセットされない > 日付境界の直前・直後の連続要求は 60 秒ルールで拒否される 35ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-02 編集で行動異常フラグを消して審査を回避できない > 短時間入力・連投のフラグは内容を変えない編集で消えず、品質スコアも上がらない 108ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-03 拒否された投稿で集中投稿カウンタを汚染し、正当な投稿を減点させられない > 自由記述の禁止内容で拒否された送信は burst カウンタに加算されない 163ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-04 通報の悪用（KNOWN：プライバシー優先の設計） > KNOWN: 1 件の個人情報通報で承認済み自由記述が審査まで非表示になる 53ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-04 通報の悪用（KNOWN：プライバシー優先の設計） > 修正後：即時非表示はサイト全体で 1 時間あたりの上限まで。超過分は非表示にせず、管理画面で警告する 72ms
+ ✓ |integration| tests/audit/abuse.test.ts > RACE-01 同時投稿 > 同一セッションから同一開講クラスへの並列投稿は 1 件だけ成功する 96ms
+ ✓ |integration| tests/audit/abuse.test.ts > RACE-01 同時投稿 > 同じフォームの二重送信は同じ結果を返し、レビューは 1 件のみ 72ms
+ ✓ |integration| tests/integration/statistics.test.ts > 公開統計のプライバシー > 10 件未満の講義は統計を表示しない 285ms
+ ✓ |integration| tests/integration/statistics.test.ts > 公開統計のプライバシー > 少数の GPA 帯は非表示、差し引きで逆算できる帯も補完的に非表示 176ms
+ ✓ |integration| tests/integration/statistics.test.ts > 公開統計のプライバシー > 公開 DTO に正確な件数・レビュー ID を含めない 119ms
+ ✓ |integration| tests/integration/statistics.test.ts > 公開統計のプライバシー > 全員が同じ成績の講義は細かい成績分布を出さない 105ms
+ ✓ |integration| tests/integration/statistics.test.ts > 公開統計のプライバシー > 新規投稿は週次スナップショットまで公開統計に反映しない 130ms
+ ✓ |integration| tests/integration/storage-hygiene.test.ts > DB の挿入順の痕跡の除去（Phase 2F） > 別々のトランザクションで投稿された行の xmin と物理的な並びから挿入順が分かる → 処理後は分からない 212ms
+ ✓ |integration| tests/integration/storage-hygiene.test.ts > DB の挿入順の痕跡の除去（Phase 2F） > 対象の表がすべて存在し、行がなくても失敗しない 48ms
+ ✓ |integration| tests/integration/storage-hygiene.test.ts > DB の挿入順の痕跡の除去（Phase 2F） > WAL の切り替えとチェックポイントが実行できる（テスト DB の利用者は権限を持つ） 614ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > 更新系は Origin が一致しなければ 403（欠落も拒否） 171ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > セッションを使う更新系は CSRF トークン必須 82ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > JSON 以外（text/plain・multipart・フォーム）は 415 63ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > サイズ上限を超えるボディは 413 59ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > 未知のフィールドは 422（mass assignment 防止） 120ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > 不正な ID は 404、他人のレビューの状態は 403（列挙不可） 82ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > 未認証では講義情報を取得できない 50ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > API 応答は共有キャッシュ禁止・nosniff 58ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > SQL インジェクション的な検索語・LIKE ワイルドカードを文字どおりに扱う 167ms
+ ✓ |integration| tests/security/http.test.ts > リクエストの検証 > 検索のページサイズ上限を超える要求は拒否 67ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-01 Redis のセッションから講義横断の投稿を結び付けられない > 運営者が Redis＋秘密鍵＋DB を持っていても、同一セッションの 2 講義への投稿を結び付けられない 317ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-01 Redis のセッションから講義横断の投稿を結び付けられない > セッションのトークン更新（24 時間）後も重複投稿防止は維持される（匿名シークレットはトークンとともに引き継がれる） 85ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-02 投稿の正確な時刻をアプリのログに残さない > レビュー投稿の成功時に info ログを出力しない（Docker のログ時刻で投稿時刻が分かるため） 98ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-03 個別レビューは週次スナップショットまで公開一覧に出さない > 新規投稿は次回スナップショットまで一覧に現れない（投稿時刻の観測・差分を防ぐ） 210ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-04 PostgreSQL の物理層（記録のみ） > レビュー行と nullifier 行の xmin を比較した結果を記録する（修正後は nullifier が匿名シークレットなしでは無意味になることで緩和） 113ms
+ ✓ |integration| tests/integration/import.test.ts > CSV 取り込み（差分・適用・ロールバック） > 新規作成を計画・適用し、同じファイルの再適用は変更なし（冪等） 240ms
+ ✓ |integration| tests/integration/import.test.ts > CSV 取り込み（差分・適用・ロールバック） > 変更は before/after 付きの差分になり、ロールバックで元の値に戻る 109ms
+ ✓ |integration| tests/integration/import.test.ts > CSV 取り込み（差分・適用・ロールバック） > 後続バッチがある場合は古いバッチをロールバックできない 66ms
+ ✓ |integration| tests/integration/import.test.ts > CSV 取り込み（差分・適用・ロールバック） > レビューが紐付いた開講クラスはロールバックで削除しない（全体を中止） 59ms
+ ✓ |integration| tests/integration/import.test.ts > CSV 取り込み（差分・適用・ロールバック） > 検証エラーのあるファイルは適用できない（シラバス URL は大学シラバスの https のみ） 34ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > 禁止された個人情報・連結子の列が存在しない 134ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > 重複投稿防止キーとレビューを結ぶ列がない 49ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > レビューの日時は日付のみ（時刻を保存しない） 36ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > Prisma スキーマにも禁止フィールドがない 33ms
+ ✓ |integration| tests/security/redis-and-logs.test.ts > Redis の衛生 > すべてのキーに TTL があり、平文メール・IP・シークレットを含まない 255ms
+ ✓ |integration| tests/security/redis-and-logs.test.ts > ログへの漏えい > メール・OTP・Cookie・シークレット・IP・本文をログに出さない 107ms
+ ✓ |integration| tests/security/headers.test.ts > セキュリティヘッダ > CSP: nonce + strict-dynamic、外部スクリプト・埋め込み禁止 136ms
+ ✓ |integration| tests/security/headers.test.ts > セキュリティヘッダ > nonce はリクエストごとに異なる 36ms
+ ✓ |integration| tests/security/headers.test.ts > セキュリティヘッダ > その他のヘッダ 33ms
+ ✓ |integration| tests/integration/otp-leading-zero.test.ts > 先頭 0 の OTP > 先頭 0 を保持したまま送信・照合できる（数値変換しない） 149ms
+
+ Test Files  27 passed (27)
+      Tests  236 passed (236)
+   Start at  14:14:25
+   Duration  18.62s (tests 73%, setup 12%, import 11%, transform 3%)
+

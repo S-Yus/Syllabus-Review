@@ -6,6 +6,7 @@ import { getDb } from "@/server/db/client";
 import { getSetting, setSetting, SETTING_KEYS } from "@/server/repositories/settings-repository";
 import { recordModerationAction } from "./admin-auth-service";
 import { hardDeleteReview } from "./review-service";
+import { AUTOHIDE_CAP_REASON } from "./report-service";
 import {
   recomputeCourseCrossYearScheduled,
   recomputeOfferingScheduled,
@@ -45,7 +46,7 @@ export const reviewActionSchema = z
 export async function dashboard() {
   const db = getDb();
   const since = addDays(jstDate(), -7);
-  const [pendingReviews, pendingComments, openReports, flagGroups, burst, lastStats, lastRetention, paused, openRights] =
+  const [pendingReviews, pendingComments, openReports, flagGroups, burst, lastStats, lastRetention, paused, openRights, piToday, overCap] =
     await Promise.all([
       db.review.count({ where: { status: "PENDING" } }),
       db.review.count({ where: { commentStatus: "PENDING", status: { not: "DELETED" } } }),
@@ -62,6 +63,9 @@ export async function dashboard() {
       getSetting<unknown>(SETTING_KEYS.lastRetentionRun, null),
       getSetting<boolean>(SETTING_KEYS.submissionsPaused, false),
       db.rightsRequest.count({ where: { status: { not: "CLOSED" } } }),
+      // 通報の急増の警告用（件数のみ。監査 ABUSE-04）
+      db.report.count({ where: { reason: "PERSONAL_INFORMATION", createdDate: { gte: jstDate() } } }),
+      db.reviewFlag.count({ where: { reasonCode: AUTOHIDE_CAP_REASON, resolutionStatus: "OPEN" } }),
     ]);
   const offerings = await db.courseOffering.findMany({
     where: { id: { in: burst.map((b) => b.offeringId) } },
@@ -72,6 +76,8 @@ export async function dashboard() {
     pendingComments,
     openReports,
     openRightsRequests: openRights,
+    personalInfoReportsToday: piToday,
+    autoHideCapExceeded: overCap,
     flagCounts: flagGroups.map((g) => ({ flagType: g.flagType, count: g._count._all })),
     // 科目別の投稿集中状況（直近 7 日、開講クラス単位の集約件数のみ）
     submissionConcentration: burst.map((b) => {
@@ -274,7 +280,7 @@ export async function triggerRecompute(adminId: string, target: { offeringId?: s
   if (target.offeringId) {
     const o = await getDb().courseOffering.findUnique({ where: { id: target.offeringId }, select: { courseId: true } });
     if (!o) throw Errors.notFound("開講クラス");
-    // 定期更新と同じ規則で再計算する（手動の再計算で少数の変更の前後差が公開されないように。監査 STAT-02・STAT-07）
+    // 定期更新と同じ規則で再計算する（手動の再計算で少数の変更の前後差が公開されないように。監査 STAT-02・STAT-04）
     await recomputeOfferingScheduled(target.offeringId);
     await recomputeCourseCrossYearScheduled(o.courseId);
     await recordModerationAction({ adminId, targetType: "offering", targetId: target.offeringId, action: "RECOMPUTE", reasonCode: "OTHER" });
