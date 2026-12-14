@@ -26,3 +26,7 @@ scripts/loadtest.ts
 scripts/audit
 scripts/research
 research
+
+models
+secrets
+eval/moderation/results

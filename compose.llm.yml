@@ -1,0 +1,107 @@
+# ローカル LLM による自由記述確認（構成 A：アプリと同じ VPS で CPU 推論）
+#
+#   docker compose -f compose.yml -f compose.llm.yml up -d
+#
+# 方針（docs/LLM_DEPLOYMENT.md）
+# - 推論サーバーは内部ネットワーク `llm`（internal: true＝外向き通信なし・ポート公開なし）にだけ置く。
+#   到達できるのは app のみ。DB・Redis・メール・インターネットには到達できない。
+# - 推論サーバーに渡すのは自由記述の本文とガイドラインだけ。プロンプト・入出力をファイルに残さない
+#   （ログ無効、読み取り専用ファイルシステム、書き込み可能領域は小さな tmpfs のみ）。
+# - モデルの重みは ./models に事前に配置する（このファイルはダウンロードしない）。SHA-256 を
+#   MODERATION_LLM_MODEL_SHA256 と照合してから起動すること。
+# - イメージのタグは検証時点のもの。運用時はダイジェスト（@sha256:...）で固定すること（未検証：
+#   この環境では Docker デーモンがなく、ビルド・起動を確認していない）。
+#
+# .env.production に追加する設定（例）:
+#   MODERATION_LLM_PROVIDER=openai_compatible
+#   MODERATION_LLM_URL=http://llm:8080
+#   MODERATION_LLM_MODEL=qwen3-4b
+#   MODERATION_LLM_MODEL_REVISION=bc640142c66e1fdd12af0bd68f40445458f3869b
+#   MODERATION_LLM_QUANTIZATION=Q4_K_M
+#   MODERATION_LLM_MODEL_SHA256=7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+#   MODERATION_LLM_API_KEY=<openssl rand -base64 32 の値。secrets/llm_api_key と同じ>
+#   MODERATION_LLM_NO_THINK=true
+#   MODERATION_LLM_RESPONSE_FORMAT=json_schema
+#   MODERATION_LLM_TIMEOUT_MS=30000
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "2"
+
+services:
+  app:
+    networks: [edge, backend, llm]
+
+  # llama.cpp の OpenAI 互換サーバー（推奨）
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    restart: unless-stopped
+    logging: *logging
+    command:
+      - -m
+      - /models/${LLM_MODEL_FILE:-Qwen3-4B-Q4_K_M.gguf}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - -c
+      - "4096"
+      - -t
+      - "${LLM_THREADS:-2}"
+      - --parallel
+      - "1"
+      - -n
+      - "512"
+      - --jinja
+      - --api-key-file
+      - /run/secrets/llm_api_key
+      # 本文・プロンプトをログに出さない。Web UI は使わない
+      - --log-disable
+      - --no-webui
+    secrets: [llm_api_key]
+    volumes:
+      - ./models:/models:ro
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    networks: [llm]
+    deploy:
+      resources:
+        # 4B Q4_K_M で常駐 3〜4 GB 程度（実測は docs/LLM_EVALUATION.md）。app・DB の余裕を残すこと
+        limits: { cpus: "${LLM_CPUS:-2.0}", memory: 5G, pids: 128 }
+
+  # Ollama を使う場合（`--profile ollama`。MODERATION_LLM_PROVIDER=ollama、URL=http://ollama:11434）
+  # Ollama には API 認証がないため、この内部ネットワーク以外に置かないこと。
+  # モデルは別途 `ollama pull` で取得したボリュームを使う（実行時は外向き通信なし）。
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ollama]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: 10m
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_QUEUE: "8"
+    volumes:
+      - ollama_models:/root/.ollama
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    networks: [llm]
+    deploy:
+      resources:
+        limits: { cpus: "${LLM_CPUS:-2.0}", memory: 6G, pids: 256 }
+
+networks:
+  llm:
+    internal: true
+
+secrets:
+  llm_api_key:
+    file: ./secrets/llm_api_key
+
+volumes:
+  ollama_models:

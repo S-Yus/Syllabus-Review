@@ -17,3 +17,7 @@ backups/
 *.log
 .DS_Store
 /data/
+
+# ローカル LLM の重み・推論サーバーの API キー（コミットしない）
+/models/
+/secrets/
