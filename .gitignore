@@ -21,3 +21,6 @@ backups/
 # ローカル LLM の重み・推論サーバーの API キー（コミットしない）
 /models/
 /secrets/
+
+# 評価の結果（実行中は変化するため無視。確定した結果は git add -f で追加する）
+/eval/moderation/results/
