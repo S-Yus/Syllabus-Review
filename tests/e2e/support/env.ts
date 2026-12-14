@@ -14,17 +14,18 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
  * 「ポート使用中」で失敗する（別のサーバーにテストを流すことはない：reuseExistingServer: false）。
  */
 function allocatePorts(): void {
-  if (process.env.E2E_APP_PORT && process.env.E2E_SINK_SMTP_PORT && process.env.E2E_SINK_HTTP_PORT) return;
+  if (process.env.E2E_APP_PORT && process.env.E2E_SINK_SMTP_PORT && process.env.E2E_SINK_HTTP_PORT && process.env.E2E_LLM_PORT) return;
   const probe = `
     const net = require("node:net");
-    const servers = [0, 1, 2].map(() => net.createServer());
+    const servers = [0, 1, 2, 3].map(() => net.createServer());
     Promise.all(servers.map((s) => new Promise((r) => s.listen(0, "127.0.0.1", () => r(s.address().port)))))
       .then((ports) => { process.stdout.write(ports.join(",")); servers.forEach((s) => s.close()); });
   `;
-  const [app, smtp, http] = execFileSync(process.execPath, ["-e", probe]).toString().split(",");
+  const [app, smtp, http, llm] = execFileSync(process.execPath, ["-e", probe]).toString().split(",");
   process.env.E2E_APP_PORT ??= app;
   process.env.E2E_SINK_SMTP_PORT ??= smtp;
   process.env.E2E_SINK_HTTP_PORT ??= http;
+  process.env.E2E_LLM_PORT ??= llm;
 }
 allocatePorts();
 
@@ -32,6 +33,8 @@ export const E2E_PORT = Number(process.env.E2E_APP_PORT);
 export const E2E_ORIGIN = `http://localhost:${E2E_PORT}`;
 export const SINK_SMTP_PORT = Number(process.env.E2E_SINK_SMTP_PORT);
 export const SINK_HTTP_PORT = Number(process.env.E2E_SINK_HTTP_PORT);
+/** 自由記述確認用の推論サーバーのスタブ（OpenAI 互換。tests/e2e/support/llm-stub.ts） */
+export const LLM_STUB_PORT = Number(process.env.E2E_LLM_PORT);
 
 const FILE = "test-results/.e2e-env.json";
 const NAMES = [
@@ -43,13 +46,14 @@ const NAMES = [
   "REVIEW_RECEIPT_SECRET",
   "REPORT_NULLIFIER_SECRET",
   "ADMIN_SESSION_SECRET",
+  "MODERATION_LLM_API_KEY",
 ];
 
 export function e2eEnv(): Record<string, string> {
-  let secrets: Record<string, string>;
-  if (existsSync(FILE)) secrets = JSON.parse(readFileSync(FILE, "utf8"));
-  else {
-    secrets = Object.fromEntries(NAMES.map((n) => [n, randomBytes(32).toString("base64url")]));
+  const saved: Record<string, string> = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : {};
+  // 保存済みの値を優先し、足りない鍵（後から追加したもの）だけ生成して保存し直す
+  const secrets = { ...Object.fromEntries(NAMES.map((n) => [n, randomBytes(32).toString("base64url")])), ...saved };
+  if (NAMES.some((n) => !saved[n])) {
     mkdirSync("test-results", { recursive: true });
     writeFileSync(FILE, JSON.stringify(secrets), { mode: 0o600 });
   }
@@ -71,5 +75,9 @@ export function e2eEnv(): Record<string, string> {
     ADMIN_AUTH_CONFIG: JSON.stringify({ rpId: "localhost", rpName: "e2e", origin: E2E_ORIGIN }),
     TRUST_PROXY_HEADERS: "false",
     OPERATOR_CONTACT: "e2e@example.test",
+    MODERATION_LLM_PROVIDER: "openai_compatible",
+    MODERATION_LLM_URL: `http://127.0.0.1:${LLM_STUB_PORT}`,
+    MODERATION_LLM_MODEL: "e2e-stub",
+    MODERATION_LLM_TIMEOUT_MS: "5000",
   };
 }
