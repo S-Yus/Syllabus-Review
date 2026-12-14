@@ -196,6 +196,15 @@ describe("ModerationPolicyEngine（必須例）", () => {
     expect(o.autoApprovable).toBe(false);
   });
 
+  it("試験問題・教材・不正の語は LLM が見落としても人の確認（修正要求にはしない）", () => {
+    const o = decide("期末の模範解答を持っているので欲しい人は連絡して。", llmOut({}));
+    expect(o.decision).toBe("HUMAN_REVIEW");
+    expect(o.categories).toContain("EXAM_CONTENT_DISCLOSURE");
+    const legit = decide("過去問は配られないので、演習問題で対策が必要。", llmOut({}));
+    expect(legit.decision).toBe("HUMAN_REVIEW");
+    expect(legit.canRequestHumanReview).toBe(false);
+  });
+
   it("LLM 停止・無効時は HUMAN_REVIEW で自動公開しない", () => {
     for (const llm of [{ status: "unavailable", reason: "TIMEOUT", model: MODEL } as LlmResult, { status: "disabled", model: null } as LlmResult]) {
       const o = decide("説明が分かりにくい。", llm);

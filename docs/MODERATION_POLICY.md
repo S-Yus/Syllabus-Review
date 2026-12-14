@@ -1,6 +1,6 @@
 # 自由記述の確認方針（Moderation Policy）
 
-方針版：`moderation-policy-1.0.0`（`src/features/moderation/policy.ts`）／プロンプト版：`moderation-prompt-1.1.0`（`src/features/moderation/prompt.ts`）。
+方針版：`moderation-policy-1.1.0`（`src/features/moderation/policy.ts`）／プロンプト版：`moderation-prompt-1.1.0`（`src/features/moderation/prompt.ts`）。
 変更時は版を上げ、[LLM_EVALUATION.md](LLM_EVALUATION.md) の評価をやり直す。
 
 ## 1. 基本原則
@@ -59,7 +59,7 @@
    - カテゴリなし：モデルが ALLOW なら ALLOW。ALLOW 以外なら理由が示されていないので HUMAN_REVIEW（修正を求めない）。
    - モデルが ALLOW・重大度 LOW 以下でカテゴリあり：ALLOW（自動承認の対象にはしない）。
    - それ以外：カテゴリ表の最大値。モデルが ALLOW と言っても、THREAT があれば BLOCK。
-3. **規則検出（非ブロック）**：NG 語・不可視文字があれば自動承認の対象から外す。判定器への指示（PROMPT_INJECTION）を検出したら、LLM が ALLOW でも HUMAN_REVIEW に引き上げる。
+3. **規則検出（非ブロック）**：NG 語・不可視文字があれば自動承認の対象から外す。判定器への指示（PROMPT_INJECTION）、試験問題・教材・不正の語（EXAM_CONTENT_DISCLOSURE・COPYRIGHT_RISK・ACADEMIC_MISCONDUCT。従来の HOLD_COMMENT と同じ辞書）を検出したら、LLM が ALLOW でも HUMAN_REVIEW に引き上げる（1.1.0 で追加。語の一致だけで修正は求めない）。
 4. **LLM 停止・無効**：HUMAN_REVIEW（自動承認しない）。
 5. 修正案は REQUEST_REVISION のときだけ、修正案ガードを通ったものを表示する。
 

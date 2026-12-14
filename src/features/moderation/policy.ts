@@ -26,7 +26,10 @@ import {
  * 自由記述の判定は構造化回答の品質スコア・重みに影響させない（docs/MODERATION_POLICY.md §妥当性判定との分離）。
  */
 
-export const MODERATION_POLICY_VERSION = "moderation-policy-1.0.0";
+export const MODERATION_POLICY_VERSION = "moderation-policy-1.1.0";
+
+/** 規則検出だけで人の確認に引き上げるカテゴリ（policy 1.1.0） */
+const RULE_ESCALATION = new Set<ModerationCategory>(["EXAM_CONTENT_DISCLOSURE", "COPYRIGHT_RISK", "ACADEMIC_MISCONDUCT"]);
 
 /** カテゴリごとの最低限の判定 */
 export const CATEGORY_POLICY: Record<ModerationCategory, ModerationDecision> = {
@@ -161,8 +164,15 @@ export function decideModeration(input: PolicyInput): ModerationOutcome {
       categories.add("PROMPT_INJECTION");
       decision = maxDecision(decision, "HUMAN_REVIEW");
       messages.push(f.message);
+    } else if (RULE_ESCALATION.has(f.category)) {
+      // 試験問題・教材・不正の語は従来から管理者審査（HOLD_COMMENT）。LLM が見落としても人の確認に回す。
+      // 語の一致だけで修正を求めると正当な言及（「過去問は配られない」）まで直させるため、修正要求にはしない
+      categories.add(f.category);
+      decision = maxDecision(decision, "HUMAN_REVIEW");
     }
   }
+  // 修正案は修正を求める場合のみ（規則で人の確認に引き上げたら出さない）
+  if (decision !== "REQUEST_REVISION") suggestedRevision = null;
 
   if (decision !== "ALLOW") autoApprovable = false;
   if (decision === "ALLOW" && severity !== "NONE" && autoApprovable) severity = "NONE";

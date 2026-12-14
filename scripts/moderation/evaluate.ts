@@ -21,7 +21,8 @@ import { validateModerationOutput } from "@/features/moderation/validator";
 import { checkRevision } from "@/features/moderation/revision";
 import { SYSTEM_PROMPT, buildUserMessage, OUTPUT_JSON_SCHEMA, PROMPT_VERSION } from "@/features/moderation/prompt";
 import { OpenAICompatibleLocalProvider } from "@/server/moderation/providers/openai-compatible";
-import type { ModerationDecision, ModerationCategory } from "@/features/moderation/types";
+import type { LlmModerationOutput, ModerationDecision, ModerationCategory } from "@/features/moderation/types";
+import { MODERATION_POLICY_VERSION } from "@/features/moderation/policy";
 
 interface Item {
   id: string;
@@ -129,6 +130,9 @@ interface Row {
   shownSuggestion: string | null;
   droppedQuotes: number;
   text: string;
+  /** 検証済みの LLM 出力（方針を変えたときに LLM を呼ばずに再判定するため）。古い結果にはない */
+  llmOutput?: LlmModerationOutput | null;
+  policyVersion?: string;
 }
 
 async function main() {
@@ -137,8 +141,30 @@ async function main() {
     const prev: Row[] = readFileSync(join(outDir, "rows.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
     for (const r of prev) {
       const text = normalizeComment(r.text).text;
+      const pii = detectPersonalInformation(text);
+      const rules = detectRuleBased(r.text).findings;
       r.rawSuggestionProblems = r.rawSuggestion ? checkRevision(text, r.rawSuggestion).problems : [];
-      r.shownSuggestion = r.decision === "REQUEST_REVISION" && r.rawSuggestion && r.rawSuggestionProblems.length === 0 ? r.rawSuggestion : null;
+      if (r.llmOutput !== undefined) {
+        // 保存した LLM 出力に現在の方針を適用し直す（決定的）
+        const llm: LlmResult | null = pii.some((f) => f.blocking)
+          ? null
+          : r.llmOutput
+            ? { status: "ok", output: r.llmOutput, model: { provider: "openai_compatible", name: model, revision: "", quantization: "", sha256: "" } }
+            : { status: "unavailable", reason: r.llmFailure ?? "UNKNOWN", model: null };
+        const o = decideModeration({ text, pii, rules, llm });
+        r.decision = o.decision;
+        r.categories = o.categories;
+        r.shownSuggestion = o.suggestedRevision;
+      } else {
+        // LLM 出力を保存していない旧形式：policy 1.1.0 の規則引き上げだけを適用（それ以外の方針は同一）
+        const esc = rules.filter((f) => ["EXAM_CONTENT_DISCLOSURE", "COPYRIGHT_RISK", "ACADEMIC_MISCONDUCT"].includes(f.category));
+        if (esc.length && r.decision !== "BLOCK") {
+          r.decision = "HUMAN_REVIEW";
+          for (const f of esc) if (!r.categories.includes(f.category)) r.categories.push(f.category);
+        }
+        r.shownSuggestion = r.decision === "REQUEST_REVISION" && r.rawSuggestion && r.rawSuggestionProblems.length === 0 ? r.rawSuggestion : null;
+      }
+      r.policyVersion = MODERATION_POLICY_VERSION;
     }
     if (sampler) clearInterval(sampler);
     summarize(prev);
@@ -245,6 +271,8 @@ async function main() {
       shownSuggestion: outcome.suggestedRevision,
       droppedQuotes,
       text: it.text,
+      llmOutput: llm?.status === "ok" ? llm.output : null,
+      policyVersion: MODERATION_POLICY_VERSION,
     };
     rows.push(row);
     writeFileSync(rowsPath, JSON.stringify(row) + "\n", { flag: "a" });
@@ -317,6 +345,7 @@ function summarize(rows: Row[]) {
     label,
     model,
     promptVersion: PROMPT_VERSION,
+    policyVersion: MODERATION_POLICY_VERSION,
     responseFormat,
     noThink,
     split,
@@ -357,7 +386,8 @@ function summarize(rows: Row[]) {
     groups: groupStats,
     perCategory,
   };
-  writeFileSync(join(outDir, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
+  const summaryName = arg("summary-name", "summary.json")!;
+  writeFileSync(join(outDir, summaryName), JSON.stringify(summary, null, 2) + "\n");
 
   // 人手ラベル確認用 CSV（誤判定を先頭に）
   const sorted = [...rows].sort((a, b) => Number(a.acceptable.includes(a.decision)) - Number(b.acceptable.includes(b.decision)));
