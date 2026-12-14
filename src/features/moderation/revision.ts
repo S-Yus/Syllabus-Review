@@ -13,7 +13,7 @@ import { detectRuleBased } from "./rules";
  * この検査は「捏造の可能性が高いもの」を落とす安全側のフィルタで、意味の保存を保証するものではない。
  */
 
-export const REVISION_GUARD_VERSION = "revision-guard-1.0.0";
+export const REVISION_GUARD_VERSION = "revision-guard-1.1.0";
 
 /** 講義の事実に当たる語（元の文章にない場合は追加とみなす） */
 const FACT_TERMS = [
@@ -58,8 +58,9 @@ export function checkRevision(original: string, revision: string): { ok: boolean
   const ob = bigrams(o.compact);
   const rb = bigrams(r.compact);
   const inter = [...rb].filter((x) => ob.has(x)).length;
-  // 修正案の 2 文字組のうち元の文章にもあるものの割合（短い修正案は免除）
-  if (rb.size >= 6 && inter / rb.size < 0.35) problems.push("LOW_OVERLAP");
+  // 修正案の 2 文字組のうち元の文章にもあるものの割合。長い文章で「問題の箇所以外まで書き換えた」案を落とす。
+  // 短い文章（人格攻撃の一文など）は書き換え後の重なりが本質的に小さいため免除し、他の検査（数字・事実語・称賛語）に任せる
+  if (countGraphemes(o.display) >= 40 && rb.size >= 6 && inter / rb.size < 0.35) problems.push("LOW_OVERLAP");
   const nums = (s: string) => new Set(s.match(/\d+(?:\.\d+)?/g) ?? []);
   const on = nums(o.display);
   if ([...nums(r.display)].some((n) => !on.has(n))) problems.push("NEW_NUMBER");

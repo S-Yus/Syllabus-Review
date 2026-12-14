@@ -132,6 +132,18 @@ interface Row {
 }
 
 async function main() {
+  if (arg("summarize-only") === "true") {
+    // 既存の結果を、現在の修正案ガードで再評価して集計し直す（LLM は呼ばない）
+    const prev: Row[] = readFileSync(join(outDir, "rows.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    for (const r of prev) {
+      const text = normalizeComment(r.text).text;
+      r.rawSuggestionProblems = r.rawSuggestion ? checkRevision(text, r.rawSuggestion).problems : [];
+      r.shownSuggestion = r.decision === "REQUEST_REVISION" && r.rawSuggestion && r.rawSuggestionProblems.length === 0 ? r.rawSuggestion : null;
+    }
+    if (sampler) clearInterval(sampler);
+    summarize(prev);
+    return;
+  }
   const items: Item[] = readFileSync(datasetPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   const chosen = sample(items);
   mkdirSync(outDir, { recursive: true });
