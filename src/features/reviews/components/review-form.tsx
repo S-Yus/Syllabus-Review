@@ -429,9 +429,9 @@ export function ReviewForm({
   const humanReviewRequested = !!normalizedComment && humanReviewFor === normalizedComment;
 
   /** 自由記述の投稿前確認。確認できなかった場合（通信・混雑）は進める（投稿時にサーバーが確認し、必要なら管理者確認に回す） */
-  const runCommentCheck = async (): Promise<CommentCheckResult | null> => {
+  const runCommentCheck = async (force = false): Promise<CommentCheckResult | null> => {
     if (!normalizedComment) return null;
-    if (currentCheck) return currentCheck;
+    if (currentCheck && !force) return currentCheck;
     setChecking(true);
     try {
       const r = await api<CommentCheckResult>("/api/reviews/moderate-comment", { method: "POST", body: { comment: v.comment } });
@@ -503,10 +503,14 @@ export function ReviewForm({
     } catch (e) {
       const err = e as ApiError;
       if (err.code === "COMMENT_REVISION_REQUIRED" || err.code === "COMMENT_BLOCKED") {
-        // 自由記述の確認結果を表示する画面に戻す（構造化された回答は保持したまま）
-        setCheck(null);
+        // 自由記述の確認結果を表示する画面に戻す（構造化された回答は保持したまま）。
+        // 手元に同じ本文の結果があればそれを表示し、なければ確認し直す
+        setHumanReviewFor(null);
         setStep(6);
-        await runCommentCheck();
+        if (!currentCheck?.mustRevise) {
+          setCheck(null);
+          await runCommentCheck(true);
+        }
       } else setServerError(err);
     } finally {
       setBusy(false);
