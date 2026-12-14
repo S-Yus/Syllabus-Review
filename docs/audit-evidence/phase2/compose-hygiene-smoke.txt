@@ -1,0 +1,14 @@
+# Phase 2G compose スモーク（postgres・redis・migrate・worker、本番イメージ sit-review-tools:latest、2026-12-07T14:17:57Z）
+== postgres の設定
+wal_recycle=off
+track_commit_timestamp=off
+PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+== worker 起動直後のログ（初回の tick で保持期間処理 → 挿入順の除去 → 統計 → WAL 切り替え）
+{"level":"info","event":"worker.start","job":"worker"}
+{"level":"info","event":"job.retention","job":"retention","deleted":0}
+{"level":"info","event":"job.storage_hygiene","job":"scrub_insertion_order","count":6}
+{"level":"info","event":"job.statistics_snapshot","job":"statistics","processed":0,"count":0}
+== 手動実行 pnpm jobs:run storage-hygiene 相当（前後で WAL ファイル名が進み、pg_wal のファイルは 1 個）
+before: num_requested=2 walfile=000000010000000000000002
+{"scrub":{"ok":true,"tables":6},"wal":{"ok":true}}
+after:  num_requested=3 walfile=000000010000000000000003 pg_wal files=1

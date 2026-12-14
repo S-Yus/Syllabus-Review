@@ -4,6 +4,7 @@ import * as requestOtpRoute from "@/app/api/auth/request-otp/route";
 import * as verifyOtpRoute from "@/app/api/auth/verify-otp/route";
 import * as sessionRoute from "@/app/api/session/route";
 import * as formSessionRoute from "@/app/api/reviews/form-session/route";
+import { getEnv } from "@/lib/config/env";
 import { getRedis } from "@/server/redis/client";
 import { setMailProviderForTests } from "@/server/mail";
 import { captureMail, createOffering, lastOtp, login, outbox, studentEmail } from "../helpers/flows";
@@ -20,6 +21,25 @@ async function verify(client: TestClient, challengeId: string, otp: string) {
 const wrong = (otp: string) => String((Number(otp) + 1) % 100_000_000).padStart(8, "0");
 
 describe("メール OTP 認証", () => {
+  it("学生機能が無効（本番で学生形式が未確認）の間は認証メールを送らない（フェイルクローズ）", async () => {
+    captureMail();
+    const env = getEnv() as { studentFeaturesEnabled: boolean };
+    const original = env.studentFeaturesEnabled;
+    env.studentFeaturesEnabled = false;
+    try {
+      const c = new TestClient();
+      const r = await request(c, studentEmail());
+      expect(r.status).toBe(503);
+      expect(r.json.error?.code).toBe("STUDENT_ONLY");
+      expect(outbox).toHaveLength(0);
+      // レート制限の窓も消費しない（送信前に拒否）
+      const keys = await getRedis().keys("rl:*");
+      expect(keys).toHaveLength(0);
+    } finally {
+      env.studentFeaturesEnabled = original;
+    }
+  });
+
   it("8 桁のコードを送信し、正しいコードでセッション Cookie を発行する", async () => {
     captureMail();
     const c = new TestClient();

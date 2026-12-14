@@ -67,6 +67,8 @@ interface Dash {
   pendingComments: number;
   openReports: number;
   openRightsRequests: number;
+  personalInfoReportsToday: number;
+  autoHideCapExceeded: number;
   flagCounts: { flagType: string; count: number }[];
   submissionConcentration: { offeringId: string; label: string; count: number }[];
   lastStatisticsRun: unknown;
@@ -87,6 +89,15 @@ export function AdminDashboard() {
     <div className="space-y-4">
       <h1 className="text-xl font-bold">ダッシュボード</h1>
       {data.submissionsPaused && <Alert variant="warn">レビュー投稿を停止中です（システム画面で再開できます）。</Alert>}
+      {data.autoHideCapExceeded > 0 && (
+        <Alert variant="warn">
+          個人情報の通報による自由記述の即時非表示が上限（1 時間あたり）に達したため、{data.autoHideCapExceeded} 件を非表示にせず審査待ちにしています。
+          通報キューで内容を確認し、必要なら自由記述を非公開にしてください。
+        </Alert>
+      )}
+      {data.personalInfoReportsToday >= 10 && (
+        <Alert variant="warn">本日の個人情報の通報が {data.personalInfoReportsToday} 件あります。通報の悪用（大量の非表示化）の可能性も含めて確認してください。</Alert>
+      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map((t) => (
           <Card key={t.label}>

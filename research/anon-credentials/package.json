@@ -1,0 +1,13 @@
+{
+  "name": "anon-credentials-poc",
+  "private": true,
+  "description": "隔離された PoC（本番コードからは参照しない）。RFC 9474 RSA ブラインド署名による匿名投稿券の検証",
+  "type": "module",
+  "scripts": {
+    "poc": "node --test poc.test.mjs",
+    "bench": "node bench.mjs"
+  },
+  "dependencies": {
+    "@cloudflare/blindrsa-ts": "0.4.6"
+  }
+}

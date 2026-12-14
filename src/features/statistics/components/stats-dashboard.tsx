@@ -23,6 +23,7 @@ import {
   labelOf,
 } from "@/features/reviews/labels";
 import type { PublicFact, PublicSegmentStats, PublicStatisticsPayload } from "@/features/statistics/public";
+import { samplingUncertaintyHint } from "@/features/statistics/privacy";
 import { FactBars, PercentBarChart } from "./charts";
 
 type Payload = PublicStatisticsPayload & { gpaDifficultyCorrelation?: number | null };
@@ -122,10 +123,16 @@ export function StatsDashboard({ payload, offeringLabel }: { payload: Payload | 
           「自分と同じGPA帯」を表示するには、設定画面でGPA帯を選択してください。
         </StateMessage>
       ) : !current || !current.available ? (
-        <StateMessage state="insufficient_data">
-          個人の特定を防ぐため、十分なレビューが集まるまで詳細を表示しません。
-          {current && <span className="mt-1 block">レビュー件数：{current.reviewCountBand}</span>}
-        </StateMessage>
+        current?.reason === "UPDATING" ? (
+          <StateMessage state="insufficient_data">
+            レビューの削除・編集があったため、個人の特定を防ぐ目的で、次回の定期更新までGPA帯別の集計を表示していません。「全体」の集計はご覧いただけます。
+          </StateMessage>
+        ) : (
+          <StateMessage state="insufficient_data">
+            個人の特定を防ぐため、十分なレビューが集まるまで詳細を表示しません。
+            {current && <span className="mt-1 block">レビュー件数：{current.reviewCountBand}</span>}
+          </StateMessage>
+        )
       ) : (
         <>
           <section aria-labelledby="overview-h" className="space-y-3">
@@ -156,6 +163,9 @@ export function StatsDashboard({ payload, offeringLabel }: { payload: Payload | 
                 />
               )}
             </dl>
+            {samplingUncertaintyHint(current.reviewCountBand) && (
+              <p className="text-xs text-ink-muted">{samplingUncertaintyHint(current.reviewCountBand)}（統計的な目安であり、投稿者の偏りや重複投稿による偏りは含みません）</p>
+            )}
             <p className="text-xs text-ink-muted">
               平均値は妥当性指標と情報の鮮度で重み付けしています。平均だけで判断せず、分布もあわせて確認してください。充実度は講義の優劣やレビューの正確性を保証するものではありません。
             </p>
@@ -172,7 +182,9 @@ export function StatsDashboard({ payload, offeringLabel }: { payload: Payload | 
               />
             ) : (
               <StateMessage state="insufficient_data" compact>
-                個人の特定を防ぐため、十分な成績回答が集まるまで成績分布を表示しません。
+                {payload.sensitiveHold
+                  ? "レビューの削除・編集があったため、個人の特定を防ぐ目的で、次回の定期更新まで成績分布を表示していません。"
+                  : "個人の特定を防ぐため、十分な成績回答が集まるまで成績分布を表示しません。"}
               </StateMessage>
             )}
           </section>

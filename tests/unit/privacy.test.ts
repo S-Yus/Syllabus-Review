@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { complementarySuppression, countBand, publicGradeDistribution } from "@/features/statistics/privacy";
+import { largestRemainderPercent } from "@/features/scoring/stats";
+import {
+  complementarySuppression,
+  countBand,
+  PUBLIC_PERCENT_STEP,
+  publicGradeDistribution,
+  roundedPercent,
+  samplingUncertaintyHint,
+} from "@/features/statistics/privacy";
 
 const t = { minGroup: 10, minCell: 5 };
 const grades = (S: number, A: number, B: number, C: number, FAIL: number) => ({ S, A, B, C, FAIL });
@@ -54,5 +62,46 @@ describe("成績分布の公開", () => {
   });
   it("不可が 1〜4 件なら合格/不可でも非表示", () => {
     expect(publicGradeDistribution(grades(4, 4, 4, 4, 2), grades(4, 4, 4, 4, 2), 18, t).available).toBe(false);
+  });
+});
+
+describe("割合の刻み（Phase 2E）", () => {
+  it("公開既定は 10% 刻み", () => expect(PUBLIC_PERCENT_STEP).toBe(10));
+  it("合計は常に 100 で、すべて step の倍数", () => {
+    for (const counts of [[1, 2, 3, 4, 5], [7, 0, 0, 0, 1], [3, 3, 3], [1, 1, 1, 1, 1, 1, 1], [19, 1]]) {
+      const r = roundedPercent(counts, 10);
+      expect(r.reduce((a, b) => a + b, 0)).toBe(100);
+      expect(r.every((x) => x % 10 === 0)).toBe(true);
+    }
+  });
+  it("step=1 は従来の最大剰余法と一致", () => {
+    for (const counts of [[1, 2, 3, 4, 5], [7, 0, 0, 0, 1], [3, 3, 3], [2.5, 1.25, 0.75]]) {
+      expect(roundedPercent(counts, 1)).toEqual(largestRemainderPercent(counts));
+    }
+  });
+  it("1 件の差が 10% 刻みでは見えないことがある（10〜19 件の区間）", () => {
+    // 1% 刻みでは 12 件は [92, 8]、13 件も [92, 8] だが、他の区分や平均と組み合わせると件数が絞れる。
+    // 10% 刻みでは 12 件と 13 件のどちらも [90, 10] で区別できない
+    expect(roundedPercent([11, 1], 10)).toEqual(roundedPercent([12, 1], 10));
+  });
+  it("全件 0 は 0、step が 100 を割り切らなければ例外", () => {
+    expect(roundedPercent([0, 0], 10)).toEqual([0, 0]);
+    expect(() => roundedPercent([1, 2], 7)).toThrow(RangeError);
+    expect(() => roundedPercent([1, 2], 0)).toThrow(RangeError);
+  });
+  it("成績分布の公開値も 10% 刻み", () => {
+    const r = publicGradeDistribution(grades(5, 6, 7, 5, 5), grades(5, 6, 7, 5, 5), 28, t);
+    expect(r.available && r.buckets.every((b) => b.percent % 10 === 0)).toBe(true);
+  });
+});
+
+describe("ばらつきの目安（件数区間のみから決まる）", () => {
+  it("区間ごとに固定の文言で、件数そのものは含まない", () => {
+    expect(samplingUncertaintyHint(countBand(5, 10))).toBeNull();
+    const hints = [10, 15, 19].map((n) => samplingUncertaintyHint(countBand(n, 10)));
+    expect(new Set(hints).size).toBe(1); // 区間内の件数で変わらない
+    for (const n of [10, 20, 50, 100, 400]) expect(samplingUncertaintyHint(countBand(n, 10))).not.toMatch(new RegExp(`${n}件`));
+    expect(samplingUncertaintyHint("20〜49件")).toContain("±0.4");
+    expect(samplingUncertaintyHint("100件以上")).toContain("±0.2");
   });
 });

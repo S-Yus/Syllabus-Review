@@ -1,0 +1,10 @@
+{
+  "name": "zk-nullifier-poc",
+  "private": true,
+  "description": "隔離された計測用 PoC（本番コードからは参照しない）。Semaphore v4 によるスコープ別 nullifier の計測",
+  "type": "module",
+  "dependencies": {
+    "@semaphore-protocol/core": "4.14.5",
+    "@zk-kit/semaphore-artifacts": "^4.13.0"
+  }
+}

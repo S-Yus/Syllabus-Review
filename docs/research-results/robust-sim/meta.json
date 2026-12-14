@@ -1,0 +1,242 @@
+{
+  "note": "合成データによる評価。実データでの性能を示すものではない。生成器の仮定は docs/ALGORITHM_EVALUATION_V2.md を参照。",
+  "generatedAt": "2026-12-07T09:28:19.030Z",
+  "quick": false,
+  "grid": {
+    "Ns": [
+      5,
+      10,
+      20,
+      50,
+      100,
+      200,
+      500,
+      1000
+    ],
+    "ratios": [
+      0,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6
+    ],
+    "evalSeeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "seedsForLargeN": [
+      101,
+      102,
+      103
+    ],
+    "tuneSeeds": [
+      1,
+      2,
+      3
+    ],
+    "tuneScenarios": [
+      "normal",
+      "legit_minority",
+      "extreme_high",
+      "extreme_low"
+    ]
+  },
+  "priorMean": 3.0293,
+  "tuning": {
+    "tuned": {
+      "huberK": 2,
+      "huberMinScale": 1,
+      "priorStrength": 5,
+      "trimAlpha": 0.25,
+      "priorMean": 3.0293,
+      "catPriorStrength": 2
+    },
+    "tables": {
+      "huber": [
+        {
+          "params": {
+            "huberK": 1,
+            "huberMinScale": 0.5
+          },
+          "meanAbsError": 0.2800732429995093
+        },
+        {
+          "params": {
+            "huberK": 1,
+            "huberMinScale": 1
+          },
+          "meanAbsError": 0.2769822717559037
+        },
+        {
+          "params": {
+            "huberK": 1.345,
+            "huberMinScale": 0.5
+          },
+          "meanAbsError": 0.28127555933845866
+        },
+        {
+          "params": {
+            "huberK": 1.345,
+            "huberMinScale": 1
+          },
+          "meanAbsError": 0.2752343907455008
+        },
+        {
+          "params": {
+            "huberK": 2,
+            "huberMinScale": 0.5
+          },
+          "meanAbsError": 0.2717617080470605
+        },
+        {
+          "params": {
+            "huberK": 2,
+            "huberMinScale": 1
+          },
+          "meanAbsError": 0.26479244855686224
+        }
+      ],
+      "bayes": [
+        {
+          "params": {
+            "priorStrength": 2
+          },
+          "meanAbsError": 0.24034277860737105
+        },
+        {
+          "params": {
+            "priorStrength": 5
+          },
+          "meanAbsError": 0.23179724765766782
+        },
+        {
+          "params": {
+            "priorStrength": 10
+          },
+          "meanAbsError": 0.24331896077437914
+        }
+      ],
+      "trimBayes": [
+        {
+          "params": {
+            "trimAlpha": 0.1,
+            "priorStrength": 2
+          },
+          "meanAbsError": 0.2650769232818648
+        },
+        {
+          "params": {
+            "trimAlpha": 0.15,
+            "priorStrength": 2
+          },
+          "meanAbsError": 0.2588526017762368
+        },
+        {
+          "params": {
+            "trimAlpha": 0.2,
+            "priorStrength": 2
+          },
+          "meanAbsError": 0.24829034982778828
+        },
+        {
+          "params": {
+            "trimAlpha": 0.25,
+            "priorStrength": 2
+          },
+          "meanAbsError": 0.2368371726194087
+        },
+        {
+          "params": {
+            "trimAlpha": 0.1,
+            "priorStrength": 5
+          },
+          "meanAbsError": 0.24612932640956087
+        },
+        {
+          "params": {
+            "trimAlpha": 0.15,
+            "priorStrength": 5
+          },
+          "meanAbsError": 0.2407610901760466
+        },
+        {
+          "params": {
+            "trimAlpha": 0.2,
+            "priorStrength": 5
+          },
+          "meanAbsError": 0.23128272726855809
+        },
+        {
+          "params": {
+            "trimAlpha": 0.25,
+            "priorStrength": 5
+          },
+          "meanAbsError": 0.22478530450800044
+        },
+        {
+          "params": {
+            "trimAlpha": 0.1,
+            "priorStrength": 10
+          },
+          "meanAbsError": 0.2508876079140376
+        },
+        {
+          "params": {
+            "trimAlpha": 0.15,
+            "priorStrength": 10
+          },
+          "meanAbsError": 0.24633295830565183
+        },
+        {
+          "params": {
+            "trimAlpha": 0.2,
+            "priorStrength": 10
+          },
+          "meanAbsError": 0.23692291368238366
+        },
+        {
+          "params": {
+            "trimAlpha": 0.25,
+            "priorStrength": 10
+          },
+          "meanAbsError": 0.23579374438888165
+        }
+      ],
+      "categorical": [
+        {
+          "catPriorStrength": 2,
+          "meanTV": 0.12999438346838552
+        },
+        {
+          "catPriorStrength": 5,
+          "meanTV": 0.15221043108480517
+        },
+        {
+          "catPriorStrength": 10,
+          "meanTV": 0.17983161477534734
+        }
+      ]
+    },
+    "conditions": 54
+  },
+  "estimators": {
+    "mean": "算術平均（保留を除く全件・等重み）",
+    "wmean_current": "現行：品質スコア×鮮度の重み付き平均",
+    "median": "中央値",
+    "wmedian": "重み付き中央値",
+    "trim10": "重み付き 10% トリム平均",
+    "trim20": "重み付き 20% トリム平均",
+    "winsor10": "重み付き 10% ウィンザー化平均",
+    "winsor20": "重み付き 20% ウィンザー化平均",
+    "huber": "Huber M 推定（重み付き）",
+    "bayes": "事前平均への縮小（ベイズ事後平均）",
+    "trim_bayes": "トリム平均＋事前平均への縮小"
+  },
+  "elapsedMs": 547015
+}

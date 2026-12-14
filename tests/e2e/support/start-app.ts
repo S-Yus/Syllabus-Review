@@ -13,5 +13,8 @@ const child = spawn(process.execPath, ["server.js"], {
   stdio: "inherit",
   env: { ...process.env, ...e2eEnv(), NODE_ENV: "production", PORT: String(E2E_PORT), HOSTNAME: "127.0.0.1" },
 });
-for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => child.kill(sig));
+// 親が終了・中断されたら必ず子（server.js）も止める。Playwright は Web サーバーをプロセスグループごと停止するが、
+// 手動実行や SIGHUP でも孤児プロセスがポートを握り続けないようにする。
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(sig, () => child.kill(sig));
+process.on("exit", () => child.kill("SIGTERM"));
 child.on("exit", (code) => process.exit(code ?? 0));

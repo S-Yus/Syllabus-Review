@@ -17,7 +17,7 @@ import { spawn, execSync, type ChildProcess } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { cpus, totalmem } from "node:os";
-import { e2eEnv, SINK_HTTP_PORT } from "../tests/e2e/support/env";
+import { E2E_PORT, e2eEnv, SINK_HTTP_PORT } from "../tests/e2e/support/env";
 import { validFields } from "../tests/helpers/fixtures";
 
 const args = new Map<string, string>();
@@ -25,7 +25,8 @@ for (let i = 2; i < process.argv.length; i += 2) args.set(process.argv[i]!.repla
 const USERS = Number(args.get("users") ?? 50);
 const DURATION_S = Number(args.get("duration") ?? 60);
 const THINK_MS = Number(args.get("think-ms") ?? 300);
-const PORT = 3300;
+// ポートは OS が割り当てた空きポート（tests/e2e/support/env.ts）。固定ポートの競合で失敗しないようにする
+const PORT = E2E_PORT;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN = `http://localhost:${PORT}`;
 
@@ -167,6 +168,8 @@ async function main() {
   const procs: ChildProcess[] = [];
   const stop = () => procs.forEach((p) => p.kill("SIGTERM"));
   process.on("exit", stop);
+  // Ctrl+C・SIGTERM でも子プロセス（SMTP シンク・アプリ）を止めてから終了する
+  for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(sig, () => process.exit(130));
   // npx を介さず直接起動する（終了時に子プロセスが残らないように）
   procs.push(spawn(process.execPath, ["--import", "tsx", "tests/e2e/support/mail-sink.ts"], { stdio: "ignore" }));
   cpSync(".next/static", ".next/standalone/.next/static", { recursive: true });

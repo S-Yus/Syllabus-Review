@@ -17,7 +17,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /mobile\.spec\.ts/ },
   ],
   webServer: [
-    { command: "npx tsx tests/e2e/support/mail-sink.ts", url: `http://127.0.0.1:${SINK_HTTP_PORT}/health`, reuseExistingServer: false, timeout: 30_000 },
-    { command: "npx tsx tests/e2e/support/start-app.ts", url: `${E2E_ORIGIN}/api/health`, reuseExistingServer: false, timeout: 60_000, env: { ...env }, stdout: "pipe", stderr: "pipe" },
+    { command: "node --import tsx tests/e2e/support/mail-sink.ts", url: `http://127.0.0.1:${SINK_HTTP_PORT}/health`, reuseExistingServer: false, timeout: 30_000 },
+    { command: "node --import tsx tests/e2e/support/start-app.ts", url: `${E2E_ORIGIN}/api/health`, reuseExistingServer: false, timeout: 60_000, env: { ...env }, stdout: "pipe", stderr: "pipe" },
   ],
 });
