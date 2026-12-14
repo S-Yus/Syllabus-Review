@@ -85,15 +85,15 @@ test.describe("学生の主要フロー", () => {
     await choose(page, "学習負荷", /^3：/);
     await next();
     // 自由記述の自動確認：人格攻撃は修正を求められ、修正案は押したときだけ反映され、反映後に再確認される
-    await page.getByLabel(/自由記述/).fill("この教授は無能だ。毎週の演習で理解が深まりました。");
+    await page.getByRole("textbox", { name: /自由記述/ }).fill("この教授は無能だ。毎週の演習で理解が深まりました。");
     await next();
     const panel = page.getByRole("region", { name: /表現の見直し/ });
     await expect(panel).toBeVisible({ timeout: 15_000 });
     await expect(panel).toContainText("この教授は無能だ");
-    await expect(page.getByLabel(/自由記述/)).toHaveValue("この教授は無能だ。毎週の演習で理解が深まりました。");
+    await expect(page.getByRole("textbox", { name: /自由記述/ })).toHaveValue("この教授は無能だ。毎週の演習で理解が深まりました。");
     await panel.getByRole("button", { name: "修正案を使う" }).click();
-    await expect(page.getByLabel(/自由記述/)).toHaveValue("説明が分かりにくいと感じた。");
-    await page.getByLabel(/自由記述/).fill("毎週の演習で理解が深まりました。前半の復習を早めにしておくと後半が楽です。");
+    await expect(page.getByRole("textbox", { name: /自由記述/ })).toHaveValue("説明が分かりにくいと感じた。");
+    await page.getByRole("textbox", { name: /自由記述/ }).fill("毎週の演習で理解が深まりました。前半の復習を早めにしておくと後半が楽です。");
     await next();
     for (const l of [/実際に履修した講義/, /記憶または経験/, /個人情報を含めていません/, /試験問題・解答・教材/, /投稿ガイドラインに同意/]) {
       await page.getByLabel(l).check();
