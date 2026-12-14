@@ -109,6 +109,7 @@ export async function listQueue(kind: "reviews" | "comments", page: number) {
         flags: { where: { resolutionStatus: "OPEN" } },
         offering: { include: { course: { select: { nameJa: true, courseCode: true } } } },
         reports: { where: { status: "OPEN" }, select: { id: true, reason: true, description: true } },
+        commentModeration: true,
       },
     }),
   ]);
@@ -130,6 +131,20 @@ export async function listQueue(kind: "reviews" | "comments", page: number) {
       observedFormat: r.observedFormat,
       flags: r.flags.map((f) => ({ id: f.id, flagType: f.flagType, severity: f.severity, reasonCode: f.reasonCode, penalty: f.penalty, detectorVersion: f.detectorVersion })),
       reports: r.reports,
+      // 自由記述の自動確認結果（本文の引用・修正案は保存していない）
+      commentModeration: r.commentModeration
+        ? {
+            decision: r.commentModeration.decision,
+            source: r.commentModeration.source,
+            categories: r.commentModeration.categories,
+            severity: r.commentModeration.severity,
+            model: r.commentModeration.modelName,
+            promptVersion: r.commentModeration.promptVersion,
+            policyVersion: r.commentModeration.policyVersion,
+            humanReviewRequested: r.commentModeration.humanReviewRequested,
+            adminVerdict: r.commentModeration.adminVerdict,
+          }
+        : null,
     })),
   };
 }

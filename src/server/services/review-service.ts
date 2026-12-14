@@ -3,6 +3,7 @@ import rateLimits from "@config/rate-limits.json";
 import { Prisma } from "@/generated/prisma/client";
 import { REVIEW_SCHEMA_VERSION, type CreateReviewInput, type ReviewFields, type UpdateReviewInput } from "@/features/reviews/schema";
 import { normalizeForDuplicate } from "@/features/reviews/text";
+import { enforceCommentModeration, moderationRecord } from "@/server/moderation/gate";
 import { scoreReview, minutesOf, SCORING_VERSION, type ScoringContext } from "@/features/scoring";
 import { BLOCKING_MESSAGES } from "@/features/scoring/detectors/content-safety";
 import type { RatingCounts } from "@/features/scoring/detectors/cohort";
@@ -301,6 +302,9 @@ export async function createReview(session: SessionData, input: CreateReviewInpu
   const outcome = scoreReview(input, ctx);
   if (outcome.kind === "blocked") throw blockedError(outcome.reasons);
   const { decision } = outcome;
+  // 自由記述の自動確認（品質スコア・構造化データには影響させない。自由記述の公開状態だけに使う）
+  const gate = input.comment !== null ? await enforceCommentModeration(session, input.comment, input.commentHumanReviewRequested) : null;
+  const commentStatus = gate?.holdComment && decision.commentStatus === "APPROVED" ? "PENDING" : decision.commentStatus;
 
   const managementSecret = randomToken(32);
   const reviewId = crypto.randomUUID();
@@ -315,7 +319,7 @@ export async function createReview(session: SessionData, input: CreateReviewInpu
           id: reviewId,
           offeringId: offering.id,
           ...reviewData(input),
-          commentStatus: decision.commentStatus,
+          commentStatus,
           schemaVersion: REVIEW_SCHEMA_VERSION,
           status: decision.status,
           qualityScore: decision.qualityScore,
@@ -333,6 +337,7 @@ export async function createReview(session: SessionData, input: CreateReviewInpu
             })),
           },
           receipt: { create: { receiptHash: receiptHash(managementSecret) } },
+          ...(gate ? { commentModeration: { create: moderationRecord(gate) } } : {}),
         },
       });
     });
@@ -347,7 +352,7 @@ export async function createReview(session: SessionData, input: CreateReviewInpu
     reviewId,
     managementSecret,
     status: decision.status,
-    commentStatus: decision.commentStatus,
+    commentStatus,
     pendingReasons: decision.reasons,
   };
   await withRedis((r) =>
@@ -507,6 +512,10 @@ export async function updateReview(session: SessionData, reviewId: string, input
     const newContentFlags = d.flags.some((f) => ["HARASSMENT", "EXAM_CONTENT_RISK", "COPYRIGHT_RISK"].includes(f.flagType));
     if (!newContentFlags) commentStatus = existing.commentStatus;
   }
+  // 自由記述が変わったときだけ再監査する（変わらなければ既存の監査結果と審査状態を維持）
+  const commentChanged = input.comment !== existing.comment;
+  const gate = commentChanged && input.comment !== null ? await enforceCommentModeration(session, input.comment, input.commentHumanReviewRequested) : null;
+  if (gate?.holdComment && commentStatus === "APPROVED") commentStatus = "PENDING";
 
   const db = getDb();
   const updated = await db.$transaction(async (tx) => {
@@ -524,6 +533,17 @@ export async function updateReview(session: SessionData, reviewId: string, input
       },
     });
     if (res.count !== 1) return false;
+    if (gate) {
+      const rec = moderationRecord(gate);
+      await tx.commentModeration.upsert({
+        where: { reviewId: existing.id },
+        create: { reviewId: existing.id, ...rec },
+        // 本文が変わったので以前の管理者訂正は無効
+        update: { ...rec, adminVerdict: null, adminDecision: null, adminCategories: [] },
+      });
+    } else if (commentChanged) {
+      await tx.commentModeration.deleteMany({ where: { reviewId: existing.id } });
+    }
     await tx.reviewFlag.deleteMany({ where: { reviewId: existing.id, flagType: { not: "USER_REPORT" }, resolutionStatus: "OPEN" } });
     if (d.flags.length) {
       await tx.reviewFlag.createMany({

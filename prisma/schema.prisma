@@ -485,6 +485,7 @@ model Review {
   flags                  ReviewFlag[]
   reports                Report[]
   receipt                ReviewReceipt?
+  commentModeration      CommentModeration?
 
   @@index([offeringId, status])
   @@index([createdDate])
@@ -521,6 +522,32 @@ model ReviewSubmissionKey {
 }
 
 /// 投稿管理用シークレットの HMAC。平文は保存しない。
+/// 自由記述の自動確認（ローカル LLM・決定論的検出）の結果。本文・引用・修正案は保存しない。
+/// 時刻を持たない（投稿時刻の記録にならないよう、確認日時は保存しない）。
+model CommentModeration {
+  reviewId             String   @id @map("review_id") @db.Uuid
+  review               Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  decision             String
+  source               String
+  categories           String[]
+  severity             String
+  modelName            String?  @map("model_name")
+  modelRevision        String?  @map("model_revision")
+  promptVersion        String   @map("prompt_version")
+  policyVersion        String   @map("policy_version")
+  rulesVersion         String   @map("rules_version")
+  /// 投稿者が自動判定に同意せず、管理者の確認を求めた
+  humanReviewRequested Boolean  @default(false) @map("human_review_requested")
+  /// 管理者による判定の訂正（CORRECT / WRONG）。誤判定統計に使う
+  adminVerdict         String?  @map("admin_verdict")
+  adminDecision        String?  @map("admin_decision")
+  adminCategories      String[] @default([]) @map("admin_categories")
+
+  @@index([decision])
+  @@index([adminVerdict])
+  @@map("comment_moderations")
+}
+
 model ReviewReceipt {
   reviewId    String  @id @map("review_id") @db.Uuid
   review      Review  @relation(fields: [reviewId], references: [id], onDelete: Cascade)

@@ -37,6 +37,7 @@ import { COMMENT_MAX_LENGTH, hardContradictions, type ReviewFields } from "@/fea
 import { countGraphemes, normalizeComment } from "@/features/reviews/text";
 import type { ApiError} from "@/lib/client/api";
 import { api } from "@/lib/client/api";
+import { CommentCheckPanel, type CommentCheckResult } from "./comment-check";
 import { DRAFT_TTL_MS, draftKey } from "@/lib/client/drafts";
 
 export interface OfferingContext {
@@ -359,6 +360,11 @@ export function ReviewForm({
   const nonceRef = useRef<string>("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [draftRestored, setDraftRestored] = useState(false);
+  // 自由記述の自動確認（結果は画面表示のみ。本文と対応付けて保持し、本文が変われば無効）
+  const [check, setCheck] = useState<{ forText: string; result: CommentCheckResult } | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [humanReviewFor, setHumanReviewFor] = useState<string | null>(null);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
 
   const set = <K extends keyof V>(k: K, val: V[K]) => setV((p) => ({ ...p, [k]: val }));
 
@@ -418,11 +424,35 @@ export function ReviewForm({
     headingRef.current?.focus();
   }, [step]);
 
-  const go = (delta: number) => {
+  const normalizedComment = normalizeComment(v.comment).text;
+  const currentCheck = check && check.forText === normalizedComment ? check.result : null;
+  const humanReviewRequested = !!normalizedComment && humanReviewFor === normalizedComment;
+
+  /** 自由記述の投稿前確認。確認できなかった場合（通信・混雑）は進める（投稿時にサーバーが確認し、必要なら管理者確認に回す） */
+  const runCommentCheck = async (): Promise<CommentCheckResult | null> => {
+    if (!normalizedComment) return null;
+    if (currentCheck) return currentCheck;
+    setChecking(true);
+    try {
+      const r = await api<CommentCheckResult>("/api/reviews/moderate-comment", { method: "POST", body: { comment: v.comment } });
+      setCheck({ forText: normalizedComment, result: r });
+      return r;
+    } catch {
+      return null;
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const go = async (delta: number) => {
     if (delta > 0) {
       const e = stepErrors(step, v);
       setErrors(e);
       if (Object.keys(e).length) return;
+      if (step === 6 && normalizedComment) {
+        const r = await runCommentCheck();
+        if (r?.mustRevise && !humanReviewRequested) return;
+      }
     }
     setErrors({});
     setStep((s) => Math.min(Math.max(s + delta, 0), STEPS.length - 1));
@@ -438,7 +468,7 @@ export function ReviewForm({
       if (mode === "edit" && editAuth) {
         const r = await api<{ status: string; commentStatus: string | null; editVersion: number; pendingReasons: string[] }>(`/api/reviews/${editAuth.reviewId}`, {
           method: "PATCH",
-          body: { ...toFields(v), managementSecret: editAuth.managementSecret, editVersion: editAuth.editVersion },
+          body: { ...toFields(v), managementSecret: editAuth.managementSecret, editVersion: editAuth.editVersion, commentHumanReviewRequested: humanReviewRequested },
         });
         onEdited?.(r);
         return;
@@ -447,7 +477,14 @@ export function ReviewForm({
       const send = (id: string) =>
         api<CreateResult>("/api/reviews", {
           method: "POST",
-          body: { ...toFields(v), offeringId: context.offeringId, formId: id, clientNonce: nonceRef.current, confirmations: confirm },
+          body: {
+            ...toFields(v),
+            offeringId: context.offeringId,
+            formId: id,
+            clientNonce: nonceRef.current,
+            confirmations: confirm,
+            commentHumanReviewRequested: humanReviewRequested,
+          },
         });
       let r: CreateResult;
       try {
@@ -464,7 +501,13 @@ export function ReviewForm({
       localStorage.removeItem(draftKey(context.offeringId));
       setResult(r);
     } catch (e) {
-      setServerError(e as ApiError);
+      const err = e as ApiError;
+      if (err.code === "COMMENT_REVISION_REQUIRED" || err.code === "COMMENT_BLOCKED") {
+        // 自由記述の確認結果を表示する画面に戻す（構造化された回答は保持したまま）
+        setCheck(null);
+        setStep(6);
+        await runCommentCheck();
+      } else setServerError(err);
     } finally {
       setBusy(false);
     }
@@ -666,13 +709,40 @@ export function ReviewForm({
         {step === 6 && (
           <div className="space-y-2">
             <Label htmlFor="comment">自由記述（任意・{COMMENT_MAX_LENGTH}文字以内）</Label>
-            <Textarea id="comment" value={v.comment} onChange={(e) => set("comment", e.target.value)} aria-describedby="comment-help comment-count" aria-invalid={!!errors.comment} rows={6} />
+            <Textarea
+              id="comment"
+              ref={commentRef}
+              value={v.comment}
+              onChange={(e) => set("comment", e.target.value)}
+              aria-describedby="comment-help comment-count"
+              aria-invalid={!!errors.comment}
+              rows={6}
+            />
             <p id="comment-count" className={`text-right text-xs ${commentLen > COMMENT_MAX_LENGTH ? "text-danger" : "text-ink-muted"}`}>
               {commentLen} / {COMMENT_MAX_LENGTH}
             </p>
             {errors.comment && <p className="text-sm text-danger">{errors.comment}</p>}
+            {checking && (
+              <p className="text-sm text-ink-muted" aria-live="polite">
+                自由記述を確認しています（数十秒かかることがあります）…
+              </p>
+            )}
+            {currentCheck && (
+              <CommentCheckPanel
+                result={currentCheck}
+                humanReviewRequested={humanReviewRequested}
+                onApplySuggestion={(text) => {
+                  // 利用者が選んだときだけ置き換える。置き換え後の本文は「次へ」で再確認される
+                  set("comment", text);
+                  setHumanReviewFor(null);
+                  commentRef.current?.focus();
+                }}
+                onEditSelf={() => commentRef.current?.focus()}
+                onRequestHumanReview={() => setHumanReviewFor(normalizedComment)}
+              />
+            )}
             <ul id="comment-help" className="list-disc space-y-1 pl-5 text-xs text-ink-muted">
-              <li>自由記述は管理者の確認後に公開されます。</li>
+              <li>自由記述は管理者の確認後に公開されます。「次へ」を押すと、ローカルで動作する AI と機械的な検出で表現を確認します（本文は外部のサービスに送信されず、確認結果とともに保存もされません）。</li>
               <li>氏名・学籍番号・メールアドレス・SNSアカウント・URLなどの個人情報は書かないでください。</li>
               <li>試験問題・解答・講義資料の転載、不正行為を助長する内容は投稿できません。</li>
               <li>「課題が多い」「説明が分かりにくかった」などの授業に関する率直な意見は歓迎します。人格攻撃はしないでください。</li>
@@ -713,12 +783,12 @@ export function ReviewForm({
       </div>
 
       <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-4">
-        <Button type="button" variant="outline" onClick={() => go(-1)} disabled={step === 0 || busy}>
+        <Button type="button" variant="outline" onClick={() => void go(-1)} disabled={step === 0 || busy}>
           <ChevronLeft className="size-4" aria-hidden /> 戻る
         </Button>
         {step < STEPS.length - 1 ? (
-          <Button type="button" onClick={() => go(1)}>
-            次へ <ChevronRight className="size-4" aria-hidden />
+          <Button type="button" onClick={() => void go(1)} disabled={checking}>
+            {checking ? "確認中…" : "次へ"} <ChevronRight className="size-4" aria-hidden />
           </Button>
         ) : (
           <Button type="button" onClick={() => void submit()} disabled={busy || (mode === "create" && (!allConfirmed || !formId))}>

@@ -156,6 +156,73 @@ interface QueueItem {
   observedFormat: string;
   flags: { id: string; flagType: string; severity: string; reasonCode: string; penalty: number; detectorVersion: string }[];
   reports: { id: string; reason: string; description: string | null }[];
+  commentModeration: {
+    decision: string;
+    source: string;
+    categories: string[];
+    severity: string;
+    model: string | null;
+    promptVersion: string;
+    policyVersion: string;
+    humanReviewRequested: boolean;
+    adminVerdict: string | null;
+  } | null;
+}
+
+const MOD_DECISIONS = ["ALLOW", "REQUEST_REVISION", "HUMAN_REVIEW", "BLOCK"] as const;
+const MOD_DECISION_LABELS: Record<string, string> = { ALLOW: "問題なし", REQUEST_REVISION: "修正依頼", HUMAN_REVIEW: "要確認", BLOCK: "投稿不可" };
+const MOD_SOURCE_LABELS: Record<string, string> = { LLM: "ローカルLLM", RULES: "機械検出", UNAVAILABLE: "LLM停止中（未確認）", DISABLED: "LLM無効（未確認）" };
+
+/** 自動確認の結果と、判定の訂正（誤判定統計用。学習には使わない） */
+function ModerationInfo({ reviewId, m }: { reviewId: string; m: NonNullable<QueueItem["commentModeration"]> }) {
+  const [verdict, setVerdict] = useState(m.adminVerdict);
+  const [wrongOpen, setWrongOpen] = useState(false);
+  const [decision, setDecision] = useState<string>("ALLOW");
+  const [err, setErr] = useState<string | null>(null);
+  const send = async (body: Record<string, unknown>) => {
+    setErr(null);
+    try {
+      await adminApi(`/api/admin/moderation/${reviewId}/llm-feedback`, { method: "POST", body });
+      setVerdict(body.verdict as string);
+      setWrongOpen(false);
+    } catch (e) {
+      setErr((e as ApiError).message);
+    }
+  };
+  return (
+    <div className="space-y-1 rounded border border-border p-2 text-xs">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-medium">自動確認</span>
+        <Badge variant={m.decision === "ALLOW" ? "default" : "warn"}>{MOD_DECISION_LABELS[m.decision] ?? m.decision}</Badge>
+        <span className="text-ink-muted">{MOD_SOURCE_LABELS[m.source] ?? m.source}</span>
+        {m.categories.map((c) => <Badge key={c}>{c}</Badge>)}
+        {m.humanReviewRequested && <Badge variant="warn">投稿者が管理者確認を依頼</Badge>}
+        <span className="text-ink-muted">{m.model ?? "—"} / {m.promptVersion} / {m.policyVersion}</span>
+      </div>
+      {m.source === "LLM" && (
+        <div className="flex flex-wrap items-center gap-2">
+          {verdict ? (
+            <span className="text-ink-muted">訂正記録：{verdict === "CORRECT" ? "判定は妥当" : "誤判定"}</span>
+          ) : (
+            <>
+              <Button size="sm" variant="outline" onClick={() => void send({ verdict: "CORRECT" })}>判定は妥当</Button>
+              <Button size="sm" variant="outline" onClick={() => setWrongOpen((x) => !x)}>誤判定として記録</Button>
+            </>
+          )}
+          {wrongOpen && (
+            <>
+              <Label htmlFor={`mod-dec-${reviewId}`} className="sr-only">正しい判定</Label>
+              <Select id={`mod-dec-${reviewId}`} value={decision} onChange={(e) => setDecision(e.target.value)}>
+                {MOD_DECISIONS.map((d) => <option key={d} value={d}>{MOD_DECISION_LABELS[d]}</option>)}
+              </Select>
+              <Button size="sm" onClick={() => void send({ verdict: "WRONG", decision })}>記録</Button>
+            </>
+          )}
+        </div>
+      )}
+      {err && <p className="text-danger">{err}</p>}
+    </div>
+  );
 }
 
 const REVIEW_ACTIONS = [
@@ -217,6 +284,7 @@ function QueueCard({ item, kind, onDone }: { item: QueueItem; kind: "reviews" | 
         難易度 {item.perceivedDifficulty ?? "—"} ／ 負担 {item.workloadRating ?? "—"} ／ 形式 {labelOf(CLASS_FORMAT_LABELS, item.observedFormat)}
       </p>
       {item.comment && <blockquote className="whitespace-pre-wrap break-words rounded border-l-4 border-border bg-surface-muted p-2 text-sm">{item.comment}</blockquote>}
+      {item.commentModeration && <ModerationInfo reviewId={item.id} m={item.commentModeration} />}
       {item.flags.length > 0 && (
         <ul className="flex flex-wrap gap-1 text-xs">
           {item.flags.map((f) => (
@@ -524,6 +592,7 @@ export function SystemPanel() {
           )}
         </div>
       </Card>
+      <LlmModerationPanel reason={reason} busy={busy} run={run} />
       <Card className="space-y-2">
         <CardTitle>ジョブ</CardTitle>
         <p className="text-sm text-ink-muted">通常はワーカーが自動実行します（統計：毎週月曜、保持期間処理：毎日）。</p>
@@ -535,6 +604,83 @@ export function SystemPanel() {
         </div>
       </Card>
     </div>
+  );
+}
+
+/* ---------- LLM 自由記述確認 ---------- */
+
+interface LlmOverview {
+  status: {
+    provider: string;
+    configured: boolean;
+    enabled: boolean;
+    healthy: boolean | null;
+    model: { name: string; revision: string; quantization: string; sha256: string } | null;
+    versions: Record<string, string>;
+    breaker: { state: string; consecutiveFailures: number } | null;
+    queue: { active: number; waiting: number; maxConcurrency: number; maxQueue: number } | null;
+  };
+  daily: { date: string; counts: Record<string, number> }[];
+  counts: { bySource: Record<string, number>; pendingByDecision: Record<string, number>; unauditedPending: number; humanReviewRequested: number };
+  misjudgment: {
+    confusion: { autoDecision: string; adminOutcome: string; count: number }[];
+    flaggedButApprovedRate: number | null;
+    allowedButRejectedRate: number | null;
+    explicitFeedback: { decision: string; verdict: string; count: number }[];
+    note: string;
+  };
+}
+
+const pctText = (x: number | null) => (x === null ? "—" : `${(x * 100).toFixed(1)}%`);
+
+function LlmModerationPanel({ reason, busy, run }: { reason: string; busy: boolean; run: (body: Record<string, unknown>, done: string) => Promise<void> }) {
+  const { data, error, reload } = useLoad<LlmOverview>("/api/admin/moderation?kind=llm");
+  if (!data) return <Loading error={error} />;
+  const s = data.status;
+  const sum = (k: string) => data.daily.reduce((acc, d) => acc + (d.counts[k] ?? 0), 0);
+  return (
+    <Card className="space-y-3">
+      <CardTitle>自由記述の自動確認（ローカルLLM）</CardTitle>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="text-ink-muted">状態</dt>
+        <dd>
+          {!s.configured ? "未設定（全件を管理者確認）" : s.enabled ? "有効" : "停止中（全件を管理者確認）"}
+          {s.configured && ` ／ 推論サーバー：${s.healthy === null ? "未確認" : s.healthy ? "応答あり" : "応答なし"} ／ 遮断器：${s.breaker?.state ?? "—"}`}
+        </dd>
+        <dt className="text-ink-muted">モデル</dt>
+        <dd className="break-all">{s.model ? `${s.model.name} ${s.model.revision} ${s.model.quantization} ${s.model.sha256 ? s.model.sha256.slice(0, 12) : ""}` : "—"}</dd>
+        <dt className="text-ink-muted">バージョン</dt>
+        <dd className="break-all">{Object.values(s.versions).join(" / ")}</dd>
+        <dt className="text-ink-muted">キュー</dt>
+        <dd>{s.queue ? `実行中 ${s.queue.active} ／ 待機 ${s.queue.waiting}（上限 ${s.queue.maxConcurrency} 並列・${s.queue.maxQueue} 待機）` : "—"}</dd>
+        <dt className="text-ink-muted">直近14日</dt>
+        <dd>
+          確認 {sum("total")} 件 ／ 修正依頼 {sum("decision:REQUEST_REVISION")} ／ 要確認 {sum("decision:HUMAN_REVIEW")} ／ 投稿不可 {sum("decision:BLOCK")} ／ 修正案の採用 {sum("choice:APPLIED_SUGGESTION")} ／ 管理者確認の依頼 {sum("choice:REQUESTED_HUMAN_REVIEW")}
+        </dd>
+        <dt className="text-ink-muted">未確認で保留</dt>
+        <dd>{data.counts.unauditedPending} 件（LLM 停止・無効の間に投稿された自由記述）</dd>
+        <dt className="text-ink-muted">誤判定の目安</dt>
+        <dd>
+          問題ありとされたが承認 {pctText(data.misjudgment.flaggedButApprovedRate)} ／ 問題なしとされたが却下 {pctText(data.misjudgment.allowedButRejectedRate)}
+          <span className="block text-xs text-ink-muted">{data.misjudgment.note}</span>
+        </dd>
+      </dl>
+      {s.configured && (
+        <div className="flex flex-wrap gap-2">
+          {s.enabled ? (
+            <Button
+              variant="destructive"
+              disabled={busy}
+              onClick={() => window.confirm("LLM による自由記述確認を停止します。停止中の自由記述はすべて管理者確認になります。") && void run({ action: "llm_moderation_disable", reasonCode: reason }, "停止しました").then(reload)}
+            >
+              LLM 確認を停止
+            </Button>
+          ) : (
+            <Button disabled={busy} onClick={() => void run({ action: "llm_moderation_enable", reasonCode: reason }, "再開しました").then(reload)}>LLM 確認を再開</Button>
+          )}
+        </div>
+      )}
+    </Card>
   );
 }
 

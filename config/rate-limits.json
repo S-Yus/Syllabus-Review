@@ -1,6 +1,6 @@
 {
   "$comment": "レート制限の初期値。変更時は docs/SECURITY.md の変更履歴に追記すること。windowSeconds 内に limit 回まで。",
-  "version": "2026-12-07.2",
+  "version": "2026-12-14.1",
   "otpRequest": {
     "perEmail": [
       { "name": "email_60s", "limit": 1, "windowSeconds": 60 },
@@ -21,6 +21,12 @@
     ]
   },
   "reviewEdit": { "perSession": [{ "name": "edit_1h", "limit": 10, "windowSeconds": 3600 }] },
+  "commentCheck": {
+    "perSession": [
+      { "name": "check_10m", "limit": 20, "windowSeconds": 600 },
+      { "name": "check_24h", "limit": 100, "windowSeconds": 86400 }
+    ]
+  },
   "reviewManage": { "perSession": [{ "name": "manage_15m", "limit": 30, "windowSeconds": 900 }] },
   "report": { "perSession": [{ "name": "report_24h", "limit": 10, "windowSeconds": 86400 }] },
   "reportAutoHide": { "global": [{ "name": "autohide_1h", "limit": 20, "windowSeconds": 3600 }] },

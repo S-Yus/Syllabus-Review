@@ -14,6 +14,10 @@ export const RedisKeys = {
   lastSubmission: (sid: string) => `lastsub:${sid}`,
   offeringBurst: (offeringId: string, hourEpoch: number) => `burst:${offeringId}:${hourEpoch}`,
   statsDirty: () => `stats:dirty`,
+  /** 投稿前の自由記述確認結果。キーはセッションIDと本文の HMAC（本文・セッションIDの平文を含めない）。値は判定のみ */
+  moderationResult: (digest: string) => `modres:${digest}`,
+  /** 自由記述確認の日別件数（投稿・投稿者と結び付かない） */
+  moderationStats: (date: string) => `modstats:${date}`,
 };
 
 export const TTL = {
@@ -28,4 +32,6 @@ export const TTL = {
   burstSeconds: 2 * 60 * 60,
   lastSubmissionSeconds: 10 * 60,
   statsDirtySeconds: 8 * 24 * 60 * 60,
+  moderationResultSeconds: 2 * 60 * 60,
+  moderationStatsSeconds: 35 * 24 * 60 * 60,
 };

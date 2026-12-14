@@ -189,6 +189,8 @@ export const createReviewSchema = reviewFieldsSchema
     formId: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
     clientNonce: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
     confirmations: confirmationsSchema,
+    /** 自動確認で修正を求められたが、投稿者が自動判定に同意せず管理者の確認を求める */
+    commentHumanReviewRequested: z.boolean().default(false),
   })
   .strict()
   .superRefine((v, ctx) => {
@@ -202,11 +204,16 @@ export const updateReviewSchema = reviewFieldsSchema
   .extend({
     managementSecret: managementSecretSchema,
     editVersion: z.number().int().min(1),
+    commentHumanReviewRequested: z.boolean().default(false),
   })
   .strict()
   .superRefine((v, ctx) => {
     for (const issue of hardContradictions(v)) ctx.addIssue({ code: "custom", path: [issue.path], message: issue.message });
   });
 export type UpdateReviewInput = z.output<typeof updateReviewSchema>;
+
+export const moderateCommentSchema = z
+  .object({ comment: commentSchema.refine((v): v is string => v !== null, { message: "自由記述が空です" }) })
+  .strict();
 
 export const manageReviewSchema = z.object({ managementSecret: managementSecretSchema }).strict();

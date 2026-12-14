@@ -9,6 +9,7 @@ import { getEnv } from "@/lib/config/env";
 import { jstDateString } from "@/lib/dates";
 import { logger } from "@/server/logger";
 import { withRedis } from "@/server/redis/client";
+import { RedisKeys, TTL } from "@/server/redis/keys";
 import { getSetting, setSetting } from "@/server/repositories/settings-repository";
 import { MockModerationProvider } from "./providers/mock";
 import { OllamaProvider } from "./providers/ollama";
@@ -187,8 +188,8 @@ export async function moderateComment(comment: string): Promise<ModerationRun> {
 
 // --- 集計（投稿・投稿者と結び付かない日別件数のみ） ---------------------------------
 
-const STATS_TTL_SECONDS = 35 * 24 * 60 * 60;
-const statsKey = (date: string) => `modstats:${date}`;
+const STATS_TTL_SECONDS = TTL.moderationStatsSeconds;
+const statsKey = RedisKeys.moderationStats;
 
 function latencyBucket(ms: number): string {
   if (ms < 1000) return "lt1s";
