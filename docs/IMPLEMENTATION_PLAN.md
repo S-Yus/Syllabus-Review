@@ -18,6 +18,7 @@
 | 9 | テスト | 単体・結合（実 DB/Redis）・セキュリティ・E2E（本番ビルド・仮想認証器）・負荷試験（50 同時） | 完了 |
 | 10 | 配備 | Dockerfile（app・tools）、compose（内部ネットワーク・読み取り専用・権限削除）、Caddy、CI | 完了（ローカルで検証） |
 | 11 | 文書 | README・docs/*・OpenAPI | 完了 |
+| 12 | 自由記述の意味的確認（Phase 3〜5 への追加要件） | ローカル LLM（OpenAI 互換・Ollama・モック）、決定論的な個人情報・規則検出、厳格な出力検証、バックエンドの判定方針、投稿前 API と投稿時の強制、修正 UI（同意なしに書き換えない）、管理画面（状態・停止スイッチ・訂正・誤判定統計）、合成評価データと評価スクリプト、`compose.llm.yml`。[LLM_MODERATION.md](LLM_MODERATION.md) | 実装・単体/結合テスト・実モデル評価済み。Docker/Ollama/vLLM/WireGuard 構成と E2E は未検証、評価データの人手確認は未実施 |
 
 ## 公開までに残る作業（運営者）
 
@@ -38,3 +39,6 @@ RELEASE_CHECKLIST.md を参照。主な項目：
 5. GitHub Actions のアクションをコミット SHA に固定
 6. バックアップの自動化（暗号化・30 日ローテーション）
 7. Prettier の CI 強制（一括整形のコミットを分けて実施）
+8. 自由記述確認の評価データの人手ラベル確認（[LLM_EVALUATION.md](LLM_EVALUATION.md) の手順）と、実投稿（同意・匿名化の手続きを決めたうえで）での誤判定率の測定
+9. Gemma 3 4B / 12B・Qwen3-8B の評価（Gemma は利用規約への同意と取得用の資格情報が必要）
+10. 修正 UI の E2E テスト（推論サーバーのスタブを使う）
