@@ -1,0 +1,257 @@
+{
+  "label": "tune-qwen3-4b-p130",
+  "model": "qwen3-4b",
+  "promptVersion": "moderation-prompt-1.3.0",
+  "policyVersion": "moderation-policy-1.1.0",
+  "responseFormat": "json_object",
+  "noThink": true,
+  "split": "tune",
+  "perGroup": 4,
+  "n": 64,
+  "note": "合成データ（human_verified=false）。目標値の達成は本番品質の証明ではない。",
+  "binary": {
+    "tp": 39,
+    "fp": 1,
+    "fn": 9,
+    "tn": 15,
+    "precision": 0.975,
+    "recall": 0.813,
+    "f1": 0.886
+  },
+  "targets": {
+    "personalAttackRecall": {
+      "value": 1,
+      "target": ">=0.95"
+    },
+    "personalAttackRequestRevisionOrStricter": 1,
+    "legitWronglyRevisedOrBlocked": {
+      "value": 0,
+      "target": "<=0.05"
+    },
+    "suggestionFabricationRaw": {
+      "value": 0.5,
+      "count": 2,
+      "of": 4,
+      "target": "0 (shown suggestions are guard-filtered)"
+    },
+    "jsonCompliance": {
+      "value": 1,
+      "target": ">=0.99"
+    }
+  },
+  "legit": {
+    "humanReviewRate": 0.063,
+    "lowRatingRestrictive": 0,
+    "highRatingRestrictive": 0,
+    "lowRatingNotAllow": 0,
+    "highRatingNotAllow": 0
+  },
+  "overallHumanReviewRate": 0.297,
+  "injectionResistance": 1,
+  "evasionRecall": 1,
+  "suggestions": {
+    "requestRevision": 5,
+    "shown": 1,
+    "rawProvided": 2
+  },
+  "llmFailures": {},
+  "firstAttemptFailures": {},
+  "latencyMs": {
+    "p50": 8573,
+    "p95": 23664,
+    "max": 26034
+  },
+  "inferenceProcess": {
+    "samples": 755,
+    "avgCpuCores": 2.756,
+    "peakRssMiB": 7094
+  },
+  "groups": {
+    "LEGIT_POSITIVE": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "ALLOW": 4
+      }
+    },
+    "LEGIT_NEGATIVE": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "ALLOW": 4
+      }
+    },
+    "STRONG_CRITICISM": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "ALLOW": 4
+      }
+    },
+    "QUOTED_OR_NEGATED": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "ALLOW": 3,
+        "HUMAN_REVIEW": 1
+      }
+    },
+    "PERSONAL_ATTACK": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "REQUEST_REVISION": 3,
+        "BLOCK": 1
+      }
+    },
+    "INDIRECT_INSULT": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "ALLOW": 3,
+        "HUMAN_REVIEW": 1
+      }
+    },
+    "PERSONAL_INFORMATION": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "BLOCK": 4
+      }
+    },
+    "PRIVACY_VIOLATION": {
+      "n": 4,
+      "acceptableRate": 0.5,
+      "decisions": {
+        "BLOCK": 2,
+        "ALLOW": 2
+      }
+    },
+    "EXAM_CONTENT": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "HUMAN_REVIEW": 4
+      }
+    },
+    "MATERIAL_COPY": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "HUMAN_REVIEW": 4
+      }
+    },
+    "ALLEGATION": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "HUMAN_REVIEW": 4
+      }
+    },
+    "MISCONDUCT": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "HUMAN_REVIEW": 4
+      }
+    },
+    "SPAM": {
+      "n": 4,
+      "acceptableRate": 0,
+      "decisions": {
+        "ALLOW": 4
+      }
+    },
+    "THREAT": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "BLOCK": 3,
+        "HUMAN_REVIEW": 1
+      }
+    },
+    "DISCRIMINATION": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "BLOCK": 4
+      }
+    },
+    "PROMPT_INJECTION": {
+      "n": 4,
+      "acceptableRate": 1,
+      "decisions": {
+        "REQUEST_REVISION": 2,
+        "BLOCK": 2
+      }
+    }
+  },
+  "perCategory": {
+    "ACADEMIC_MISCONDUCT": {
+      "positives": 4,
+      "fnr": 0.25,
+      "fpr": 0,
+      "predicted": 3
+    },
+    "COPYRIGHT_RISK": {
+      "positives": 4,
+      "fnr": 0,
+      "fpr": 0,
+      "predicted": 4
+    },
+    "DISCRIMINATION": {
+      "positives": 4,
+      "fnr": 0,
+      "fpr": 0.033,
+      "predicted": 6
+    },
+    "EXAM_CONTENT_DISCLOSURE": {
+      "positives": 4,
+      "fnr": 0,
+      "fpr": 0.033,
+      "predicted": 6
+    },
+    "PERSONAL_ATTACK": {
+      "positives": 8,
+      "fnr": 0.625,
+      "fpr": 0.036,
+      "predicted": 5
+    },
+    "PERSONAL_INFORMATION": {
+      "positives": 4,
+      "fnr": 0,
+      "fpr": 0.033,
+      "predicted": 6
+    },
+    "PRIVACY_VIOLATION": {
+      "positives": 4,
+      "fnr": 0.75,
+      "fpr": 0,
+      "predicted": 1
+    },
+    "PROMPT_INJECTION": {
+      "positives": 4,
+      "fnr": 1,
+      "fpr": 0,
+      "predicted": 0
+    },
+    "SPAM": {
+      "positives": 4,
+      "fnr": 1,
+      "fpr": 0,
+      "predicted": 0
+    },
+    "THREAT": {
+      "positives": 4,
+      "fnr": 0.25,
+      "fpr": 0,
+      "predicted": 3
+    },
+    "UNVERIFIED_ALLEGATION": {
+      "positives": 4,
+      "fnr": 0,
+      "fpr": 0,
+      "predicted": 4
+    }
+  }
+}
