@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateLlmEndpoint } from "./llm-endpoint";
 
 /**
  * 環境変数の検証。
@@ -71,6 +72,33 @@ const envSchema = z.object({
   TRUST_PROXY_HEADERS: boolFromEnv,
   /** 運営者の問い合わせ先（公開ページに表示） */
   OPERATOR_CONTACT: z.string().optional().default(""),
+
+  // --- ローカル LLM による自由記述の意味的監査（docs/LLM_MODERATION.md） ---
+  /** none: LLM 監査なし（自由記述は全件管理者審査）／ollama／openai_compatible（llama.cpp・vLLM 等）／mock（開発・テストのみ） */
+  MODERATION_LLM_PROVIDER: z.enum(["none", "ollama", "openai_compatible", "mock"]).default("none"),
+  MODERATION_LLM_URL: z.string().optional().default(""),
+  /** 推論サーバーのサービス間認証（Bearer）。本番の openai_compatible では必須 */
+  MODERATION_LLM_API_KEY: z.string().optional().default(""),
+  MODERATION_LLM_MODEL: z.string().max(200).optional().default(""),
+  /** 管理用のモデル識別情報（正確なリビジョン・量子化方式・GGUF の SHA-256） */
+  MODERATION_LLM_MODEL_REVISION: z.string().max(200).optional().default(""),
+  MODERATION_LLM_QUANTIZATION: z.string().max(50).optional().default(""),
+  MODERATION_LLM_MODEL_SHA256: z
+    .string()
+    .regex(/^([0-9a-f]{64})?$/, "MODERATION_LLM_MODEL_SHA256 must be a lowercase hex SHA-256")
+    .optional()
+    .default(""),
+  MODERATION_LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(20000),
+  MODERATION_LLM_MAX_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(1),
+  MODERATION_LLM_QUEUE_SIZE: z.coerce.number().int().min(0).max(256).default(8),
+  MODERATION_LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(128).max(2048).default(512),
+  MODERATION_LLM_RETRIES: z.coerce.number().int().min(0).max(2).default(1),
+  MODERATION_LLM_BREAKER_THRESHOLD: z.coerce.number().int().min(1).max(50).default(3),
+  MODERATION_LLM_BREAKER_COOLDOWN_MS: z.coerce.number().int().min(1000).max(600000).default(30000),
+  /** Qwen3 の思考モードを抑止する指示（/no_think）をプロンプトに付ける */
+  MODERATION_LLM_NO_THINK: boolFromEnv,
+  /** openai_compatible の構造化出力の指定方式。json_schema（OpenAI 互換・llama-server・vLLM）／json_object（llama-cpp-python 等） */
+  MODERATION_LLM_RESPONSE_FORMAT: z.enum(["json_schema", "json_object"]).default("json_schema"),
 });
 
 export type AppEnv = z.infer<typeof envSchema> & {
@@ -157,7 +185,18 @@ export function parseEnv(source: NodeJS.ProcessEnv): AppEnv {
     }
   }
 
+  if (env.MODERATION_LLM_PROVIDER === "ollama" || env.MODERATION_LLM_PROVIDER === "openai_compatible") {
+    const p = validateLlmEndpoint(env.MODERATION_LLM_URL);
+    if (p) problems.push(p);
+    if (!env.MODERATION_LLM_MODEL) problems.push("MODERATION_LLM_MODEL is required when MODERATION_LLM_PROVIDER is set");
+  }
+
   if (production) {
+    // 開発・テスト用のモック判定器は本番で使えない
+    if (env.MODERATION_LLM_PROVIDER === "mock") problems.push("MODERATION_LLM_PROVIDER=mock is not allowed in production");
+    if (env.MODERATION_LLM_PROVIDER === "openai_compatible" && estimateSecretBytes(env.MODERATION_LLM_API_KEY) < MIN_SECRET_BYTES) {
+      problems.push("MODERATION_LLM_API_KEY must be set (>= 32 bytes) for the inference server in production");
+    }
     // ループバック（ブラウザ上の安全なコンテキスト）のみ http を許可：ローカルでの本番ビルド検証・E2E 用
     const origin = new URL(env.APP_ORIGIN);
     const loopback = origin.hostname === "localhost" || origin.hostname === "127.0.0.1";
