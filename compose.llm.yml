@@ -70,8 +70,8 @@ services:
     networks: [llm]
     deploy:
       resources:
-        # 4B Q4_K_M で常駐 3〜4 GB 程度（実測は docs/LLM_EVALUATION.md）。app・DB の余裕を残すこと
-        limits: { cpus: "${LLM_CPUS:-2.0}", memory: 5G, pids: 128 }
+        # 4B Q4_K_M は llama-cpp-python で RSS 最大約 7 GB を実測（docs/LLM_EVALUATION.md）。app・DB の余裕を残すこと
+        limits: { cpus: "${LLM_CPUS:-2.0}", memory: 8G, pids: 128 }
 
   # Ollama を使う場合（`--profile ollama`。MODERATION_LLM_PROVIDER=ollama、URL=http://ollama:11434）
   # Ollama には API 認証がないため、この内部ネットワーク以外に置かないこと。

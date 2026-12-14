@@ -275,5 +275,6 @@
       "fpr": 0,
       "predicted": 3
     }
-  }
+  },
+  "policyVersion": "moderation-policy-1.0.0"
 }

@@ -29,7 +29,7 @@ openssl rand -base64 32 | tr -d '\n' > secrets/llm_api_key && chmod 600 secrets/
 docker compose -f compose.yml -f compose.llm.yml up -d
 ```
 
-- 資源の目安（実測、[LLM_EVALUATION.md](LLM_EVALUATION.md)）：4B Q4_K_M で常駐メモリ約 3 GB 前後、CPU 4 スレッドで 1 件 8〜30 秒。2 vCPU / 4 GB の VPS では app・Postgres と同居させると不足する。**最低 4 vCPU / 8 GB を目安**とし、`LLM_CPUS` で推論の CPU を制限する。
+- 資源の目安（実測、[LLM_EVALUATION.md](LLM_EVALUATION.md)）：4B Q4_K_M を llama-cpp-python（n_ctx 4096、4 スレッド）で動かすと、推論プロセスの RSS は最大 約 7 GB（mmap した重みを含む）、平均 2.7〜2.8 コア、1 件 p50 約 9 秒・p95 約 24 秒。app・Postgres・Redis と同居させるなら **8 vCPU / 16 GB 程度を目安**とし、`LLM_CPUS` とメモリ上限で推論を制限する（`compose.llm.yml` の上限 5 GB は llama.cpp 公式サーバーを想定した値で未検証。実測に合わせて調整すること）。資源が足りなければ構成 B（別の閉域ワークステーション）にする。
 - 遅延が大きい場合は 1.7B（Q8_0）に切り替えられる（精度は評価を参照）。
 - `MODERATION_LLM_TIMEOUT_MS` は 1 件の最悪遅延より長くする（CPU では 30000 程度）。
 

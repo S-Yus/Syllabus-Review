@@ -1,14 +1,14 @@
 {
   "label": "qwen3-4b-q4km",
   "model": "qwen3-4b",
-  "promptVersion": "moderation-prompt-1.2.0",
+  "promptVersion": "moderation-prompt-1.1.0",
   "policyVersion": "moderation-policy-1.1.0",
   "responseFormat": "json_object",
   "noThink": true,
   "split": "test",
   "perGroup": 12,
   "n": 204,
-  "note": "合成データ（human_verified=false）。目標値の達成は本番品質の証明ではない。",
+  "note": "合成データ（human_verified=false）。目標値の達成は本番品質の証明ではない。 推論は prompt 1.1.0 の実行結果。policy 1.1.0 の規則引き上げを LLM を呼ばずに再適用した集計（--summarize-only）。",
   "binary": {
     "tp": 77,
     "fp": 7,
