@@ -460,6 +460,7 @@ paths:
                     formId: { type: string, pattern: "^[A-Za-z0-9_-]{22}$" }
                     clientNonce: { type: string, pattern: "^[A-Za-z0-9_-]{43}$", description: 同一送信の再試行を冪等にする }
                     confirmations: { $ref: "#/components/schemas/Confirmations" }
+                    commentHumanReviewRequested: { type: boolean, default: false, description: 自動確認で修正を求められたが、修正せず管理者の確認を求める }
       responses:
         "200":
           description: 受付（公開・保留のいずれか）
@@ -473,9 +474,42 @@ paths:
                   status: { type: string, enum: [PUBLISHED, PENDING] }
                   commentStatus: { type: [string, "null"], enum: [PENDING, APPROVED, null] }
         "409": { description: この開講クラスには投稿済み }
-        "422": { $ref: "#/components/responses/Error" }
+        "422": { description: "入力エラー。自由記述の自動確認で修正が必要な場合は COMMENT_REVISION_REQUIRED、個人情報など管理者確認でも受け付けない場合は COMMENT_BLOCKED（構造化回答も登録しない）" }
         "429": { $ref: "#/components/responses/RateLimited" }
         "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/reviews/moderate-comment:
+    post:
+      tags: [reviews]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: 自由記述の投稿前確認（ローカル LLM と決定論的検出）
+      description: |
+        本文はローカルの推論サーバーにのみ送る（明確な個人情報を含む場合は送らない）。本文・引用・修正案は保存せず、
+        判定だけを「セッションID＋本文」の HMAC をキーに 2 時間保持する。LLM 停止時は decision=HUMAN_REVIEW・checkedBy=UNAVAILABLE。
+        セッションあたり 10 分 20 回・1 日 100 回。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [comment], additionalProperties: false, properties: { comment: { type: string, maxLength: 1200 } } }
+      responses:
+        "200":
+          description: 判定
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  decision: { type: string, enum: [ALLOW, REQUEST_REVISION, HUMAN_REVIEW, BLOCK] }
+                  categories: { type: array, items: { type: object, properties: { code: { type: string }, label: { type: string } } } }
+                  violations: { type: array, items: { type: object, properties: { category: { type: string }, label: { type: string }, quote: { type: string, description: 本文からの完全一致の引用 }, reason: { type: string } } } }
+                  suggestedRevision: { type: [string, "null"], description: 修正案ガードを通った場合のみ。利用者の操作なしに本文へ反映しない }
+                  canRequestHumanReview: { type: boolean }
+                  mustRevise: { type: boolean }
+                  messages: { type: array, items: { type: string } }
+                  checkedBy: { type: string, enum: [LLM, RULES, UNAVAILABLE, DISABLED] }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
 
   /api/reviews/{id}:
     patch:
@@ -664,10 +698,33 @@ paths:
       security: [{ adminSession: [] }]
       summary: 審査キュー（保留レビュー・未承認の記述・フラグ）。投稿者を特定・連結する情報は含まない
       parameters:
-        - { name: kind, in: query, schema: { type: string, enum: [dashboard, reviews, comments, reports, actions, rights], default: dashboard } }
+        - { name: kind, in: query, schema: { type: string, enum: [dashboard, reviews, comments, reports, actions, rights, llm], default: dashboard } }
         - { name: page, in: query, schema: { type: integer } }
       responses:
         "200": { description: OK }
+
+  /api/admin/moderation/{id}/llm-feedback:
+    post:
+      tags: [admin]
+      security: [{ adminSession: [], csrf: [] }]
+      summary: 自由記述の自動確認の判定に対する訂正（誤判定統計用。学習には使わない）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [verdict]
+              additionalProperties: false
+              properties:
+                verdict: { type: string, enum: [CORRECT, WRONG] }
+                decision: { type: [string, "null"], enum: [ALLOW, REQUEST_REVISION, HUMAN_REVIEW, BLOCK, null] }
+                categories: { type: array, maxItems: 6, items: { type: string } }
+      responses:
+        "200": { description: OK }
+        "404": { $ref: "#/components/responses/Error" }
 
   /api/admin/moderation/{id}:
     post:
@@ -779,5 +836,7 @@ paths:
                 - { type: object, required: [action], properties: { action: { const: recompute_all } } }
                 - { type: object, required: [action, offeringId], properties: { action: { const: recompute_offering }, offeringId: { type: string, format: uuid } } }
                 - { type: object, required: [action], properties: { action: { const: run_retention } } }
+                - { type: object, required: [action, reasonCode], properties: { action: { const: llm_moderation_enable }, reasonCode: { $ref: "#/components/schemas/ReasonCode" } } }
+                - { type: object, required: [action, reasonCode], properties: { action: { const: llm_moderation_disable }, reasonCode: { $ref: "#/components/schemas/ReasonCode" }, description: 停止スイッチ。停止中は自由記述をすべて管理者確認に回す } }
       responses:
         "200": { description: OK }
