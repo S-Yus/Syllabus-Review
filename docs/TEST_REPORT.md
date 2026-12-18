@@ -175,5 +175,8 @@ E2E 実行中のサーバーログ（50 行）を検査し、メールアドレ�
   `docs/audit-evidence/d26/e2e-summary.txt`
 - Docker：`app`・`tools` イメージのビルドに成功。`app` イメージ内でサーバー側の証明検証が動くこと（正しい証明は true、改変した証明は false）を確認。
   `docs/audit-evidence/d26/docker-verify.txt`
+- 依存関係の監査（`pnpm audit --prod --audit-level high`）：Semaphore の推移的依存に既知の脆弱性 5 件（snarkjs 0.5.0・underscore 1.13.6 は
+  `@zk-kit/artifacts` の CLI 経由で実行時には読み込まれない。ws 8.17.1 は ethers 経由）。`pnpm.overrides` で修正版に固定し、監査は 0 件。
+  固定後に Vitest 351 件・本番ビルド・E2E 8 件を再実行して成功。
 - **未実施**：スマートフォン実機・低速回線での証明の所要時間（検証環境の Chromium では E2E の投稿全体で数秒）、本番 Compose 上での日次反映の実行、
   第三者による設計・実装のレビュー、負荷試験（証明の検証は 1 件あたり数十ミリ秒の CPU を使う）。
