@@ -1,6 +1,6 @@
 # AUTH01_OPTIONS：卒業生と大学院進学者の 2 つ目のアドレスへの対策の検討
 
-状態：**検討中（運営者の判断待ち）**。2026-12-18。関連：SECURITY_FINDINGS AUTH-01、DECISIONS D-26・D-27。
+状態：**決定（2026-12-18）：案 A（受容）**。DECISIONS D-28。規約と匿名性の説明に反映済み。案 B は大学院生の学籍番号の形式が公式に確認できたら再検討。関連：SECURITY_FINDINGS AUTH-01、DECISIONS D-26・D-27。
 
 ## 1. 問題の整理
 
