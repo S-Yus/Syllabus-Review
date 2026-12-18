@@ -80,6 +80,19 @@ services:
       resources:
         limits: { cpus: "0.5", memory: 512M, pids: 128 }
 
+  # 送信メールの試験（運営者が手動で実行する。常駐しない）。worker は外部へ通信できないため edge ネットワークに置く
+  #   docker compose --env-file .env.production run --rm mailtest <自分のアドレス> --send
+  mailtest:
+    <<: *app-common
+    image: sit-review-tools:${IMAGE_TAG:-latest}
+    restart: "no"
+    profiles: ["ops"]
+    environment:
+      NODE_ENV: production
+    entrypoint: ["node", "--import", "tsx", "scripts/mail-test.ts"]
+    command: []
+    networks: [edge]
+
   # 起動時に一度だけマイグレーションを適用する
   migrate:
     <<: *app-common

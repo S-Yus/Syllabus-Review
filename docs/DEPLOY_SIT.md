@@ -52,8 +52,26 @@ git clone https://github.com/S-Yus/Syllabus-Review.git sit-reviews
 ```
 
 ```bash
-cd sit-reviews && git checkout <デプロイするブランチ>
+cd sit-reviews && git checkout claude/zealous-cray-r3pplr
 ```
+
+### 3.1 セットアップスクリプト（推奨）
+
+```bash
+scripts/server-setup.sh
+```
+
+スクリプトが行うこと：
+
+- 前提を確認する。
+- `.env.production` を作る。秘密鍵と DB・Redis のパスワードはサーバー上で生成し、画面には出しません。
+- 運営者の連絡先、メール送信サービス、限定公開の利用者名とパスワードを尋ねます（パスワードは表示しません）。
+- DNS を確認し、ビルドして起動し、ヘルスチェックをします。
+- 最後に、次の手順（管理者の作成・外形確認・送信試験）を表示します。
+
+`.env.production` が既にあれば作り直さず、起動だけを行います。
+
+### 3.2 手作業で行う場合
 
 ```bash
 cp deploy/env.production.sit.example .env.production && chmod 600 .env.production
@@ -117,11 +135,11 @@ PREVIEW_USER=<利用者名> PREVIEW_PASSWORD=<パスワード> scripts/check-dep
 | 8 | バックアップと復元 | DEPLOYMENT.md・OPERATIONS.md の手順でダンプを取り、別の環境に復元する | 復元した環境で閲覧できる | 不要 |
 | 9 | ログ | `docker compose --env-file .env.production logs` | メールアドレス・IP・OTP・Cookie・パスワードが出ていない | 不要 |
 
-**送信試験**：学生用アドレスの形式が未設定の間は、認証メールは送られません。代わりに、認証コードを含まない試験メールを
-**運営者自身のアドレスに** 1 通だけ送ります。worker は外部へ通信できないため、外部に出られるネットワークで実行します。
+**送信試験**：認証メールで試す前に、メールの送達だけを確かめます。認証コードを含まない試験メールを
+**運営者自身のアドレスに** 1 通だけ送ります。worker は外部へ通信できないため、外部へ出られる `mailtest` サービス（常駐しない）で実行します。
 
 ```bash
-docker run --rm --env-file .env.production --network sit-reviews_edge sit-review-tools:latest node --import tsx scripts/mail-test.ts <自分のアドレス> --send
+docker compose --env-file .env.production --profile ops run --rm mailtest <自分のアドレス> --send
 ```
 
 宛先や送信サービスの応答は表示されず、成否と誤りの種類（`EAUTH`：認証の失敗、`ETLS`：TLS の失敗、`ESOCKET`：接続できない など）だけが表示されます。
