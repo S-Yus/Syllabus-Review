@@ -170,3 +170,24 @@ TEST_REPORT §9。型検査・lint・Vitest 351 件・本番ビルド・E2E 8 �
 **CONDITIONAL GO の条件**：上記の確認／CI の成功／実メールの送信試験／スマートフォン実機で投稿（証明の作成）が実用的な時間で終わることの確認／
 利用者向けの説明（投稿権が端末に保存されること・書き出しの方法・受付期間・発行記録）の確定。
 
+## 9. sit.syllabus-review.com での公開準備（2026-12-18）
+
+運営者が `syllabus-review.com` を取得し、`sit.syllabus-review.com` で学内向けの版を出す方針を決めた。手順は DEPLOY_SIT.md。
+
+- 準備したもの：
+  - 値を埋めた `.env.production` の雛形（`deploy/env.production.sit.example`。起動条件を満たすことを単体テストで確認）。
+  - 限定公開用の Caddy 設定（`deploy/Caddyfile.preview`）。
+  - 公開後の外形確認（`scripts/check-deployment.sh`）。
+  - 送信試験（`scripts/mail-test.ts`）。
+  - SMTP の認証（`SMTP_USER`・`SMTP_PASSWORD`。認証情報があれば STARTTLS を必須にする）。
+    従来は SMTP の認証に対応しておらず、多くの送信サービスを使えなかった。
+- ローカルでの確認：本番の Compose を限定公開の設定で起動し、次を確かめた。
+  - 外形確認のスクリプトは FAIL 0 件。
+  - 入口の外にある証明鍵の SHA-256 が一致した。
+  - パスワードが未設定なら全員が 401 になる。
+  - Caddy・app のログに IP・認証情報が出ない。
+  - SMTP：STARTTLS と正しい認証なら送信でき、誤ったパスワードは `EAUTH` になる。TLS のないサーバーには認証情報を送らない（`ETLS`）。
+  - 送信試験のコマンドは、tools イメージから edge ネットワーク経由で送れる。
+- 判定：**NO-GO（本公開）は変わらない。** 限定公開としてデプロイしてテストを始めることはできる。
+  ただし、学生用アドレスの形式が未確認の間は認証メールが送られないため、ログイン・投稿・スマートフォン実機のテスト（DEPLOY_SIT §5 の 4〜6）はできない。
+

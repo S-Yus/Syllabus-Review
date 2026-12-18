@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseEnv, validateSecrets } from "@/lib/config/env";
 
@@ -75,6 +76,28 @@ describe("環境変数の検証（本番では fail-closed）", () => {
   it("本番でプライバシー閾値の引き下げを拒否", () => {
     expect(() => parseEnv(prodEnv({ PRIVACY_MIN_GROUP_SIZE: "5" }))).toThrow(/PRIVACY_MIN_GROUP_SIZE/);
     expect(() => parseEnv(prodEnv({ PRIVACY_MIN_CELL_SIZE: "2" }))).toThrow(/PRIVACY_MIN_CELL_SIZE/);
+  });
+
+  it("SMTP の利用者名とパスワードは両方そろえる", () => {
+    expect(() => parseEnv(prodEnv({ SMTP_USER: "apikey" }))).toThrow(/SMTP_USER and SMTP_PASSWORD/);
+    expect(() => parseEnv(prodEnv({ SMTP_PASSWORD: "x".repeat(40) }))).toThrow(/SMTP_USER and SMTP_PASSWORD/);
+    expect(parseEnv(prodEnv({ SMTP_USER: "apikey", SMTP_PASSWORD: "x".repeat(40) })).SMTP_USER).toBe("apikey");
+  });
+
+  it("sit.syllabus-review.com の雛形は、秘密鍵と <...> を埋めれば起動条件を満たす", () => {
+    const vars: Record<string, string> = {};
+    for (const line of readFileSync("deploy/env.production.sit.example", "utf8").split("\n")) {
+      const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
+      if (m) vars[m[1]!] = m[2]!.replace(/^'(.*)'$/, "$1");
+    }
+    const filled = Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, v.includes("<") ? "filled-value" : v]));
+    const env = parseEnv({ ...filled, ...strong() } as NodeJS.ProcessEnv);
+    expect(env.APP_ORIGIN).toBe("https://sit.syllabus-review.com");
+    expect(env.adminAuth.rpId).toBe("sit.syllabus-review.com");
+    expect(env.MAIL_FROM_ADDRESS.endsWith("@sit.syllabus-review.com")).toBe(true);
+    // 学生用アドレスの形式は未確認のため、雛形のままでは学生機能は無効
+    expect(env.studentFeaturesEnabled).toBe(false);
+    expect(env.PRIVACY_MIN_GROUP_SIZE).toBeGreaterThanOrEqual(10);
   });
 
   it("学生パターンはアンカー必須", () => {

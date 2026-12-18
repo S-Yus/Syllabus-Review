@@ -29,8 +29,12 @@ services:
     ports: ["80:80", "443:443", "443:443/udp"]
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN を .env.production に設定してください}
+      # 限定公開（CADDYFILE=Caddyfile.preview）のときだけ使う。空なら全員が 401（入口が開かない）
+      PREVIEW_USER: ${PREVIEW_USER:-}
+      PREVIEW_PASSWORD_HASH: ${PREVIEW_PASSWORD_HASH:-}
     volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # 既定は本公開用。限定公開では .env.production に CADDYFILE=Caddyfile.preview（docs/DEPLOY_SIT.md）
+      - ./deploy/${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     security_opt: ["no-new-privileges:true"]

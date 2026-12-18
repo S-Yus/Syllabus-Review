@@ -1,0 +1,38 @@
+# 限定公開（クローズドテスト）用のリバースプロキシ設定
+#   .env.production に CADDYFILE=Caddyfile.preview・PREVIEW_USER・PREVIEW_PASSWORD_HASH を設定すると使われる
+#   （docs/DEPLOY_SIT.md）。本公開では CADDYFILE を消して deploy/Caddyfile に戻す。
+# - 本番用（deploy/Caddyfile）と同じ設定に、パスワード（HTTP Basic 認証）による入口の制限を加えたもの
+# - 公開しても差し支えないもの（静的ファイル・証明鍵・robots.txt・ヘルスチェック）は制限しない
+#   （外形監視のため。Web Worker からの証明鍵の取得が認証で失敗しないため）
+# - Authorization ヘッダは app に渡さない
+# - アクセスログは出力しない。PREVIEW_USER・PREVIEW_PASSWORD_HASH が空なら全員が 401 になる（制限なしで公開されることはない）
+{
+	admin off
+	log default {
+		output stdout
+		format json
+		level WARN
+	}
+}
+
+{$SITE_DOMAIN} {
+	request_body {
+		max_size 64KB
+	}
+
+	@static path /_next/static/*
+	encode @static zstd gzip
+
+	@gated not path /api/health /robots.txt /favicon.ico /_next/static/* /zk/*
+	basic_auth @gated {
+		{$PREVIEW_USER} {$PREVIEW_PASSWORD_HASH}
+	}
+
+	reverse_proxy app:3000 {
+		# 外部から送られた X-Forwarded-For は信頼せず、直接の接続元で上書きする
+		header_up X-Forwarded-For {remote_host}
+		header_up -X-Real-IP
+		header_up -Forwarded
+		header_up -Authorization
+	}
+}

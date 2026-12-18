@@ -64,6 +64,9 @@ const envSchema = z.object({
   SMTP_HOST: z.string().optional().default("localhost"),
   SMTP_PORT: z.coerce.number().int().positive().optional().default(1025),
   SMTP_SECURE: boolFromEnv,
+  /** 送信サービスの SMTP 認証（両方設定するか、両方空にする）。パスワードはログに出さない */
+  SMTP_USER: z.string().optional().default(""),
+  SMTP_PASSWORD: z.string().optional().default(""),
   PRIVACY_MIN_GROUP_SIZE: z.coerce.number().int().min(2).default(10),
   PRIVACY_MIN_CELL_SIZE: z.coerce.number().int().min(2).default(5),
   /** JSON: {"rpId":"reviews.example.org","rpName":"...","origin":"https://reviews.example.org"} */
@@ -190,6 +193,8 @@ export function parseEnv(source: NodeJS.ProcessEnv): AppEnv {
     if (p) problems.push(p);
     if (!env.MODERATION_LLM_MODEL) problems.push("MODERATION_LLM_MODEL is required when MODERATION_LLM_PROVIDER is set");
   }
+
+  if (Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) problems.push("SMTP_USER and SMTP_PASSWORD must be set together");
 
   if (production) {
     // 開発・テスト用のモック判定器は本番で使えない

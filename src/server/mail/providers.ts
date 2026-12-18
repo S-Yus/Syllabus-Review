@@ -7,12 +7,19 @@ export class SmtpMailProvider implements MailProvider {
   readonly name = "smtp";
   private transporter: Transporter;
   constructor(
-    private readonly env: Pick<AppEnv, "SMTP_HOST" | "SMTP_PORT" | "SMTP_SECURE" | "MAIL_FROM_ADDRESS" | "MAIL_API_KEY">,
+    private readonly env: Pick<
+      AppEnv,
+      "SMTP_HOST" | "SMTP_PORT" | "SMTP_SECURE" | "SMTP_USER" | "SMTP_PASSWORD" | "MAIL_FROM_ADDRESS" | "MAIL_API_KEY"
+    >,
   ) {
+    const auth = env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } : undefined;
     this.transporter = nodemailer.createTransport({
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
       secure: env.SMTP_SECURE,
+      // 認証情報を送る場合、暗号化されていない接続では送らない（587 番の STARTTLS を必須にする）
+      requireTLS: auth !== undefined && !env.SMTP_SECURE,
+      auth,
       logger: false,
       debug: false,
       connectionTimeout: 5000,

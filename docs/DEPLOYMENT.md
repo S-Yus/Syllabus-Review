@@ -2,6 +2,7 @@
 
 > **実際の公開・メール送信・ドメイン設定・外部サービス契約は、運営者が必要な資格情報と許可を得てから行ってください。**
 > 公開前に RELEASE_CHECKLIST.md の全項目を完了させてください。
+> `sit.syllabus-review.com` で公開する場合は、DEPLOY_SIT.md（値を埋めた雛形・限定公開・公開後のテスト）から始めてください。
 
 ## 構成（単一ホスト・Docker Compose）
 
@@ -72,11 +73,14 @@ MAIL_FROM_ADDRESS=no-reply@reviews.example.org
 SMTP_HOST=<送信サービス>
 SMTP_PORT=465
 SMTP_SECURE=true
+SMTP_USER=<送信サービスの SMTP 利用者名>
+SMTP_PASSWORD=<送信サービスの SMTP パスワード>
 
 OPERATOR_CONTACT=<運営者の連絡先>
 ```
 
 `TRUST_PROXY_HEADERS` は compose で `true` に固定されます（Caddy の背後でのみ有効）。
+SMTP の認証情報は両方設定するか、両方空にします。587 番（`SMTP_SECURE=false`）でも、認証情報があれば STARTTLS を必須にします。
 
 ## 4. 起動
 
@@ -93,6 +97,8 @@ docker compose --env-file .env.production ps
 ```bash
 curl -s https://reviews.example.org/api/health
 ```
+
+証明書・転送・セキュリティヘッダ・証明鍵などは、手元から `scripts/check-deployment.sh <ドメイン>` でまとめて確認できます（DEPLOY_SIT.md §4）。
 
 起動時に環境変数の検証に失敗すると app は起動せず、ログに問題点（値は出さない）が表示されます。
 

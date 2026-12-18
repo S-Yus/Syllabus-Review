@@ -30,7 +30,9 @@
 
 - [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` がすべて成功
 - [ ] `pnpm audit --prod --audit-level high` で高重要度の脆弱性 0
-- [ ] 本番 URL でセキュリティヘッダ（CSP・HSTS・X-Frame-Options 等）を確認
+- [ ] 本番 URL でセキュリティヘッダ（CSP・HSTS・X-Frame-Options 等）を確認（`scripts/check-deployment.sh <ドメイン>` で FAIL 0 件）
+- [ ] 限定公開の間に DEPLOY_SIT.md §5 のテスト（実メールの送達・パスキー・スマートフォン実機での投稿など）がすべて合格した
+- [ ] 本公開の前に、限定公開の設定（`CADDYFILE`・`PREVIEW_USER`・`PREVIEW_PASSWORD_HASH`）を外した
 - [ ] 本番で、大学ドメイン以外・学生形式以外のアドレスが拒否されることを確認
 - [ ] 本番のコンテナログに、メールアドレス・IP・OTP・Cookie が出ていないことを確認
 - [ ] Caddy のアクセスログが出ていないことを確認
