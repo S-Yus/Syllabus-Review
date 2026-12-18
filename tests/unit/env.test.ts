@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseEnv, validateSecrets } from "@/lib/config/env";
+import { validateUniversityEmail } from "@/lib/validation/email";
 
 const NAMES = [
   "OTP_HMAC_SECRET",
@@ -95,9 +96,20 @@ describe("環境変数の検証（本番では fail-closed）", () => {
     expect(env.APP_ORIGIN).toBe("https://sit.syllabus-review.com");
     expect(env.adminAuth.rpId).toBe("sit.syllabus-review.com");
     expect(env.MAIL_FROM_ADDRESS.endsWith("@sit.syllabus-review.com")).toBe(true);
-    // 学生用アドレスの形式は未確認のため、雛形のままでは学生機能は無効
-    expect(env.studentFeaturesEnabled).toBe(false);
+    // 学生用アドレスの形式（D-27）が設定済みのため、学生機能は有効
+    expect(env.studentFeaturesEnabled).toBe(true);
     expect(env.PRIVACY_MIN_GROUP_SIZE).toBeGreaterThanOrEqual(10);
+
+    // 形式：学部学科の英字 2 文字＋番号 5 桁（以下は架空のアドレス）
+    const policy = { allowedDomain: env.ALLOWED_EMAIL_DOMAIN, studentPattern: env.studentPattern, requireStudentPattern: true };
+    for (const ok of ["ab12345", "zz00001", "AB12345"]) {
+      expect(validateUniversityEmail(`${ok}@shibaura-it.ac.jp`, policy).ok).toBe(true);
+    }
+    for (const ng of ["ab1234", "ab123456", "abc12345", "a123456", "12ab345", "taro.yamada", "ab-12345", "office"]) {
+      const r = validateUniversityEmail(`${ng}@shibaura-it.ac.jp`, policy);
+      expect(r.ok ? "accepted" : r.reason).toBe("NOT_STUDENT_FORMAT");
+    }
+    expect(validateUniversityEmail("ab12345@example.ac.jp", policy).ok).toBe(false);
   });
 
   it("学生パターンはアンカー必須", () => {
