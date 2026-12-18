@@ -110,6 +110,14 @@ describe("環境変数の検証（本番では fail-closed）", () => {
       expect(r.ok ? "accepted" : r.reason).toBe("NOT_STUDENT_FORMAT");
     }
     expect(validateUniversityEmail("ab12345@example.ac.jp", policy).ok).toBe(false);
+    // 公式資料の教職員の形式（専任教員：氏名、非常勤講師・職員：i＋数字、苗字.名前.英字数字）は学生形式に一致しない
+    for (const staff of ["shibataro", "i1234567", "i12345", "i123456", "shibaura.taro.a1"]) {
+      const r = validateUniversityEmail(`${staff}@shibaura-it.ac.jp`, policy);
+      expect(r.ok ? "accepted" : r.reason).toBe("NOT_STUDENT_FORMAT");
+    }
+    // 別名ドメイン（@sic.）は拒否する：同じメールボックスに 2 つのアドレスを与えると、発行記録の上限が 2 倍になる
+    const sic = validateUniversityEmail("ab12345@sic.shibaura-it.ac.jp", policy);
+    expect(sic.ok ? "accepted" : sic.reason).toBe("DOMAIN_NOT_ALLOWED");
   });
 
   it("学生パターンはアンカー必須", () => {
