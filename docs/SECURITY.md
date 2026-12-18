@@ -12,7 +12,7 @@
 | `EMAIL_RATE_LIMIT_SECRET` | レート制限用のアドレス識別（さらに日次ローテーション鍵と組み合わせる） |
 | `IP_RATE_LIMIT_SECRET` | レート制限用の IP 識別（同上） |
 | `SESSION_HMAC_SECRET` | 学生セッショントークンの HMAC（Redis のキー） |
-| `REVIEW_NULLIFIER_SECRET` | 開講クラス別の重複投稿防止キー |
+| `ISSUANCE_TAG_SECRET` | 学期ごとの発行記録のタグ `HMAC(鍵, 学期 ‖ 正規化メール)`（D-19・D-26）。旧 `REVIEW_NULLIFIER_SECRET` は廃止（重複投稿の判定は Semaphore の nullifier に置き換え） |
 | `REVIEW_RECEIPT_SECRET` | 管理用シークレットの HMAC |
 | `REPORT_NULLIFIER_SECRET` | 重複通報防止キー |
 | `ADMIN_SESSION_SECRET` | 管理者セッショントークンの HMAC |
@@ -21,7 +21,7 @@
 - HMAC は用途ラベルと長さ付きの入力で計算し、異なる用途の出力が衝突しないようにしています（`src/lib/crypto`）。
 - 鍵は `pnpm secrets:generate`（`crypto.randomBytes(32)`）で生成し、`.env.production`（Git 管理外）にのみ置きます。
 - **鍵の変更の影響**：`SESSION_HMAC_SECRET`・`ADMIN_SESSION_SECRET` を変えると全員ログアウト。`REVIEW_RECEIPT_SECRET` を変えると
-  既存の管理用シークレットが使えなくなります（通常は変更しない）。`REVIEW_NULLIFIER_SECRET` の変更は最大 35 日間の重複防止を無効にします。
+  既存の管理用シークレットが使えなくなります（通常は変更しない）。`ISSUANCE_TAG_SECRET` の変更は、その学期に既に投稿権を受け取ったアドレスにもう一度受け取らせます（学期の途中では変えない）。
 
 ## 認証
 

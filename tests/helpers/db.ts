@@ -2,6 +2,7 @@ import { resetEnvCacheForTests } from "@/lib/config/env";
 import { closeDbForTests, getDb } from "@/server/db/client";
 import { setMailProviderForTests } from "@/server/mail";
 import { closeRedisForTests, withRedis } from "@/server/redis/client";
+import { clearGroupCacheForTests } from "@/server/services/credential-service";
 
 /** 全テーブルを空にし、テスト用 Redis DB を初期化する */
 export async function resetState() {
@@ -14,6 +15,7 @@ export async function resetState() {
     await db.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
   }
   await withRedis((r) => r.flushdb());
+  clearGroupCacheForTests();
 }
 
 export async function closeAll() {

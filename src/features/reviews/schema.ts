@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { credentialProofSchema } from "@/features/credentials/schema";
 import {
   AcquiredGrade,
   ActivityFrequency,
@@ -191,6 +192,8 @@ export const createReviewSchema = reviewFieldsSchema
     confirmations: confirmationsSchema,
     /** 自動確認で修正を求められたが、投稿者が自動判定に同意せず管理者の確認を求める */
     commentHumanReviewRequested: z.boolean().default(false),
+    /** 匿名の投稿権の証明（Semaphore v4。D-26）。無い場合はサーバーが CREDENTIAL_REQUIRED を返す */
+    credential: credentialProofSchema.optional(),
   })
   .strict()
   .superRefine((v, ctx) => {

@@ -17,7 +17,7 @@ export function applyTestEnv() {
     EMAIL_RATE_LIMIT_SECRET: "test-email-rl-secret-0002-abcdefghijkl",
     IP_RATE_LIMIT_SECRET: "test-ip-rl-secret-0003-abcdefghijklmno",
     SESSION_HMAC_SECRET: "test-session-secret-0004-abcdefghijklm",
-    REVIEW_NULLIFIER_SECRET: "test-nullifier-secret-0005-abcdefghij",
+    ISSUANCE_TAG_SECRET: "test-issuance-tag-secret-0005-abcdefg",
     REVIEW_RECEIPT_SECRET: "test-receipt-secret-0006-abcdefghijkl",
     REPORT_NULLIFIER_SECRET: "test-report-null-secret-0007-abcdefgh",
     ADMIN_SESSION_SECRET: "test-admin-session-secret-0008-abcdef",

@@ -1,0 +1,46 @@
+# Vitest (PostgreSQL 17 / Redis 7, 2026-12-18)
+全体: Test Files 31 passed (31) / Tests 351 passed (351)
+
+## D-26 に関係するファイル（verbose）
+ ✓ |unit| tests/unit/credentials.test.ts > 発行期（学期） > 開講クラスの終了日で学期が決まる（4〜9 月＝前期、10〜翌 3 月＝後期） 1ms
+ ✓ |unit| tests/unit/credentials.test.ts > 発行期（学期） > 受付は学期の終わりから 6 か月後の月末まで。削除はその 30 日後 1ms
+ ✓ |unit| tests/unit/credentials.test.ts > 発行期（学期） > ログイン時に照合値を用意する学期：受付中で、30 日以内に講義が始まりうるもの 1ms
+ ✓ |unit| tests/unit/credentials.test.ts > 発行期（学期） > 形式の検証 1ms
+ ✓ |unit| tests/unit/credentials.test.ts > スコープ・メッセージ・体の要素 > スコープは開講クラス UUID の 128bit 整数、メッセージはフォーム ID の 128bit 整数 1ms
+ ✓ |unit| tests/unit/credentials.test.ts > スコープ・メッセージ・体の要素 > commitment・根・nullifier は 0 より大きく体の位数未満 1ms
+ ✓ |unit| tests/unit/credentials.test.ts > 証明鍵（配布ファイル） > public/zk のファイルは固定した SHA-256 と一致する（ブラウザも同じ値で照合する） 7ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-01 再認証による重複投稿 > 修正後（D-26）：別の端末で再ログインしても、同じ開講クラスへの投稿は学期の再発行分を含めて 2 件まで 1446ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-05 OTP 要求のメール単位の制限は UTC の日付境界でリセットされない > 日付境界の直前・直後の連続要求は 60 秒ルールで拒否される 31ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-02 編集で行動異常フラグを消して審査を回避できない > 短時間入力・連投のフラグは内容を変えない編集で消えず、品質スコアも上がらない 985ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-03 拒否された投稿で集中投稿カウンタを汚染し、正当な投稿を減点させられない > 自由記述の禁止内容で拒否された送信は burst カウンタに加算されない 6001ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-04 通報の悪用（KNOWN：プライバシー優先の設計） > KNOWN: 1 件の個人情報通報で承認済み自由記述が審査まで非表示になる 54ms
+ ✓ |integration| tests/audit/abuse.test.ts > ABUSE-04 通報の悪用（KNOWN：プライバシー優先の設計） > 修正後：即時非表示はサイト全体で 1 時間あたりの上限まで。超過分は非表示にせず、管理画面で警告する 69ms
+ ✓ |integration| tests/audit/abuse.test.ts > RACE-01 同時投稿 > 同一セッションから同一開講クラスへの並列投稿は 1 件だけ成功する 1361ms
+ ✓ |integration| tests/audit/abuse.test.ts > RACE-01 同時投稿 > 同じフォームの二重送信は同じ結果を返し、レビューは 1 件のみ 535ms
+ ✓ |integration| tests/integration/credentials.test.ts > 発行記録：1 アドレス 1 学期あたりの発行回数 > 同じアドレスへの発行は学期あたり 2 回まで（端末の紛失時の再発行 1 回を含む） 287ms
+ ✓ |integration| tests/integration/credentials.test.ts > 発行記録：1 アドレス 1 学期あたりの発行回数 > 同じ commitment の再送（通信の再試行）は回数を増やさない 112ms
+ ✓ |integration| tests/integration/credentials.test.ts > 発行記録：1 アドレス 1 学期あたりの発行回数 > 登録時には DB に発行記録を書かず、日次の一括反映で書く。反映後も上限は維持される 130ms
+ ✓ |integration| tests/integration/credentials.test.ts > 発行記録：1 アドレス 1 学期あたりの発行回数 > 日次反映の最中・前後の世代が変わった登録は、二重計上を避けるため再試行を求める（503） 76ms
+ ✓ |integration| tests/integration/credentials.test.ts > 発行記録：1 アドレス 1 学期あたりの発行回数 > 未反映の回数の鍵は学期ごとに同じ絶対時刻で失効する（TTL から登録時刻が分からない） 1185ms
+ ✓ |integration| tests/integration/credentials.test.ts > 発行記録：1 アドレス 1 学期あたりの発行回数 > セッションに照合値の無い学期（ログイン後に受付が始まった学期など）は再ログインを求める 45ms
+ ✓ |integration| tests/integration/credentials.test.ts > 発行記録：1 アドレス 1 学期あたりの発行回数 > 受付を終えた学期・不正な形式は登録できない 82ms
+ ✓ |integration| tests/integration/credentials.test.ts > 発行記録：1 アドレス 1 学期あたりの発行回数 > 照合値はセッション（Redis）に平文で置かない 33ms
+ ✓ |integration| tests/integration/credentials.test.ts > グループ（全構成員）の取得 > 認証が必要。全構成員を返し、端末は自分の位置をサーバーに示さない 89ms
+ ✓ |integration| tests/integration/credentials.test.ts > 投稿時の証明の検証 > 証明がなければ拒否（CREDENTIAL_REQUIRED） 50ms
+ ✓ |integration| tests/integration/credentials.test.ts > 投稿時の証明の検証 > 別の講義用の証明・別のフォーム用の証明・改ざんした証明・知らない根・異なる回路の深さは拒否 1673ms
+ ✓ |integration| tests/integration/credentials.test.ts > 投稿時の証明の検証 > 証明は別のセッションのフォームに流用できない（メッセージ＝フォーム ID） 499ms
+ ✓ |integration| tests/integration/credentials.test.ts > 投稿時の証明の検証 > 同じ端末の秘密は、別のセッション（再ログイン）でも同じ講義には 1 件まで 970ms
+ ✓ |integration| tests/integration/credentials.test.ts > 投稿時の証明の検証 > 受付を終えた学期の講義には投稿できない（フォームにも受付状況を返す） 61ms
+ ✓ |integration| tests/integration/credentials.test.ts > 学期の削除 > 受付終了＋猶予を過ぎた学期の発行記録・構成員・根を学期ごと削除し、受付中の学期は残す 71ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-01 保存データから講義横断の投稿を結び付けられない > 修正後（D-26）：nullifier は端末の秘密からしか計算できず、その秘密は Redis・DB のどこにも無い 1375ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-01 保存データから講義横断の投稿を結び付けられない > セッションのトークン更新（24 時間）後も、同じ端末からの同じ講義への再投稿は拒否される 956ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-02 投稿の正確な時刻をアプリのログに残さない > レビュー投稿の成功時に info ログを出力しない（Docker のログ時刻で投稿時刻が分かるため） 514ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-03 個別レビューは週次スナップショットまで公開一覧に出さない > 新規投稿は次回スナップショットまで一覧に現れない（投稿時刻の観測・差分を防ぐ） 560ms
+ ✓ |integration| tests/audit/anonymity.test.ts > ANON-04 PostgreSQL の物理層（記録のみ） > レビュー行と nullifier 行の xmin を比較した結果を記録する（修正後は nullifier が匿名シークレットなしでは無意味になることで緩和） 486ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > 禁止された個人情報・連結子の列が存在しない 107ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > 重複投稿防止キーとレビューを結ぶ列がない 26ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > 発行記録・投稿権のグループは時刻の列を持たず、互いに・投稿と結ぶ列もない（D-26） 32ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > レビューの日時は日付のみ（時刻を保存しない） 25ms
+ ✓ |integration| tests/security/schema-privacy.test.ts > スキーマのプライバシー > Prisma スキーマにも禁止フィールドがない 23ms
+ Test Files  5 passed (5)
+      Tests  40 passed (40)

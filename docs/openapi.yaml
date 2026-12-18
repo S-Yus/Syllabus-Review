@@ -435,7 +435,66 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { type: object, properties: { formId: { type: string } } }
+              schema:
+                type: object
+                properties:
+                  formId: { type: string }
+                  expiresInSeconds: { type: integer }
+                  credentialTerm: { type: string, pattern: "^[0-9]{4}[SA]$", description: 開講クラスが属する学期（投稿権の学期） }
+                  acceptingUntil: { type: string, format: date, description: 投稿の受付の最終日 }
+                  accepting: { type: boolean }
+
+  /api/credentials/register:
+    post:
+      tags: [reviews]
+      security: [{ studentSession: [], csrf: [] }]
+      summary: 匿名の投稿権（Semaphore identity commitment）を学期のグループに登録（D-26）
+      description: |
+        発行記録 `HMAC(ISSUANCE_TAG_SECRET, 学期 ‖ 正規化メール)` は OTP 要求時に計算され、セッションに暗号化して保持される。
+        1 アドレス 1 学期 2 回まで。同じ commitment の再送は回数を消費しない。commitment とメール・発行記録は結び付けない。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [term, commitment]
+              additionalProperties: false
+              properties:
+                term: { type: string, pattern: "^[0-9]{4}[SA]$" }
+                commitment: { type: string, pattern: "^[0-9]{1,78}$", description: BN254 のスカラー体の要素（10 進） }
+      responses:
+        "200":
+          description: 登録済み
+          content:
+            application/json:
+              schema: { type: object, properties: { term: { type: string }, status: { type: string, enum: [registered] } } }
+        "409": { description: "ALREADY_ISSUED（この学期の発行回数の上限）、TERM_CLOSED（受付終了）、REAUTH_REQUIRED（セッションにこの学期の照合値がない。再ログインが必要）" }
+        "422": { description: 形式エラー }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { description: "ISSUANCE_BUSY（発行記録の日次反映中。再試行）、GROUP_FULL" }
+
+  /api/credentials/groups/{term}:
+    get:
+      tags: [reviews]
+      security: [{ studentSession: [] }]
+      summary: 学期のグループの全構成員（証明は端末で作る。自分の位置をサーバーに尋ねない）
+      parameters:
+        - { name: term, in: path, required: true, schema: { type: string, pattern: "^[0-9]{4}[SA]$" } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  term: { type: string }
+                  depth: { type: integer }
+                  size: { type: integer }
+                  root: { type: [string, "null"] }
+                  members: { type: array, items: { type: string } }
+        "429": { $ref: "#/components/responses/RateLimited" }
 
   /api/reviews:
     post:
@@ -443,8 +502,8 @@ paths:
       security: [{ studentSession: [], csrf: [] }]
       summary: レビュー投稿
       description: |
-        開講クラスごとの nullifier（セッション内匿名シークレットと開講クラス ID の HMAC）で重複投稿を防ぐ。
-        nullifier はレビュー ID と結合しない別テーブルに 35 日間のみ保持する。
+        匿名の投稿権の証明（Semaphore v4、深さ 16。scope = 開講クラス ID、message = formId）を検証し、
+        開講クラスごとの nullifier で重複投稿を防ぐ（D-26）。nullifier はレビュー ID と結合しない別テーブルに学期の受付終了の翌日まで保持する。
         応答の `managementSecret` は再表示できない。投稿停止中は 503。
       requestBody:
         required: true
@@ -461,6 +520,23 @@ paths:
                     clientNonce: { type: string, pattern: "^[A-Za-z0-9_-]{43}$", description: 同一送信の再試行を冪等にする }
                     confirmations: { $ref: "#/components/schemas/Confirmations" }
                     commentHumanReviewRequested: { type: boolean, default: false, description: 自動確認で修正を求められたが、修正せず管理者の確認を求める }
+                    credential:
+                      type: object
+                      required: [term, proof]
+                      additionalProperties: false
+                      description: 匿名の投稿権の証明（必須。省略時は 400 CREDENTIAL_REQUIRED）
+                      properties:
+                        term: { type: string, pattern: "^[0-9]{4}[SA]$" }
+                        proof:
+                          type: object
+                          required: [merkleTreeDepth, merkleTreeRoot, nullifier, message, scope, points]
+                          properties:
+                            merkleTreeDepth: { type: integer }
+                            merkleTreeRoot: { type: string }
+                            nullifier: { type: string }
+                            message: { type: string }
+                            scope: { type: string }
+                            points: { type: array, minItems: 8, maxItems: 8, items: { type: string } }
       responses:
         "200":
           description: 受付（公開・保留のいずれか）
@@ -473,7 +549,8 @@ paths:
                   managementSecret: { $ref: "#/components/schemas/ManagementSecret" }
                   status: { type: string, enum: [PUBLISHED, PENDING] }
                   commentStatus: { type: [string, "null"], enum: [PENDING, APPROVED, null] }
-        "409": { description: この開講クラスには投稿済み }
+        "400": { description: "CREDENTIAL_REQUIRED / CREDENTIAL_INVALID（証明の欠落・不正、学期・開講クラス・フォームの不一致）" }
+        "409": { description: "この開講クラスには投稿済み。TERM_CLOSED（学期の受付終了）" }
         "422": { description: "入力エラー。自由記述の自動確認で修正が必要な場合は COMMENT_REVISION_REQUIRED、個人情報など管理者確認でも受け付けない場合は COMMENT_BLOCKED（構造化回答も登録しない）" }
         "429": { $ref: "#/components/responses/RateLimited" }
         "503": { $ref: "#/components/responses/Unavailable" }

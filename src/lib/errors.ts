@@ -26,6 +26,13 @@ export type ErrorCode =
   | "COMMENT_REVISION_REQUIRED"
   | "COMMENT_BLOCKED"
   | "SERVICE_UNAVAILABLE"
+  | "ISSUANCE_BUSY"
+  | "ALREADY_ISSUED"
+  | "GROUP_FULL"
+  | "TERM_CLOSED"
+  | "REAUTH_REQUIRED"
+  | "CREDENTIAL_INVALID"
+  | "CREDENTIAL_REQUIRED"
   | "INTERNAL_ERROR";
 
 export class AppError extends Error {

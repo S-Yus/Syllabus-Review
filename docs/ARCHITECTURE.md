@@ -53,9 +53,11 @@ DB と Redis はホストにも外部にも公開しません。
 ### レビュー投稿
 1. `POST /api/reviews/form-session`：入力時間計測用の揮発的フォーム ID（Redis・2 時間）。
 2. `POST /api/reviews`：スキーマ検証（明確な矛盾は 422）→ 開講クラスの受付可否 →
-   nullifier = HMAC(REVIEW_NULLIFIER_SECRET, セッション匿名シークレット ‖ 開講クラス ID) で重複確認 →
-   検知器 → 公開方針（品質スコア）→ 1 トランザクションで「レビュー」「nullifier（35 日）」「管理用シークレットの HMAC」を保存。
+   匿名の投稿権の証明（Semaphore v4。scope = 開講クラス、message = フォーム ID）を検証し、その nullifier で重複確認（D-26）→
+   検知器 → 公開方針（品質スコア）→ 1 トランザクションで「レビュー」「nullifier（学期の受付終了の翌日まで）」「管理用シークレットの HMAC」を保存。
    nullifier の表はレビュー ID を持たないため、DB から両者を結び付けられない。
+   投稿権は端末で作り、初回の投稿の前に `POST /api/credentials/register` で学期のグループに登録する（1 アドレス 1 学期 2 回まで）。
+   証明は端末の Web Worker で作る（`GET /api/credentials/groups/{term}` で全構成員を取得し、自分の位置をサーバーに尋ねない）。
 3. 応答で一度だけ管理用シークレットを返す。編集・削除・状態確認はこのシークレットのみで行う。
 
 ### 統計

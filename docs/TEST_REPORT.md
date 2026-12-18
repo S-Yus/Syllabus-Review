@@ -160,3 +160,20 @@ E2E 実行中のサーバーログ（50 行）を検査し、メールアドレ�
 - E2E：8 件成功。`docs/audit-evidence/phase2/e2e-summary.txt`
 - 本番 Compose：worker の保管データの整理（挿入順の除去・WAL の切り替え）が動くことを確認。`docs/audit-evidence/phase2/compose-hygiene-smoke.txt`
 - **画面での確認をしていないもの**：保留中の表示（「更新待ち」・成績の非表示）、管理画面の自動非表示上限の警告。サーバー側のテストのみ。
+
+## 9. 匿名の投稿権（D-26、2026-12-18）
+
+- 型検査・lint：成功。
+- Vitest：31 ファイル・351 件すべて成功（PostgreSQL 17・Redis 7）。`docs/audit-evidence/d26/vitest-summary.txt`
+  - 追加：`tests/integration/credentials.test.ts` 15 件（発行の上限 2 回・commitment の再送・日次反映・反映中の 503・TTL の一律化・
+    再ログインが必要な場合・形式エラー（指数表記の 500 を修正）・セッションに照合値が平文で残らない・不正な証明 6 種・
+    他人の証明の流用・同じ投稿権での再投稿・受付終了・学期の削除）、`tests/unit/credentials.test.ts` 7 件、
+    `tests/security/schema-privacy.test.ts` に新しい 3 表の列と外部キーの検査。
+  - 監査テスト ABUSE-01 を修正後の表明（2 台目まで投稿でき、3 台目は投稿権を受け取れない）に置き換えた。ANON-01 は
+    「サーバーの保存状態に投稿権の秘密がない・nullifier が開講クラスごとに異なる」を確かめる。
+- 本番ビルド：成功。E2E：8 件成功（Chromium、ブラウザ内で実際に証明を作成、CSP 違反なし、投稿権の書き出し・読み込み、受付終了の表示）。
+  `docs/audit-evidence/d26/e2e-summary.txt`
+- Docker：`app`・`tools` イメージのビルドに成功。`app` イメージ内でサーバー側の証明検証が動くこと（正しい証明は true、改変した証明は false）を確認。
+  `docs/audit-evidence/d26/docker-verify.txt`
+- **未実施**：スマートフォン実機・低速回線での証明の所要時間（検証環境の Chromium では E2E の投稿全体で数秒）、本番 Compose 上での日次反映の実行、
+  第三者による設計・実装のレビュー、負荷試験（証明の検証は 1 件あたり数十ミリ秒の CPU を使う）。

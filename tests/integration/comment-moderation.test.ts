@@ -114,9 +114,10 @@ describe("投稿時の強制", () => {
     const flagged = await c1.call<{ reviewId: string; commentStatus: string; status: string }>(
       (await import("@/app/api/reviews/route")).POST,
       await (async () => {
-        const fs = await c1.call<{ formId: string }>((await import("@/app/api/reviews/form-session/route")).POST, { body: { offeringId: offering.id } });
-        const { backdateFormSession, CONFIRMATIONS } = await import("../helpers/flows");
+        const fs = await c1.call<{ formId: string; credentialTerm: string }>((await import("@/app/api/reviews/form-session/route")).POST, { body: { offeringId: offering.id } });
+        const { backdateFormSession, CONFIRMATIONS, proveFor } = await import("../helpers/flows");
         await backdateFormSession(fs.json.formId, 120);
+        const credential = await proveFor(c1, fs.json.credentialTerm, offering.id, fs.json.formId);
         const { randomToken } = await import("@/lib/crypto");
         return {
           body: {
@@ -126,6 +127,7 @@ describe("投稿時の強制", () => {
             clientNonce: randomToken(32),
             confirmations: CONFIRMATIONS,
             commentHumanReviewRequested: true,
+            credential,
           },
         };
       })(),

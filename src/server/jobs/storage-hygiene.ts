@@ -25,6 +25,11 @@ export const SCRUB_TABLES = [
   { table: "review_flags", column: "id", index: "review_flags_pkey" },
   { table: "reports", column: "id", index: "reports_pkey" },
   { table: "report_submission_keys", column: "target_key", index: "report_submission_keys_pkey" },
+  // 匿名の投稿権（D-26）。発行記録は照合値（HMAC）順に並べ替わり、反映の順序も残らない。
+  // 構成員と根は葉の番号順（登録順。Merkle 木の構造上公開される順序）のまま xmin だけを揃える
+  { table: "issuance_records", column: "tag", index: "issuance_records_pkey" },
+  { table: "credential_members", column: "commitment", index: "credential_members_pkey" },
+  { table: "credential_roots", column: "root", index: "credential_roots_pkey" },
 ] as const;
 
 export async function scrubInsertionOrder(): Promise<{ ok: boolean; tables: number }> {

@@ -45,7 +45,7 @@ cp .env.example .env.production && chmod 600 .env.production
 秘密鍵を生成し、出力を `.env.production` に貼り付けます。
 
 ```bash
-docker run --rm node:22-bookworm-slim node -e 'for (const n of ["OTP_HMAC_SECRET","EMAIL_RATE_LIMIT_SECRET","IP_RATE_LIMIT_SECRET","SESSION_HMAC_SECRET","REVIEW_NULLIFIER_SECRET","REVIEW_RECEIPT_SECRET","REPORT_NULLIFIER_SECRET","ADMIN_SESSION_SECRET"]) console.log(n+"="+require("crypto").randomBytes(32).toString("base64url"))'
+docker run --rm node:22-bookworm-slim node -e 'for (const n of ["OTP_HMAC_SECRET","EMAIL_RATE_LIMIT_SECRET","IP_RATE_LIMIT_SECRET","SESSION_HMAC_SECRET","ISSUANCE_TAG_SECRET","REVIEW_RECEIPT_SECRET","REPORT_NULLIFIER_SECRET","ADMIN_SESSION_SECRET"]) console.log(n+"="+require("crypto").randomBytes(32).toString("base64url"))'
 ```
 
 本番で追加・変更する項目：

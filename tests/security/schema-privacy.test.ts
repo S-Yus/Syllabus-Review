@@ -26,6 +26,20 @@ describe("スキーマのプライバシー", () => {
     expect(cols.map((c) => c.column_name).sort()).toEqual(["expires_date", "nullifier_hash", "offering_id"].sort());
   });
 
+  it("発行記録・投稿権のグループは時刻の列を持たず、互いに・投稿と結ぶ列もない（D-26）", async () => {
+    const cols = await getDb().$queryRaw<{ table_name: string; column_name: string }[]>`
+      SELECT table_name, column_name FROM information_schema.columns
+      WHERE table_name IN ('issuance_records', 'credential_members', 'credential_roots') ORDER BY table_name, column_name`;
+    const byTable = (t: string) => cols.filter((c) => c.table_name === t).map((c) => c.column_name).sort();
+    expect(byTable("issuance_records")).toEqual(["count", "tag", "term"]);
+    expect(byTable("credential_members")).toEqual(["commitment", "leaf_index", "term"]);
+    expect(byTable("credential_roots")).toEqual(["root", "size", "term"]);
+    const fks = await getDb().$queryRaw<{ table_name: string }[]>`
+      SELECT tc.table_name FROM information_schema.table_constraints tc
+      WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_name IN ('issuance_records', 'credential_members', 'credential_roots')`;
+    expect(fks).toEqual([]);
+  });
+
   it("レビューの日時は日付のみ（時刻を保存しない）", async () => {
     const cols = await getDb().$queryRaw<{ column_name: string; data_type: string }[]>`
       SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'reviews' AND column_name LIKE '%date%'`;

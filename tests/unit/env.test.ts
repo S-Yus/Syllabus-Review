@@ -7,7 +7,7 @@ const NAMES = [
   "EMAIL_RATE_LIMIT_SECRET",
   "IP_RATE_LIMIT_SECRET",
   "SESSION_HMAC_SECRET",
-  "REVIEW_NULLIFIER_SECRET",
+  "ISSUANCE_TAG_SECRET",
   "REVIEW_RECEIPT_SECRET",
   "REPORT_NULLIFIER_SECRET",
   "ADMIN_SESSION_SECRET",
@@ -51,7 +51,7 @@ describe("環境変数の検証（本番では fail-closed）", () => {
 
   it("開発用・プレースホルダ値を拒否", () => {
     for (const v of ["dev-" + "a".repeat(60), "changeme" + "b".repeat(60), "test-" + "c".repeat(60), "placeholder" + "d".repeat(60)]) {
-      expect(() => parseEnv(prodEnv({ REVIEW_NULLIFIER_SECRET: v }))).toThrow(/development\/placeholder/);
+      expect(() => parseEnv(prodEnv({ ISSUANCE_TAG_SECRET: v }))).toThrow(/development\/placeholder/);
     }
   });
 

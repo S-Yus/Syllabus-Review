@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import rateLimits from "@config/rate-limits.json";
 import { Prisma } from "@/generated/prisma/client";
+import { isTermAccepting, termCloseDate } from "@/features/credentials/terms";
 import { REVIEW_SCHEMA_VERSION, type CreateReviewInput, type ReviewFields, type UpdateReviewInput } from "@/features/reviews/schema";
 import { normalizeForDuplicate } from "@/features/reviews/text";
 import { enforceCommentModeration, moderationRecord } from "@/server/moderation/gate";
@@ -18,6 +19,7 @@ import { withRedis } from "@/server/redis/client";
 import { RedisKeys, TTL } from "@/server/redis/keys";
 import { consumeRateLimits } from "@/server/redis/rate-limit";
 import { isSubmissionsPaused } from "@/server/repositories/settings-repository";
+import { termOfOffering, verifyReviewCredential } from "./credential-service";
 import { MASKABLE_SINGLE_FIELDS, type PublicReviewDto } from "./dto";
 import type { SessionData } from "./session-service";
 import { referenceReviewIds, removeReviewFromSnapshots } from "./statistics-service";
@@ -26,15 +28,9 @@ import { referenceReviewIds, removeReviewFromSnapshots } from "./statistics-serv
  * レビュー投稿・編集・削除。
  * 匿名性の要点：
  *  - レビューに投稿者 ID・セッション ID・メールを保存しない
- *  - 重複投稿防止は科目別 nullifier（review_id と結合しない別テーブル）
+ *  - 重複投稿防止は匿名の投稿権（Semaphore v4）の開講クラス別 nullifier（review_id と結合しない別テーブル。D-26）
  *  - 編集・削除はレビューごとに独立した 256bit 管理用シークレット（サーバーは HMAC のみ保持）
  */
-
-export const SUBMISSION_KEY_TTL_DAYS = 35;
-
-export function reviewNullifier(anonSecret: string, offeringId: string): string {
-  return hmacHex(getEnv().REVIEW_NULLIFIER_SECRET, "review-nullifier-v1", [anonSecret, offeringId]);
-}
 
 export function receiptHash(secret: string): string {
   return hmacHex(getEnv().REVIEW_RECEIPT_SECRET, "review-receipt-v1", [secret]);
@@ -52,12 +48,19 @@ interface FormState {
 export async function startFormSession(session: SessionData, offeringId: string, renew: boolean, now = Date.now()) {
   const limit = await consumeRateLimits([{ scope: "form", subject: session.sid, rules: rateLimits.formSession.perSession }]);
   if (!limit.allowed) throw Errors.rateLimited(limit.retryAfterSeconds);
-  const offering = await getDb().courseOffering.findUnique({ where: { id: offeringId }, select: { id: true } });
+  const offering = await getDb().courseOffering.findUnique({ where: { id: offeringId }, select: { id: true, endDate: true } });
   if (!offering) throw Errors.notFound("開講クラス");
   const formId = randomToken(16);
   const state: FormState = { offeringId, sid: session.sid, startedAt: now, renewed: renew };
   await withRedis((r) => r.set(RedisKeys.formSession(formId), JSON.stringify(state), "EX", TTL.formSeconds));
-  return { formId, expiresInSeconds: TTL.formSeconds };
+  const credentialTerm = termOfOffering(offering);
+  return {
+    formId,
+    expiresInSeconds: TTL.formSeconds,
+    credentialTerm,
+    acceptingUntil: termCloseDate(credentialTerm),
+    accepting: isTermAccepting(credentialTerm, jstDateString(new Date(now))),
+  };
 }
 
 // --- Idempotent result cache (encrypted with client nonce) ---------------------
@@ -277,7 +280,11 @@ export async function createReview(session: SessionData, input: CreateReviewInpu
   assertGradeAllowed(offering.gradingScheme, input.acquiredGrade);
 
   const db = getDb();
-  const nullifier = reviewNullifier(session.anonSecret, offering.id);
+  // 匿名の投稿権の証明を検証し、開講クラス別の nullifier を得る（commitment・発行記録・メールとは結び付かない）
+  const { nullifier, keyExpiresDate } = await verifyReviewCredential(
+    { offeringId: offering.id, endDate: offering.endDate, formId: input.formId, credential: input.credential },
+    now,
+  );
   const existingKey = await db.reviewSubmissionKey.findUnique({
     where: { offeringId_nullifierHash: { offeringId: offering.id, nullifierHash: nullifier } },
   });
@@ -312,7 +319,7 @@ export async function createReview(session: SessionData, input: CreateReviewInpu
     await db.$transaction(async (tx) => {
       // レビュー登録と重複投稿防止キー登録は同一トランザクション。キーは review_id を持たない
       await tx.reviewSubmissionKey.create({
-        data: { offeringId: offering.id, nullifierHash: nullifier, expiresDate: addDays(today, SUBMISSION_KEY_TTL_DAYS) },
+        data: { offeringId: offering.id, nullifierHash: nullifier, expiresDate: keyExpiresDate },
       });
       await tx.review.create({
         data: {

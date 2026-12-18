@@ -15,6 +15,8 @@ import { RedisKeys, TTL } from "@/server/redis/keys";
  * - anonSecret は Redis に平文で置かない。Cookie のトークン（サーバーはその HMAC しか持たない）から導出した鍵で
  *   AES-256-GCM 暗号化して保存する。Redis・DB・環境変数の秘密鍵をすべて持つ運営者でも、利用者のトークンなしには
  *   anonSecret を復元できず、nullifier を再計算して講義横断の投稿を結び付けられない（監査 ANON-01）。
+ * - issuance は学期ごとの発行記録の照合値（HMAC(ISSUANCE_TAG_SECRET, 学期 ‖ 正規化メール)。D-19・D-26）。
+ *   匿名の投稿権を受け取るときだけ使う。anonSecret と同じくトークン由来の鍵で暗号化して保存する。
  */
 
 export const SESSION_COOKIE = "__Host-sit_session";
@@ -32,46 +34,56 @@ const sessionFields = {
   lastActiveAt: z.number(),
   rotatedAt: z.number(),
 };
-const sessionSchema = z.object({ v: z.literal(2), anonSecret: z.string(), ...sessionFields });
-/** Redis に保存する形（anonSecret はトークン由来の鍵で暗号化） */
-const storedSessionSchema = z.object({ v: z.literal(2), anonSecretEnc: z.string(), ...sessionFields });
+const issuanceSchema = z.record(z.string().regex(/^20\d{2}[SA]$/), z.string().regex(/^[0-9a-f]{64}$/));
+const sessionSchema = z.object({ v: z.literal(2), anonSecret: z.string(), issuance: issuanceSchema.default({}), ...sessionFields });
+/** Redis に保存する形（anonSecret・issuance はトークン由来の鍵で暗号化） */
+const storedSessionSchema = z.object({ v: z.literal(2), anonSecretEnc: z.string(), issuanceEnc: z.string().optional(), ...sessionFields });
 export type SessionData = z.infer<typeof sessionSchema>;
 type StoredSession = z.infer<typeof storedSessionSchema>;
 
 const WRAP_LABEL = "sit-session-anon-secret-wrap-v2";
+const ISSUANCE_WRAP_LABEL = "sit-session-issuance-wrap-v1";
 
-function wrapKey(token: string): Buffer {
+function wrapKey(label: string, token: string): Buffer {
   // トークンは 256bit の一様乱数なので、ラベル付き SHA-256 で十分な鍵導出になる。サーバー側の秘密鍵は混ぜない
-  //（混ぜても運営者は持っているため意味がない）。
-  return createHash("sha256").update(WRAP_LABEL).update("\0").update(token).digest();
+  //（混ぜても運営者は持っているため意味がない）。用途ごとにラベルを分ける。
+  return createHash("sha256").update(label).update("\0").update(token).digest();
 }
 
-function sealAnonSecret(anonSecret: string, token: string): string {
+function seal(label: string, plaintext: string, token: string): string {
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", wrapKey(token), iv);
-  cipher.setAAD(Buffer.from(WRAP_LABEL));
-  const ct = Buffer.concat([cipher.update(anonSecret, "utf8"), cipher.final()]);
+  const cipher = createCipheriv("aes-256-gcm", wrapKey(label, token), iv);
+  cipher.setAAD(Buffer.from(label));
+  const ct = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), ct]).toString("base64url");
 }
 
-function openAnonSecret(sealed: string, token: string): string {
+function open(label: string, sealed: string, token: string): string {
   const buf = Buffer.from(sealed, "base64url");
-  if (buf.length < 29) throw new Error("sealed anon secret too short");
-  const decipher = createDecipheriv("aes-256-gcm", wrapKey(token), buf.subarray(0, 12));
-  decipher.setAAD(Buffer.from(WRAP_LABEL));
+  if (buf.length < 29) throw new Error("sealed value too short");
+  const decipher = createDecipheriv("aes-256-gcm", wrapKey(label, token), buf.subarray(0, 12));
+  decipher.setAAD(Buffer.from(label));
   decipher.setAuthTag(buf.subarray(12, 28));
   return Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString("utf8");
 }
 
 function serialize(data: SessionData, token: string): string {
-  const { anonSecret, ...rest } = data;
-  const stored: StoredSession = { ...rest, anonSecretEnc: sealAnonSecret(anonSecret, token) };
+  const { anonSecret, issuance, ...rest } = data;
+  const stored: StoredSession = {
+    ...rest,
+    anonSecretEnc: seal(WRAP_LABEL, anonSecret, token),
+    ...(Object.keys(issuance).length > 0 ? { issuanceEnc: seal(ISSUANCE_WRAP_LABEL, JSON.stringify(issuance), token) } : {}),
+  };
   return JSON.stringify(stored);
 }
 
 function deserialize(raw: string, token: string): SessionData {
-  const { anonSecretEnc, ...rest } = storedSessionSchema.parse(JSON.parse(raw));
-  return sessionSchema.parse({ ...rest, anonSecret: openAnonSecret(anonSecretEnc, token) });
+  const { anonSecretEnc, issuanceEnc, ...rest } = storedSessionSchema.parse(JSON.parse(raw));
+  return sessionSchema.parse({
+    ...rest,
+    anonSecret: open(WRAP_LABEL, anonSecretEnc, token),
+    issuance: issuanceEnc ? JSON.parse(open(ISSUANCE_WRAP_LABEL, issuanceEnc, token)) : {},
+  });
 }
 
 export interface LoadedSession {
@@ -89,7 +101,7 @@ function ttlFor(data: SessionData, now: number): number {
   return Math.max(1, Math.min(TTL.sessionIdleSeconds, remainingAbsolute));
 }
 
-export async function createSession(opts: { studentVerified: boolean; now?: number }): Promise<{
+export async function createSession(opts: { studentVerified: boolean; issuance?: Record<string, string>; now?: number }): Promise<{
   token: string;
   data: SessionData;
 }> {
@@ -100,6 +112,7 @@ export async function createSession(opts: { studentVerified: boolean; now?: numb
     verified: true,
     studentVerified: opts.studentVerified,
     anonSecret: randomToken(32),
+    issuance: opts.issuance ?? {},
     sid: randomToken(16),
     csrf: randomToken(32),
     gpaBand: null,

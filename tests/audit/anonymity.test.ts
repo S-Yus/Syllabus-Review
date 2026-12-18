@@ -7,43 +7,53 @@ import * as reviewsListRoute from "@/app/api/offerings/[id]/reviews/route";
 import * as sessionRoute from "@/app/api/session/route";
 import { getDb } from "@/server/db/client";
 import { getRedis } from "@/server/redis/client";
-import { reviewNullifier } from "@/server/services/review-service";
+import { termOfOffering } from "@/server/services/credential-service";
 import { runStatisticsSnapshot } from "@/server/services/statistics-service";
-import { createOffering, insertPublishedReviews, login, submitReview } from "../helpers/flows";
+import { createOffering, deviceIdentity, insertPublishedReviews, login, submitReview } from "../helpers/flows";
 import { TestClient } from "../helpers/http";
 
-/** 運営者権限（Redis・PostgreSQL・環境変数の秘密鍵）を持つ攻撃者が、Redis の全セッションから nullifier を再計算する */
-async function operatorLinkAttack(offeringIds: string[]) {
+/** 運営者権限（Redis・PostgreSQL・環境変数の秘密鍵）を持つ攻撃者が見られる保存データを文字列として集める */
+async function serverStateDump(): Promise<string> {
   const redis = getRedis();
-  const keys = await redis.keys("sess:*");
-  const stored = await getDb().reviewSubmissionKey.findMany();
-  const storedSet = new Set(stored.map((k) => `${k.offeringId}:${k.nullifierHash}`));
-  const linked: string[][] = [];
-  for (const k of keys) {
-    const raw = await redis.get(k);
-    if (!raw) continue;
-    const data = JSON.parse(raw) as Record<string, unknown>;
-    // 攻撃者は Redis に残る任意の文字列フィールドを匿名シークレット候補として試す
-    const candidates = Object.values(data).filter((v): v is string => typeof v === "string");
-    const hits = new Set<string>();
-    for (const c of candidates) for (const o of offeringIds) if (storedSet.has(`${o}:${reviewNullifier(c, o)}`)) hits.add(o);
-    if (hits.size) linked.push([...hits]);
+  const parts: string[] = [];
+  for (const k of await redis.keys("*")) {
+    const type = await redis.type(k);
+    if (type === "string") parts.push(k, String(await redis.get(k)));
+    else if (type === "hash") parts.push(k, JSON.stringify(await redis.hgetall(k)));
+    else parts.push(k);
   }
-  return linked;
+  const db = getDb();
+  parts.push(
+    JSON.stringify(await db.reviewSubmissionKey.findMany()),
+    JSON.stringify(await db.credentialMember.findMany()),
+    JSON.stringify(await db.credentialRoot.findMany()),
+    JSON.stringify(await db.issuanceRecord.findMany()),
+    JSON.stringify(await db.review.findMany()),
+  );
+  return parts.join("\n");
 }
 
-describe("ANON-01 Redis のセッションから講義横断の投稿を結び付けられない", () => {
-  it("運営者が Redis＋秘密鍵＋DB を持っていても、同一セッションの 2 講義への投稿を結び付けられない", async () => {
+describe("ANON-01 保存データから講義横断の投稿を結び付けられない", () => {
+  it("修正後（D-26）：nullifier は端末の秘密からしか計算できず、その秘密は Redis・DB のどこにも無い", async () => {
     const a = await createOffering();
     const b = await createOffering();
     const c = await login(new TestClient("198.51.100.21"));
     expect((await submitReview(c, a.offering.id)).status).toBe(200);
     expect((await submitReview(c, b.offering.id)).status).toBe(200);
-    const linked = await operatorLinkAttack([a.offering.id, b.offering.id]);
-    expect(linked.filter((l) => l.length >= 2)).toEqual([]);
+    const term = termOfOffering(a.offering);
+    const id = deviceIdentity(c, term)!;
+    const dump = await serverStateDump();
+    // 端末の秘密（秘密鍵・秘密スカラー）はサーバーに送られない
+    expect(dump).not.toContain(id.export());
+    expect(dump).not.toContain(id.secretScalar.toString());
+    // 2 講義の nullifier は別の値で、commitment とも一致しない（保存データ上で同一人物と分からない）
+    const keys = await getDb().reviewSubmissionKey.findMany({ where: { offeringId: { in: [a.offering.id, b.offering.id] } } });
+    expect(keys).toHaveLength(2);
+    expect(keys[0]!.nullifierHash).not.toBe(keys[1]!.nullifierHash);
+    expect(keys.map((k) => k.nullifierHash)).not.toContain(id.commitment.toString());
   });
 
-  it("セッションのトークン更新（24 時間）後も重複投稿防止は維持される（匿名シークレットはトークンとともに引き継がれる）", async () => {
+  it("セッションのトークン更新（24 時間）後も、同じ端末からの同じ講義への再投稿は拒否される", async () => {
     const a = await createOffering();
     const c = await login(new TestClient("198.51.100.22"));
     expect((await submitReview(c, a.offering.id)).status).toBe(200);

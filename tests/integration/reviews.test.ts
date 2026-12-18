@@ -4,7 +4,9 @@ import * as reviewRoute from "@/app/api/reviews/[id]/route";
 import * as listRoute from "@/app/api/offerings/[id]/reviews/route";
 import * as statsRoute from "@/app/api/offerings/[id]/statistics/route";
 import * as reviewsRoute from "@/app/api/reviews/route";
+import { termCloseDate } from "@/features/credentials/terms";
 import { getDb } from "@/server/db/client";
+import { termOfOffering } from "@/server/services/credential-service";
 import { runStatisticsSnapshot } from "@/server/services/statistics-service";
 import { validFields } from "../helpers/fixtures";
 import { createOffering, insertPublishedReviews, login, submitReview } from "../helpers/flows";
@@ -22,12 +24,11 @@ describe("レビュー投稿", () => {
     const db = getDb();
     const receipt = await db.reviewReceipt.findFirstOrThrow({ where: { reviewId: r.json.reviewId } });
     expect(receipt.receiptHash).not.toContain(r.json.managementSecret);
-    // 重複投稿防止キーはレビューと結び付かず、35 日後に失効
+    // 重複投稿防止キー（nullifier）はレビューと結び付かず、学期の受付終了の翌日に失効（D-26）
     const key = await db.reviewSubmissionKey.findFirstOrThrow({ where: { offeringId: offering.id } });
     expect(Object.keys(key)).not.toContain("reviewId");
-    const days = Math.round((key.expiresDate.getTime() - Date.now()) / 86400_000);
-    expect(days).toBeGreaterThanOrEqual(34);
-    expect(days).toBeLessThanOrEqual(35);
+    const term = termOfOffering(offering);
+    expect(key.expiresDate.toISOString().slice(0, 10)).toBe(new Date(Date.parse(`${termCloseDate(term)}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10));
     // 投稿日時は日付のみ
     const review = await db.review.findUniqueOrThrow({ where: { id: r.json.reviewId } });
     expect(review.createdDate.getUTCHours()).toBe(0);

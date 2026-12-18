@@ -27,7 +27,7 @@
 | WAL の COMMIT 記録 | xid と COMMIT 時刻 | マイクロ秒 | セグメント（16 MB）が切り替わり不要になるまで。閑散時は数日〜数週間 | DB サーバーのファイル・物理バックアップ・レプリカ | **2F：毎時切り替え＋`wal_recycle=off`で削除** |
 | WAL 中の行データ | 削除済みレビューの本文を含む | — | 同上（`wal_recycle=on` では再利用ファイルに残る） | 同上 | 同上（実測 §2.3） |
 | `track_commit_timestamp` | 行ごとの COMMIT 時刻 | マイクロ秒 | — | — | 既定の off を compose で明示 |
-| 重複投稿防止キー | `(offering_id, nullifier_hash)` | 期限日のみ | 35 日 | DB 閲覧者 | レビューと同じトランザクションで挿入されるため xmin が一致していた。nullifier はセッション内の秘密値から導くので、この一致だけでは身元に結び付かない。2F の日次処理で xmin は揃う |
+| 重複投稿防止キー | `(offering_id, nullifier_hash)` | 期限日のみ | 学期の受付終了の翌日まで（2026-12-18 以前は 35 日） | DB 閲覧者 | レビューと同じトランザクションで挿入されるため xmin が一致していた。nullifier はセッション内の秘密値から導くので、この一致だけでは身元に結び付かない。2F の日次処理で xmin は揃う |
 | Redis | セッション（TTL つき）、講義ごと 1 時間単位の投稿数カウンタ | 時間 | TTL（永続化なし） | 実行中の Redis を覗ける者 | 永続化なし。実時間の監視者には見える（対策外） |
 | メール送信記録 | 宛先メールアドレス・送信時刻 | 秒 | 事業者の保持期間（**未確認・運営者確認事項**） | メール事業者・運営者 | アプリ側では制御できない。保持期間の確認を PRODUCTION_READINESS に記載 |
 | リバースプロキシ（Caddy） | アクセスログ | — | — | — | アクセスログ出力なし（WARN 以上のみ） |
@@ -100,7 +100,7 @@
   「受け付けたが未保存」の状態を持つ必要がある。DB に置くとその待ち行列自体が新しい痕跡になる。編集・削除・重複判定との競合処理が増える。
   対策の効果に比べて、一貫性と運用の負担が大きい。
 - 代わりに、**保存データに残る細かい時刻・順序を短期間で消す**（2F で実装）：
-  - 日次 03:00 JST 以降の保持期間処理の直後に `scrubInsertionOrder()`（対象：reviews, review_receipts, review_submission_keys, review_flags, reports, report_submission_keys）。
+  - 日次 03:00 JST 以降の保持期間処理の直後に `scrubInsertionOrder()`（対象：reviews, review_receipts, review_submission_keys, review_flags, reports, report_submission_keys。D-26 で issuance_records, credential_members, credential_roots を追加）。
   - 毎時と日次処理の後に `rotateWal()`。compose の postgres は `wal_recycle=off`、`track_commit_timestamp=off`。CI で設定を検査する。
   - 手動実行：`pnpm jobs:run storage-hygiene`。
   - これにより、日次処理の後に取った論理バックアップ（pg_dump）には、日付より細かい投稿の順序・時刻が含まれない。
@@ -118,3 +118,12 @@
   バックアップは論理バックアップのみ）。導入する場合は本書の再評価が必要。
 - 日次処理では対象表全体を更新するため、行数に比例して WAL と処理時間が増える。CLUSTER の実行中は対象表への読み書きが待たされる
   （数万行なら数秒以内の見込み。大規模化した場合は再評価）。
+
+## 6. 匿名の投稿権（D-26、2026-12-18）で増えた痕跡
+
+| 痕跡 | 観測者 | 対策 | 残るもの |
+|---|---|---|---|
+| 投稿権の登録（`POST /api/credentials/register`）の時刻 | 実時間の監視者・アクセスログ | ログに出さない（quietLog）。登録はセッション（メールと結び付かない）で行う | 初回の投稿の直前に登録が来るため、監視者は「この commitment の持ち主がこのあと投稿した」と推定しうる。ただし commitment はメール・発行記録と結び付かない |
+| 発行記録の書き込み時刻 | DB 閲覧者（xmin・WAL） | 登録時は Redis で数え、日次で順序を混ぜて 1 トランザクションで反映。日次の xmin の整理の対象 | 反映前の Redis の値（TTL は学期の削除日に揃え、登録時刻を表さない） |
+| グループへの追加順（葉の番号） | 誰でも（公開） | Merkle 木の構造上、順序は公開される。葉は commitment のみ | 葉の番号の並びと初回の投稿の並びが近い。nullifier は葉の番号を明かさない（ゼロ知識） |
+| グループの取得 | 実時間の監視者 | 全構成員を返し、自分の位置を尋ねない | 取得の時刻は投稿の直前 |

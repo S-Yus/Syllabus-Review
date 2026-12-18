@@ -10,7 +10,7 @@ PostgreSQL 17 / Prisma 7（`prisma/schema.prisma`、マイグレーションは 
    （`rights_requests.contact_email`・`contact_name`、`admin_credentials.device_type`）以外を拒否します。
 2. **レビューと重複防止キーを結合しない**：`review_submission_keys` は `review_id` を持たない。
 3. **日時は日付のみ**：レビュー・通報は `created_date`（DATE）。挿入順や秒単位の時刻から認証ログと突き合わせられないようにする。
-4. **秘密は HMAC のみ**：管理用シークレット・nullifier は HMAC 値のみ保存。
+4. **秘密は HMAC のみ**：管理用シークレット・通報の nullifier は HMAC 値のみ保存。レビューの nullifier は Semaphore の証明の出力（開講クラスごとに独立）。
 
 ## テーブル
 
@@ -34,7 +34,17 @@ PostgreSQL 17 / Prisma 7（`prisma/schema.prisma`、マイグレーションは 
 | `reviews` | offering_id, gpa_band, acquired_grade, 構造化項目一式, comment, comment_status, status, quality_score, scoring_version, metadata_version, created_date, updated_date, edit_version | レビュー本体。投稿者を表す列はない |
 | `review_flags` | review_id, flag_type, severity, reason_code, penalty, detector_version, resolution_status | 検知器の結果（審査用） |
 | `review_receipts` | review_id, receipt_hash（一意）, revoked | 管理用シークレットの HMAC |
-| `review_submission_keys` | (offering_id, nullifier_hash), expires_date | 重複投稿防止。35 日で削除 |
+| `review_submission_keys` | (offering_id, nullifier_hash), expires_date | 重複投稿防止。nullifier は投稿権の証明の出力。学期の受付終了の翌日に削除（D-26） |
+
+### 匿名の投稿権（D-19・D-26）
+
+| テーブル | 主な列 | 説明 |
+|---|---|---|
+| `issuance_records` | (term, tag), count | 学期ごとの発行記録。tag = `HMAC(ISSUANCE_TAG_SECRET, 学期 ‖ 正規化メール)`、count ≤ 2。時刻の列なし。日次で一括反映 |
+| `credential_members` | (term, leaf_index), commitment（学期内で一意） | 学期のグループ（Merkle 木の葉）。メール・発行記録と結び付かない |
+| `credential_roots` | (term, size), root | グループの各時点の根（証明の検証に使う）。`(term, root)` に索引 |
+
+3 表とも外部キー・時刻の列を持たず、学期の受付終了から 30 日で学期ごと削除します。
 
 `reviews.status`：`PUBLISHED`（公開）/ `PENDING`（保留）/ `REJECTED` / `HIDDEN` / `DELETED`。
 `reviews.comment_status`：`PENDING`（承認待ち）/ `APPROVED` / `REJECTED`。自由記述は `APPROVED` のみ公開。

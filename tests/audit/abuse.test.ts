@@ -1,6 +1,7 @@
 /**
  * 独立監査：不正投稿耐性の再現テスト（docs/SECURITY_FINDINGS.md / docs/ALGORITHM_EVALUATION.md）。
  * 「KNOWN」で始まるテストは、匿名性の設計上意図して残る挙動を記録するもの（修正対象ではない）。
+ * ABUSE-01 は D-26（学期ごとの発行記録＋匿名の投稿権）で修正し、修正後の挙動を表明するテストに置き換えた。
  */
 import { randomToken } from "@/lib/crypto";
 import { describe, expect, it, vi } from "vitest";
@@ -13,26 +14,37 @@ import { getDb } from "@/server/db/client";
 import { getRedis } from "@/server/redis/client";
 import { RedisKeys } from "@/server/redis/keys";
 import { dashboard } from "@/server/services/moderation-service";
+import { termOfOffering } from "@/server/services/credential-service";
 import { AUTOHIDE_CAP_REASON } from "@/server/services/report-service";
 import { validFields } from "../helpers/fixtures";
-import { CONFIRMATIONS, backdateFormSession, captureMail, createOffering, insertPublishedReviews, login, submitReview } from "../helpers/flows";
+import { CONFIRMATIONS, backdateFormSession, captureMail, createOffering, ensureCredential, insertPublishedReviews, login, proveFor, submitReview } from "../helpers/flows";
 import { TestClient } from "../helpers/http";
 
-describe("ABUSE-01 再認証による重複投稿（KNOWN：設計上の制約）", () => {
-  it("KNOWN: 同じメールアドレスで再ログインすると同じ開講クラスに再投稿できる", async () => {
+describe("ABUSE-01 再認証による重複投稿", () => {
+  it("修正後（D-26）：別の端末で再ログインしても、同じ開講クラスへの投稿は学期の再発行分を含めて 2 件まで", async () => {
     const a = await createOffering();
     const email = "st900001@shibaura-it.ac.jp";
     const c1 = await login(new TestClient("198.51.100.31"), email);
     expect((await submitReview(c1, a.offering.id)).status).toBe(200);
-    // 2 回目は翌日を模擬する。Date.now をずらしても Redis の TTL は進まないため、24 時間の経過で
+    // 2 回目以降は翌日を模擬する。Date.now をずらしても Redis の TTL は進まないため、24 時間の経過で
     // 自然に消えるレート制限カウンタ（rl:*）を消去して時間経過を再現する（ABUSE-05 の修正後は前日分も数えるため）
     const redis = getRedis();
-    const rl = await redis.keys("rl:otp:*");
-    if (rl.length) await redis.del(...rl);
+    const clearOtpLimits = async () => {
+      const rl = await redis.keys("rl:otp:*");
+      if (rl.length) await redis.del(...rl);
+    };
+    await clearOtpLimits();
     const spy = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 86_400_000);
     try {
+      // 端末の紛失を想定した再発行（学期 1 回まで）：新しい秘密で 1 件
       const c2 = await login(new TestClient("198.51.100.32"), email);
       expect((await submitReview(c2, a.offering.id)).status).toBe(200);
+      await clearOtpLimits();
+      // 3 台目：発行記録により投稿権を受け取れず、投稿できない
+      const c3 = await login(new TestClient("198.51.100.33"), email);
+      const reg = await ensureCredential(c3, termOfOffering(a.offering));
+      expect(reg!.status).toBe(409);
+      expect((await submitReview(c3, a.offering.id)).status).toBe(400);
     } finally {
       spy.mockRestore();
     }
@@ -64,9 +76,10 @@ describe("ABUSE-02 編集で行動異常フラグを消して審査を回避で�
     const c = await login(new TestClient("198.51.100.34"));
     expect((await submitReview(c, a.offering.id)).status).toBe(200);
     // 2 件目：入力時間を計測させたまま（遡らせない）即座に送信 → 短時間入力＋連投
-    const fs = await c.call<{ formId: string }>(formSessionRoute.POST, { body: { offeringId: b.offering.id } });
+    const fs = await c.call<{ formId: string; credentialTerm: string }>(formSessionRoute.POST, { body: { offeringId: b.offering.id } });
+    const credential = await proveFor(c, fs.json.credentialTerm, b.offering.id, fs.json.formId);
     const res = await c.call<{ reviewId: string; managementSecret: string }>(reviewsRoute.POST, {
-      body: { ...validFields(), offeringId: b.offering.id, formId: fs.json.formId, clientNonce: randomToken(32), confirmations: CONFIRMATIONS },
+      body: { ...validFields(), offeringId: b.offering.id, formId: fs.json.formId, clientNonce: randomToken(32), confirmations: CONFIRMATIONS, credential },
     });
     expect(res.status, JSON.stringify(res.json)).toBe(200);
     const before = await getDb().review.findUniqueOrThrow({ where: { id: res.json.reviewId }, include: { flags: true } });
@@ -142,16 +155,17 @@ describe("RACE-01 同時投稿", () => {
   it("同一セッションから同一開講クラスへの並列投稿は 1 件だけ成功する", async () => {
     const a = await createOffering();
     const c = await login(new TestClient("198.51.100.52"));
-    const forms: string[] = [];
+    const forms: { formId: string; credential: Awaited<ReturnType<typeof proveFor>> }[] = [];
     for (let i = 0; i < 3; i++) {
-      const fs = await c.call<{ formId: string }>(formSessionRoute.POST, { body: { offeringId: a.offering.id } });
+      const fs = await c.call<{ formId: string; credentialTerm: string }>(formSessionRoute.POST, { body: { offeringId: a.offering.id } });
       await backdateFormSession(fs.json.formId, 120);
-      forms.push(fs.json.formId);
+      // フォームごとに別の証明（メッセージが異なる）だが、nullifier は同じ
+      forms.push({ formId: fs.json.formId, credential: await proveFor(c, fs.json.credentialTerm, a.offering.id, fs.json.formId) });
     }
     const results = await Promise.all(
-      forms.map((formId) =>
+      forms.map(({ formId, credential }) =>
         c.call(reviewsRoute.POST, {
-          body: { ...validFields(), offeringId: a.offering.id, formId, clientNonce: randomToken(32), confirmations: CONFIRMATIONS },
+          body: { ...validFields(), offeringId: a.offering.id, formId, clientNonce: randomToken(32), confirmations: CONFIRMATIONS, credential },
         }),
       ),
     );
@@ -162,10 +176,11 @@ describe("RACE-01 同時投稿", () => {
   it("同じフォームの二重送信は同じ結果を返し、レビューは 1 件のみ", async () => {
     const a = await createOffering();
     const c = await login(new TestClient("198.51.100.53"));
-    const fs = await c.call<{ formId: string }>(formSessionRoute.POST, { body: { offeringId: a.offering.id } });
+    const fs = await c.call<{ formId: string; credentialTerm: string }>(formSessionRoute.POST, { body: { offeringId: a.offering.id } });
     await backdateFormSession(fs.json.formId, 120);
     const nonce = randomToken(32);
-    const body = { ...validFields(), offeringId: a.offering.id, formId: fs.json.formId, clientNonce: nonce, confirmations: CONFIRMATIONS };
+    const credential = await proveFor(c, fs.json.credentialTerm, a.offering.id, fs.json.formId);
+    const body = { ...validFields(), offeringId: a.offering.id, formId: fs.json.formId, clientNonce: nonce, confirmations: CONFIRMATIONS, credential };
     const [r1, r2] = await Promise.all([c.call(reviewsRoute.POST, { body }), c.call(reviewsRoute.POST, { body })]);
     expect([r1.status, r2.status].filter((s) => s === 200).length).toBeGreaterThanOrEqual(1);
     expect(await getDb().review.count({ where: { offeringId: a.offering.id } })).toBe(1);

@@ -9,12 +9,14 @@ import { withRedis } from "@/server/redis/client";
 import { RedisKeys, TTL } from "@/server/redis/keys";
 import { consumeRateLimits } from "@/server/redis/rate-limit";
 import { DAY_SECONDS, shortTermIdentifier } from "@/server/redis/rotating-keys";
+import { issuanceTagsForEmail } from "./credential-service";
 import { createSession, type SessionData } from "./session-service";
 
 /**
  * 大学メールアドレスによる OTP 認証。
  * - メールアドレスは処理中のみメモリ上に存在し、DB・Redis・ログに保存しない
- * - Redis に保存するのは challenge_id をキーとした OTP の HMAC と試行回数のみ
+ * - Redis に保存するのは challenge_id をキーとした OTP の HMAC と試行回数、学期ごとの発行記録の照合値（HMAC。D-26）のみ。
+ *   照合値は認証成功時にセッションへ移し（トークン由来の鍵で暗号化）、チャレンジとともに 5 分で消える
  */
 
 export const OTP_DIGITS = 8;
@@ -89,6 +91,7 @@ export async function requestOtp(input: RequestOtpInput): Promise<RequestOtpResu
         h: otpHash(challengeId, otp),
         attempts: "0",
         student: validation.matchesStudentPattern ? "1" : "0",
+        iss: JSON.stringify(issuanceTagsForEmail(validation.normalized)),
       })
       .expire(key, TTL.otpSeconds)
       .exec(),
@@ -119,7 +122,8 @@ if attempts > tonumber(ARGV[1]) then
   return {2}
 end
 local student = redis.call('HGET', KEYS[1], 'student')
-return {1, h, attempts, student}
+local iss = redis.call('HGET', KEYS[1], 'iss') or '{}'
+return {1, h, attempts, student, iss}
 `;
 
 /** 検証済みハッシュが一致する場合のみ削除（CAS）。並列リクエストのうち 1 つだけが成功する */
@@ -160,6 +164,7 @@ export async function verifyOtp(input: VerifyOtpInput): Promise<{ token: string;
     string?,
     number?,
     string?,
+    string?,
   ];
   if (reserved[0] === 0) throw INVALID_OR_EXPIRED();
   if (reserved[0] === 2) {
@@ -180,7 +185,13 @@ export async function verifyOtp(input: VerifyOtpInput): Promise<{ token: string;
   const consumed = Number(await withRedis((r) => r.eval(CONSUME_LUA, 1, key, storedHash)));
   if (consumed !== 1) throw INVALID_OR_EXPIRED(); // 並列リクエストで既に消費済み
 
-  const session = await createSession({ studentVerified: reserved[3] === "1" });
+  let issuance: Record<string, string> = {};
+  try {
+    issuance = JSON.parse(reserved[4] ?? "{}") as Record<string, string>;
+  } catch {
+    issuance = {};
+  }
+  const session = await createSession({ studentVerified: reserved[3] === "1", issuance });
   logger.info("auth.otp_verify", { outcome: "success" });
   return session;
 }

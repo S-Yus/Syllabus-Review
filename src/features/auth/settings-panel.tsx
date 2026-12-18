@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Label, Select } from "@/components/ui/input";
+import { CredentialSettings } from "@/features/credentials/credential-settings";
 import { MANAGEMENT_STORE_KEY } from "@/features/reviews/components/review-form";
 import { GPA_BAND_LABELS } from "@/features/reviews/labels";
 import type { ApiError} from "@/lib/client/api";
@@ -112,11 +113,15 @@ export function SettingsPanel() {
           <Link href="/review/manage" className="text-accent underline">投稿の管理へ</Link>
         </div>
       </Card>
+      <CredentialSettings />
       <Card className="space-y-2">
         <CardTitle>データ保持と匿名性</CardTitle>
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink-muted">
           <li>認証コード：5分／匿名セッション：最長30日（7日間操作がなければ失効）</li>
-          <li>レート制限用の短期識別情報：最長48時間（日替わりの鍵の保持期間）／重複投稿防止キー：35日</li>
+          <li>レート制限用の短期識別情報：最長48時間（日替わりの鍵の保持期間）</li>
+          <li>
+            学期ごとの発行記録（メールアドレスから計算した照合値と発行回数のみ。投稿とは結び付きません）・重複投稿防止キー：その学期の投稿受付が終わるまで（削除は受付終了から30日以内）
+          </li>
           <li>レビューは削除するまで保持します。削除すると公開画面・集計・運用データベースから除外されます。</li>
         </ul>
         <p className="text-sm">

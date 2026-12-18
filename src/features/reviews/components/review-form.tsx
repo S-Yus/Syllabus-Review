@@ -35,8 +35,10 @@ import {
 } from "@/features/reviews/labels";
 import { COMMENT_MAX_LENGTH, hardContradictions, type ReviewFields } from "@/features/reviews/schema";
 import { countGraphemes, normalizeComment } from "@/features/reviews/text";
-import type { ApiError} from "@/lib/client/api";
-import { api } from "@/lib/client/api";
+import { CredentialError, proveReview } from "@/features/credentials/client";
+import type { CredentialProofInput } from "@/features/credentials/schema";
+import { formatJstDate } from "@/lib/dates";
+import { api, ApiError } from "@/lib/client/api";
 import { CommentCheckPanel, type CommentCheckResult } from "./comment-check";
 import { DRAFT_TTL_MS, draftKey } from "@/lib/client/drafts";
 
@@ -357,6 +359,9 @@ export function ReviewForm({
   const [confirm, setConfirm] = useState({ attended: false, fromExperience: false, noPersonalInfo: false, noExamContent: false, agreeGuidelines: false });
   const [result, setResult] = useState<CreateResult | null>(null);
   const [formId, setFormId] = useState<string | null>(null);
+  const [termInfo, setTermInfo] = useState<{ term: string; accepting: boolean; acceptingUntil: string } | null>(null);
+  const [proving, setProving] = useState(false);
+  const proofRef = useRef<{ formId: string; credential: CredentialProofInput } | null>(null);
   const nonceRef = useRef<string>("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [draftRestored, setDraftRestored] = useState(false);
@@ -406,8 +411,12 @@ export function ReviewForm({
 
   const startForm = useCallback(
     async (renew: boolean) => {
-      const r = await api<{ formId: string }>("/api/reviews/form-session", { method: "POST", body: { offeringId: context.offeringId, renew } });
+      const r = await api<{ formId: string; credentialTerm: string; accepting: boolean; acceptingUntil: string }>("/api/reviews/form-session", {
+        method: "POST",
+        body: { offeringId: context.offeringId, renew },
+      });
       setFormId(r.formId);
+      setTermInfo({ term: r.credentialTerm, accepting: r.accepting, acceptingUntil: r.acceptingUntil });
       nonceRef.current = randomNonce();
       return r.formId;
     },
@@ -474,8 +483,23 @@ export function ReviewForm({
         return;
       }
       let fid = formId ?? (await startForm(true));
-      const send = (id: string) =>
-        api<CreateResult>("/api/reviews", {
+      // 匿名の投稿権の証明（フォーム ID に結び付く。同じフォームの再送では作り直さない）
+      const credentialFor = async (id: string, term: string) => {
+        if (proofRef.current?.formId === id) return proofRef.current.credential;
+        setProving(true);
+        try {
+          const credential = await proveReview(term, context.offeringId, id);
+          proofRef.current = { formId: id, credential };
+          return credential;
+        } finally {
+          setProving(false);
+        }
+      };
+      const send = async (id: string) => {
+        const term = termInfo?.term;
+        if (!term) throw new ApiError(0, "FORM_EXPIRED", "入力フォームを準備できませんでした。ページを再読み込みしてください。");
+        const credential = await credentialFor(id, term);
+        return api<CreateResult>("/api/reviews", {
           method: "POST",
           body: {
             ...toFields(v),
@@ -484,8 +508,10 @@ export function ReviewForm({
             clientNonce: nonceRef.current,
             confirmations: confirm,
             commentHumanReviewRequested: humanReviewRequested,
+            credential,
           },
         });
+      };
       let r: CreateResult;
       try {
         r = await send(fid);
@@ -501,6 +527,10 @@ export function ReviewForm({
       localStorage.removeItem(draftKey(context.offeringId));
       setResult(r);
     } catch (e) {
+      if (e instanceof CredentialError) {
+        setServerError(new ApiError(0, e.code, CREDENTIAL_ERROR_MESSAGES[e.code]));
+        return;
+      }
       const err = e as ApiError;
       if (err.code === "COMMENT_REVISION_REQUIRED" || err.code === "COMMENT_BLOCKED") {
         // 自由記述の確認結果を表示する画面に戻す（構造化された回答は保持したまま）。
@@ -551,8 +581,19 @@ export function ReviewForm({
         </h2>
       </div>
 
+      {mode === "create" && termInfo && !termInfo.accepting && (
+        <Alert variant="warn" title="この講義の投稿受付は終了しました">
+          学期ごとの投稿受付期間（{formatJstDate(termInfo.acceptingUntil)}まで）を過ぎています。重複投稿の判定に使う学期の記録を削除するため、受付期間の後は投稿できません。
+        </Alert>
+      )}
+
       {serverError && (
         <Alert variant="danger" title={serverError.message}>
+          {serverError.code === "ALREADY_ISSUED" && (
+            <p>
+              以前の端末で使った投稿権は、<Link href="/settings" className="underline">設定</Link>の「投稿権の書き出し」で別の端末に移せます。
+            </p>
+          )}
           {serverDetails.length > 0 && (
             <ul className="list-disc pl-5">
               {serverDetails.map((d, i) => (
@@ -795,15 +836,26 @@ export function ReviewForm({
             {checking ? "確認中…" : "次へ"} <ChevronRight className="size-4" aria-hidden />
           </Button>
         ) : (
-          <Button type="button" onClick={() => void submit()} disabled={busy || (mode === "create" && (!allConfirmed || !formId))}>
+          <Button
+            type="button"
+            onClick={() => void submit()}
+            disabled={busy || (mode === "create" && (!allConfirmed || !formId || termInfo?.accepting === false))}
+          >
             <Send className="size-4" aria-hidden />
-            {busy ? "送信中…" : mode === "create" ? "投稿する" : "変更を保存する"}
+            {proving ? "投稿権を確認中…" : busy ? "送信中…" : mode === "create" ? "投稿する" : "変更を保存する"}
           </Button>
         )}
       </div>
     </Card>
   );
 }
+
+const CREDENTIAL_ERROR_MESSAGES: Record<CredentialError["code"], string> = {
+  NOT_A_MEMBER: "この端末の投稿権を確認できませんでした。ページを再読み込みして、もう一度お試しください。",
+  ARTIFACT_INTEGRITY: "投稿権の確認に必要なファイルを取得できませんでした。通信環境を確認して、もう一度お試しください。",
+  PROOF_FAILED: "この端末では投稿権を確認できませんでした。ブラウザを最新版にして、もう一度お試しください。",
+  WORKER_FAILED: "この端末では投稿権を確認できませんでした。ブラウザを最新版にして、もう一度お試しください。",
+};
 
 function ReviewSummary({ v }: { v: V }) {
   const f = toFields(v);

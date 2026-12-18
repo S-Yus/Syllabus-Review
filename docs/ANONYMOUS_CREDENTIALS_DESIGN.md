@@ -1,6 +1,6 @@
 # ANONYMOUS_CREDENTIALS_DESIGN（ABUSE-01：匿名性を保った重複投稿防止の設計比較）
 
-- 状態：**設計レビュー待ち**（本番の認証方式は変更していない。PoC は `research/` に隔離）
+- 状態：**運営者が発行記録を承認（2026-12-18、D-19）し、方式 C＋発行記録を実装した（D-26、§9）**。PoC は `research/` に隔離したまま
 - 対象の指摘：[SECURITY_FINDINGS](SECURITY_FINDINGS.md) ABUSE-01（再認証で同一開講クラスへ何度でも投稿できる）
 - 判断が必要な人：運営者（新たな保存情報の導入を伴うため。DECISIONS D-19）
 
@@ -85,7 +85,7 @@ D が加えるのは「発行記録（＝今学期の利用者一覧）を投稿
 
 | 項目 | 内容 |
 |---|---|
-| 保存するもの | `tag = HMAC-SHA256(学期鍵_T, "issuance-v1" ‖ T ‖ 正規化メール)` と発行回数のみ。**時刻・IP・UA・発行した券・commitment とは結び付けない**（同一行・同一トランザクションに入れない） |
+| 保存するもの | `tag = HMAC-SHA256(学期鍵_T, "issuance-v1" ‖ T ‖ 正規化メール)` と発行回数のみ。**時刻・IP・UA・発行した券・commitment とは結び付けない**（実装では登録時に DB へ書かず、日次で一括反映する。§9） |
 | 保存しないもの | メールアドレス本体、学籍番号、発行時刻（日付も持たない）、セッション ID、券や commitment との対応 |
 | 保存期間 | 学期 T の投稿受付終了まで（＋異議対応の猶予 30 日）。終了時に表ごと削除し、学期鍵_T を破棄 |
 | 鍵管理 | 学期鍵は他の用途の鍵と分離（`ISSUANCE_TAG_SECRET_<T>`）。学期ごとに新規生成。破棄後は記録を照合できない |
@@ -176,3 +176,42 @@ D が加えるのは「発行記録（＝今学期の利用者一覧）を投稿
 - `@cloudflare/blindrsa-ts` — https://github.com/cloudflare/blindrsa-ts
 
 ※ 仕様の状態（RFC・ドラフト）と監査状況は 2026-12-07 時点の調査。導入前に一次資料で再確認すること。
+
+## 9. 実装（D-26、2026-12-18）
+
+推奨どおり方式 C（Semaphore v4）＋発行記録、再発行は学期 1 回、発行者は同一運営とした。主なファイル：
+
+| 役割 | ファイル |
+|---|---|
+| 学期の定義・スコープ・メッセージ（クライアントと共有） | `src/features/credentials/terms.ts`・`config/anon-credentials.json` |
+| 発行記録・登録・グループ・証明の検証・日次反映・学期の削除 | `src/server/services/credential-service.ts` |
+| 端末の秘密の保存・登録・証明（Worker）・書き出し／読み込み | `src/features/credentials/client.ts`・`prover.worker.ts`・`credential-settings.tsx` |
+| API | `POST /api/credentials/register`・`GET /api/credentials/groups/{term}`・`POST /api/reviews` の `credential` |
+| 表 | `issuance_records (term, tag, count)`・`credential_members (term, leaf_index, commitment)`・`credential_roots (term, size, root)`。いずれも時刻の列・外部キーなし |
+| 証明鍵 | `public/zk/semaphore-16.{wasm,zkey}`（`@zk-kit/semaphore-artifacts` 4.13.0 と同一。SHA-256 を設定に固定） |
+
+### 9.1 流れ
+
+1. **OTP 要求**：受付中の学期の照合値 `tag_T` を計算し、OTP チャレンジ（Redis・5 分）に置く。
+2. **OTP 検証**：照合値をセッションへ移す（トークン由来の鍵で暗号化。運営者は利用者のトークンなしに読めない）。
+3. **初回の投稿**：端末で秘密（Identity）を作って localStorage に保存し、commitment を登録する。サーバーは
+   Redis の未反映回数＋DB の回数が上限（2）未満なら、構成員と新しい根を DB に追加する。発行記録は DB に書かない。
+4. **証明**：端末は学期の全構成員を取得し、Worker で `generateProof(秘密, グループ, メッセージ＝フォーム ID, スコープ＝開講クラス, 深さ 16)` を作る。
+5. **投稿**：サーバーは学期・深さ・スコープ・メッセージ・根（既知の根か）を確かめ、`verifyProof` で検証する。nullifier が未使用ならレビューと同じトランザクションで保存する。
+6. **日次処理**：未反映回数を DB に一括反映（無作為な順序・1 トランザクション）→ xmin・物理順の整理 → WAL の切り替え。受付終了＋30 日を過ぎた学期は表ごと削除。
+
+### 9.2 検証
+
+- 結合テスト（`tests/integration/credentials.test.ts`）：発行回数の上限・同じ commitment の再送・日次反映の前後・反映中の登録・TTL の一様性・
+  再ログインの要求・受付終了・形式の検証・グループの取得・不正な証明 6 種（別講義・別フォーム・改ざん・未知の根・深さ・nullifier の差し替え）・
+  別セッションへの流用・同じ秘密での再投稿・学期の削除。証明は本番と同じ証明鍵で実際に生成・検証する。
+- 監査テスト：ABUSE-01（再ログインで 3 台目は投稿できない）・ANON-01（端末の秘密が Redis・DB のどこにも無い）・RACE-01（同時投稿）。
+- E2E（Chromium・本番ビルド）：投稿（登録・証明鍵の取得・Worker での証明を含む）、受付終了の表示、投稿権の書き出し・読み込み。CSP 違反なし。
+
+### 9.3 未検証・残る課題
+
+- スマートフォン実機・低速回線での所要時間（初回約 5MB の取得と証明）。
+- 第三者による設計レビュー（本書 §7 の前提）。
+- 利用規約・プライバシーポリシーの確定と学生への事前説明（草案は更新済み）。
+- 1 人が複数の大学アドレスを持つ場合（学部と大学院など）・卒業生のアドレスの扱い（AUTH-01）は、発行記録では防げない。
+

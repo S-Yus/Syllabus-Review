@@ -19,7 +19,7 @@ test.describe("学生の主要フロー", () => {
     await expect(page.getByRole("alert").filter({ hasText: /shibaura-it\.ac\.jp/ })).toBeVisible();
   });
 
-  test("認証 → 検索 → 講義詳細 → レビュー投稿 → 投稿の管理", async ({ page, context }) => {
+  test("認証 → 検索 → 講義詳細 → レビュー投稿 → 投稿の管理", async ({ page, context, browser }) => {
     const errors = collectConsoleErrors(page);
     const email = "st200001@shibaura-it.ac.jp";
     await loginAs(page, email, "/search");
@@ -55,9 +55,17 @@ test.describe("学生の主要フロー", () => {
       page.getByRole("heading", { name: /概要（3\.0〜3\.4/ }).or(page.getByText("十分なレビューが集まるまで詳細を表示しません", { exact: false })),
     ).toBeVisible();
 
-    // レビュー投稿
+    // 受付期間を過ぎた学期の講義（2025 年度前期）は、フォームの最初に受付終了を表示する（D-26）
     await page.getByRole("link", { name: /レビューを投稿/ }).click();
     await expect(page.getByRole("heading", { name: "レビューを投稿" })).toBeVisible();
+    await expect(page.getByText("この講義の投稿受付は終了しました")).toBeVisible();
+    await page.goBack();
+
+    // レビュー投稿（受付中の 2026 年度前期）
+    await page.getByRole("navigation", { name: "開講クラスの切り替え" }).getByRole("link", { name: /2026年度/ }).click();
+    await page.getByRole("link", { name: /レビューを投稿/ }).click();
+    await expect(page.getByRole("heading", { name: "レビューを投稿" })).toBeVisible();
+    await expect(page.getByText("この講義の投稿受付は終了しました")).toHaveCount(0);
     const next = () => page.getByRole("button", { name: /次へ/ }).click();
     await next(); // 講義の確認
     await choose(page, "履修状況", "最後まで履修した");
@@ -99,7 +107,14 @@ test.describe("学生の主要フロー", () => {
       await page.getByLabel(l).check();
     }
     await page.getByRole("button", { name: "投稿する" }).click();
-    await expect(page.getByRole("heading", { name: /投稿を受け付けました/ })).toBeVisible();
+    // 初回は投稿権の登録・証明鍵（約 5MB）の取得・端末での証明を含む
+    await expect(page.getByRole("heading", { name: /投稿を受け付けました/ })).toBeVisible({ timeout: 60_000 });
+    // 端末に保存されるのは学期の投稿権（秘密）のみ。メールアドレス・セッションは含まない
+    const cred = await page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith("sit-credential:v1:")));
+    expect(cred).toHaveLength(1);
+    expect(cred[0]![0]).toBe("sit-credential:v1:2026S");
+    expect(JSON.parse(cred[0]![1])).toMatchObject({ v: 1, term: "2026S", registered: true });
+    expect(cred[0]![1]).not.toMatch(/shibaura|st200001|session/i);
     const secretText = await page.getByLabel("レビューIDと管理用シークレット").innerText();
     const reviewId = secretText.match(/レビューID: ([0-9a-f-]{36})/)![1]!;
     const secret = secretText.match(/管理用シークレット: ([A-Za-z0-9_-]{43})/)![1]!;
@@ -130,6 +145,23 @@ test.describe("学生の主要フロー", () => {
     page.once("dialog", (d) => void d.accept());
     await page.getByRole("button", { name: "削除する" }).click();
     await expect(page.getByText(/レビューを削除しました/)).toBeVisible();
+
+    // 投稿権を別の端末へ移す（書き出し → 別のブラウザで読み込み）。サーバーを経由しない
+    await page.goto("/settings");
+    await expect(page.getByText(/2026年度前期/)).toBeVisible();
+    await page.getByRole("button", { name: "投稿権を書き出す" }).click();
+    const exported = await page.getByLabel(/^書き出した文字列/).inputValue();
+    expect(exported).toMatch(/^sitcred1\./);
+    const other = await browser.newContext({ ignoreHTTPSErrors: true });
+    const page2 = await other.newPage();
+    await page2.goto("/settings");
+    await page2.getByLabel("別の端末で書き出した文字列を読み込む").fill(exported);
+    await page2.getByRole("button", { name: "読み込む" }).click();
+    await expect(page2.getByText("1 学期分の投稿権を読み込みました。")).toBeVisible();
+    const original = await page.evaluate(() => localStorage.getItem("sit-credential:v1:2026S"));
+    const imported = await page2.evaluate(() => localStorage.getItem("sit-credential:v1:2026S"));
+    expect(JSON.parse(imported!).identity).toBe(JSON.parse(original!).identity);
+    await other.close();
 
     expect(errors.filter((e) => /Content Security Policy|Refused to/i.test(e))).toEqual([]);
   });

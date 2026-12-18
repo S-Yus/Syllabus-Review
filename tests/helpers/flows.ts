@@ -1,9 +1,16 @@
 import { randomBytes } from "node:crypto";
 import { expect } from "vitest";
+import { Group } from "@semaphore-protocol/group";
+import { Identity } from "@semaphore-protocol/identity";
+import { generateProof } from "@semaphore-protocol/proof";
+import * as groupRoute from "@/app/api/credentials/groups/[term]/route";
+import * as registerRoute from "@/app/api/credentials/register/route";
 import * as reviewsRoute from "@/app/api/reviews/route";
 import * as formSessionRoute from "@/app/api/reviews/form-session/route";
 import * as requestOtpRoute from "@/app/api/auth/request-otp/route";
 import * as verifyOtpRoute from "@/app/api/auth/verify-otp/route";
+import { CIRCUIT_DEPTH, messageOf, scopeOf, termOfEndDate } from "@/features/credentials/terms";
+import type { CredentialProofInput } from "@/features/credentials/schema";
 import type { ReviewFields } from "@/features/reviews/schema";
 import { getEnv } from "@/lib/config/env";
 import { hmacHex, randomToken } from "@/lib/crypto";
@@ -81,21 +88,89 @@ export async function createOffering(o: { started?: boolean; endDaysAgo?: number
 
 export const CONFIRMATIONS = { attended: true, fromExperience: true, noPersonalInfo: true, noExamContent: true, agreeGuidelines: true };
 
-export async function submitReview(client: TestClient, offeringId: string, fields: Partial<ReviewFields> = {}, opts: { formId?: string; nonce?: string } = {}) {
+// --- 匿名の投稿権（Semaphore v4。ブラウザと同じ手順を Node で行う） ---------------------------
+
+/** 証明鍵（本番と同じファイル。public/zk に置き、SHA-256 を config/anon-credentials.json で固定） */
+export const ZK_ARTIFACTS = { wasm: "public/zk/semaphore-16.wasm", zkey: "public/zk/semaphore-16.zkey" };
+
+/** 端末（TestClient）ごとに保存される秘密。ブラウザの localStorage に相当 */
+const deviceIdentities = new WeakMap<TestClient, Map<string, Identity>>();
+
+export function deviceIdentity(client: TestClient, term: string): Identity | undefined {
+  return deviceIdentities.get(client)?.get(term);
+}
+
+const pendingRegistrations = new WeakMap<TestClient, Map<string, Promise<Awaited<ReturnType<typeof registerNew>>>>>();
+
+async function registerNew(client: TestClient, term: string, store: Map<string, Identity>) {
+  const identity = new Identity();
+  const r = await client.call<{ status?: string; error?: { code: string } }>(registerRoute.POST, {
+    body: { term, commitment: identity.commitment.toString() },
+  });
+  if (r.status === 200) store.set(term, identity);
+  return r;
+}
+
+/** 端末に秘密がなければ作って登録する（ブラウザと同様に端末内で 1 回だけ）。登録の応答を返す（既に持っていれば null） */
+export async function ensureCredential(client: TestClient, term: string) {
+  const store = deviceIdentities.get(client) ?? new Map<string, Identity>();
+  deviceIdentities.set(client, store);
+  if (store.has(term)) return null;
+  const pending = pendingRegistrations.get(client) ?? new Map();
+  pendingRegistrations.set(client, pending);
+  let p = pending.get(term);
+  if (!p) {
+    p = registerNew(client, term, store).finally(() => pending.delete(term));
+    pending.set(term, p);
+  }
+  return p;
+}
+
+export async function proveFor(client: TestClient, term: string, offeringId: string, formId: string): Promise<CredentialProofInput> {
+  await ensureCredential(client, term);
+  const identity = deviceIdentity(client, term);
+  if (!identity) throw new Error("credential registration failed");
+  const g = await client.call<{ members: string[] }>(groupRoute.GET, { params: { term } });
+  expect(g.status).toBe(200);
+  const group = new Group(g.json.members.map((m) => BigInt(m)));
+  const proof = await generateProof(identity, group, messageOf(formId), scopeOf(offeringId), CIRCUIT_DEPTH, ZK_ARTIFACTS);
+  return { term, proof: { ...proof, points: proof.points.map(String) } as CredentialProofInput["proof"] };
+}
+
+export async function openForm(client: TestClient, offeringId: string) {
+  const fs = await client.call<{ formId: string; credentialTerm: string }>(formSessionRoute.POST, { body: { offeringId } });
+  expect(fs.status).toBe(200);
+  return fs.json;
+}
+
+export async function submitReview(
+  client: TestClient,
+  offeringId: string,
+  fields: Partial<ReviewFields> = {},
+  opts: { formId?: string; nonce?: string; credential?: CredentialProofInput | null } = {},
+) {
   let formId = opts.formId;
+  let term: string | undefined;
   if (!formId) {
-    const fs = await client.call<{ formId: string }>(formSessionRoute.POST, { body: { offeringId } });
-    expect(fs.status).toBe(200);
-    formId = fs.json.formId;
+    const fs = await openForm(client, offeringId);
+    formId = fs.formId;
+    term = fs.credentialTerm;
   }
   // 入力時間の検知（5 秒未満）を避けるため、フォーム開始時刻を過去にずらす
   await backdateFormSession(formId, 120);
   const nonce = opts.nonce ?? randomToken(32);
+  let credential = opts.credential;
+  if (credential === undefined) {
+    term ??= termOfEndDate((await getDb().courseOffering.findUniqueOrThrow({ where: { id: offeringId } })).endDate.toISOString().slice(0, 10));
+    // 登録できない場合（受付外の学期など）は証明なしで送り、サーバー側の拒否理由を確認できるようにする
+    credential = await proveFor(client, term, offeringId, formId).catch(() => null);
+  }
   const res = await client.call<{ reviewId: string; managementSecret: string; status: string; commentStatus: string | null }>(reviewsRoute.POST, {
-    body: { ...validFields(fields), offeringId, formId, clientNonce: nonce, confirmations: CONFIRMATIONS },
+    body: { ...validFields(fields), offeringId, formId, clientNonce: nonce, confirmations: CONFIRMATIONS, ...(credential ? { credential } : {}) },
   });
   return { ...res, formId, nonce };
 }
+
 
 export async function backdateFormSession(formId: string, seconds: number) {
   const r = getRedis();

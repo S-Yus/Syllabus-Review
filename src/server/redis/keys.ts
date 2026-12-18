@@ -18,6 +18,11 @@ export const RedisKeys = {
   moderationResult: (digest: string) => `modres:${digest}`,
   /** 自由記述確認の日別件数（投稿・投稿者と結び付かない） */
   moderationStats: (date: string) => `modstats:${date}`,
+  /** 未反映の発行回数（D-26）。キーは学期と発行記録の照合値（HMAC）。学期ごとに同じ絶対時刻で失効 */
+  issuancePending: (term: string, tag: string) => `iss:p:${term}:${tag}`,
+  /** 日次反映の世代（反映の前後で加算。登録の予約と反映の競合を検出する） */
+  issuanceGen: () => `iss:gen`,
+  issuanceFlushLock: () => `iss:lock`,
 };
 
 export const TTL = {
@@ -34,4 +39,5 @@ export const TTL = {
   statsDirtySeconds: 8 * 24 * 60 * 60,
   moderationResultSeconds: 2 * 60 * 60,
   moderationStatsSeconds: 35 * 24 * 60 * 60,
+  issuanceGenSeconds: 400 * 24 * 60 * 60,
 };

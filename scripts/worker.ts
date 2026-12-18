@@ -1,7 +1,7 @@
 /**
  * バックグラウンドワーカー（docker compose の worker サービス）。
  * 1 分ごとにスケジュールを確認し、統計スナップショット（週次）と保持期間処理（日次）を実行する。
- * 保持期間処理の後には挿入順の痕跡の除去（日次）、また 1 時間ごとに WAL の切り替えを行う（src/server/jobs/storage-hygiene.ts）。
+ * 保持期間処理の後には発行記録の一括反映と挿入順の痕跡の除去（日次）、また 1 時間ごとに WAL の切り替えを行う（src/server/jobs/storage-hygiene.ts）。
  * 複数台起動しても二重実行しないよう Redis のロック（TTL 付き）を取る。
  */
 import "./_env";
@@ -14,6 +14,7 @@ import { rotateWal, scrubInsertionOrder } from "@/server/jobs/storage-hygiene";
 import { logger } from "@/server/logger";
 import { closeRedisForTests, withRedis } from "@/server/redis/client";
 import { SETTING_KEYS, getSetting } from "@/server/repositories/settings-repository";
+import { flushIssuanceRecords } from "@/server/services/credential-service";
 import { runStatisticsSnapshot } from "@/server/services/statistics-service";
 
 const LOCK_KEY = "job:lock";
@@ -42,6 +43,8 @@ async function tick() {
   await withLock(async () => {
     if (due.retention) {
       await runRetention();
+      // 発行記録は登録時に DB へ書かず、ここで一括反映する（D-26）。その後に xmin・物理順を揃える
+      await flushIssuanceRecords();
       await scrubInsertionOrder();
     }
     if (due.statistics) await runStatisticsSnapshot();

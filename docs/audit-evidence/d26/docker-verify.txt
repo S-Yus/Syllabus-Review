@@ -1,0 +1,4 @@
+# Docker app image: server-side proof verification (2026-12-18)
+$ node verify.mjs  # generated locally with public/zk artifacts, verified inside sit-app image
+valid: true
+tampered: false

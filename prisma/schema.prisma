@@ -509,7 +509,7 @@ model ReviewFlag {
   @@map("review_flags")
 }
 
-/// 重複投稿防止キー。review_id / セッションID を保持しない。
+/// 重複投稿防止キー（Semaphore の nullifier。開講クラスごとに独立）。review_id / セッションID を保持しない。
 model ReviewSubmissionKey {
   offeringId    String         @map("offering_id") @db.Uuid
   offering      CourseOffering @relation(fields: [offeringId], references: [id])
@@ -524,6 +524,39 @@ model ReviewSubmissionKey {
 /// 投稿管理用シークレットの HMAC。平文は保存しない。
 /// 自由記述の自動確認（ローカル LLM・決定論的検出）の結果。本文・引用・修正案は保存しない。
 /// 時刻を持たない（投稿時刻の記録にならないよう、確認日時は保存しない）。
+/// 学期ごとの発行記録（D-19・D-26）。tag = HMAC(ISSUANCE_TAG_SECRET, "issuance-v1" ‖ 学期 ‖ 正規化メール)。
+/// 時刻・commitment・投稿とは結び付けない。日次の一括反映でのみ書き込む（投稿時刻と相関しない）。受付終了＋猶予で学期ごと削除。
+model IssuanceRecord {
+  term  String
+  tag   String
+  count Int
+
+  @@id([term, tag])
+  @@map("issuance_records")
+}
+
+/// 匿名の投稿権のグループ（Semaphore v4）の構成員。commitment はメール・発行記録・投稿と結び付けない。
+model CredentialMember {
+  term       String
+  leafIndex  Int    @map("leaf_index")
+  commitment String
+
+  @@id([term, leafIndex])
+  @@unique([term, commitment])
+  @@map("credential_members")
+}
+
+/// 受け付ける Merkle 根（size = その根に含まれる構成員数）。時刻は持たない
+model CredentialRoot {
+  term String
+  size Int
+  root String
+
+  @@id([term, size])
+  @@index([term, root])
+  @@map("credential_roots")
+}
+
 model CommentModeration {
   reviewId             String   @id @map("review_id") @db.Uuid
   review               Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
