@@ -132,8 +132,8 @@ export function AdminDashboard() {
       </div>
       <Card className="text-sm">
         <CardTitle>ジョブ実行状況</CardTitle>
-        <p className="mt-2">統計スナップショット：<code className="text-xs">{JSON.stringify(data.lastStatisticsRun) ?? "未実行"}</code></p>
-        <p>保持期間処理：<code className="text-xs">{JSON.stringify(data.lastRetentionRun) ?? "未実行"}</code></p>
+        <p className="mt-2">統計スナップショット：<code className="text-xs break-all">{JSON.stringify(data.lastStatisticsRun) ?? "未実行"}</code></p>
+        <p>保持期間処理：<code className="text-xs break-all">{JSON.stringify(data.lastRetentionRun) ?? "未実行"}</code></p>
       </Card>
     </div>
   );
