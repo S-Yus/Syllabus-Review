@@ -7,7 +7,7 @@
 #   PREVIEW_USER=... PREVIEW_PASSWORD=... scripts/check-deployment.sh sit.syllabus-review.com
 #
 # ローカルで Caddy の内部 CA を使う場合のみ CHECK_INSECURE_TLS=1（証明書の検証を省く。本番では使わない）。
-# 判定できない項目は SKIP。FAIL が 1 件でもあれば終了コード 1。
+# 判定できない項目は SKIP。必要なのは bash・curl・sha256sum のみ。FAIL が 1 件でもあれば終了コード 1。
 set -uo pipefail
 
 host="${1:?使い方: scripts/check-deployment.sh <ドメイン>}"
@@ -100,9 +100,10 @@ if [[ "$body" == *"Disallow: /"* ]]; then pass "robots.txt: Disallow: /"; else f
 cfg="$root/config/anon-credentials.json"
 if command -v sha256sum >/dev/null && [[ -f "$cfg" ]]; then
   for kind in wasm zkey; do
-    path="$(node -e "process.stdout.write(require('$cfg').artifacts['${kind}Path'] ?? '')" 2>/dev/null)"
-    want="$(node -e "process.stdout.write(require('$cfg').artifacts['${kind}Sha256'] ?? '')" 2>/dev/null)"
-    if [[ -z "$path" || -z "$want" ]]; then skip "証明鍵 $kind（設定を読めない。node が必要）"; continue; fi
+    # node がなくても読めるよう、"キー": "値" の行から取り出す（設定ファイルは 1 行 1 項目）
+    path="$(sed -n "s/^ *\"${kind}Path\": *\"\([^\"]*\)\".*/\1/p" "$cfg" | head -1)"
+    want="$(sed -n "s/^ *\"${kind}Sha256\": *\"\([0-9a-f]\{64\}\)\".*/\1/p" "$cfg" | head -1)"
+    if [[ -z "$path" || -z "$want" ]]; then skip "証明鍵 $kind（設定ファイルを読めない）"; continue; fi
     got="$(curl "${curl_opts[@]}" "$base$path" 2>/dev/null | sha256sum | cut -d' ' -f1)"
     [[ "$got" == "$want" ]] && pass "証明鍵 $path の SHA-256" || fail "証明鍵 $path の SHA-256 が一致しない"
   done
