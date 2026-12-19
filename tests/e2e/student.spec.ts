@@ -59,6 +59,9 @@ test.describe("学生の主要フロー", () => {
     await page.getByRole("link", { name: /レビューを投稿/ }).click();
     await expect(page.getByRole("heading", { name: "レビューを投稿" })).toBeVisible();
     await expect(page.getByText("この講義の投稿受付は終了しました")).toBeVisible();
+    // 開いただけのフォーム（受付終了の講義）の下書きは端末に残さない（自動保存の 500ms を待ってから確かめる）
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("sit-review-draft:")))).toEqual([]);
     await page.goBack();
 
     // レビュー投稿（受付中の 2026 年度前期）

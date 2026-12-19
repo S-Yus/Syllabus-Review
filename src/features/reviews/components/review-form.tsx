@@ -399,6 +399,9 @@ export function ReviewForm({
 
   useEffect(() => {
     if (mode !== "create" || result) return;
+    // 受付終了の講義・何も入力していないフォームの下書きは残さない（開いただけで端末に記録が増えないように）
+    if (termInfo && !termInfo.accepting) return;
+    if (JSON.stringify(v) === JSON.stringify({ ...EMPTY, gpaBand: session.gpaBand ?? "" })) return;
     const t = setTimeout(() => {
       try {
         localStorage.setItem(draftKey(context.offeringId), JSON.stringify({ savedAt: Date.now(), v }));
@@ -407,7 +410,7 @@ export function ReviewForm({
       }
     }, 500);
     return () => clearTimeout(t);
-  }, [v, mode, context.offeringId, result]);
+  }, [v, mode, context.offeringId, result, termInfo, session.gpaBand]);
 
   const startForm = useCallback(
     async (renew: boolean) => {
